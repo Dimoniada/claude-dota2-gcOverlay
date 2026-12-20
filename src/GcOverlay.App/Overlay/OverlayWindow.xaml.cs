@@ -65,6 +65,39 @@ public partial class OverlayWindow : Window
     public event Action<string>? OpenUrl;
 
     /// <summary>Moves <paramref name="other"/> next to the overlay so both stay visible (used while Options is open).</summary>
+    /// <summary>
+    /// First open of Options (no saved spots): this overlay above <paramref name="other"/>, the pair centered on the
+    /// screen. The overlay's new spot waits for Save or Cancel like a drag. False when the pair does not fit.
+    /// </summary>
+    public bool PlaceAsGroupWith(Window other)
+    {
+        var otherHwnd = new WindowInteropHelper(other).Handle;
+        if (_hwnd == IntPtr.Zero || otherHwnd == IntPtr.Zero || !IsVisible)
+        {
+            return false;
+        }
+
+        var (workArea, _) = DotaWindow.Monitor();
+        NativeMethods.GetWindowRect(_hwnd, out var me);
+        NativeMethods.GetWindowRect(otherHwnd, out var them);
+        if (OverlayPlacement.CenteredStack(
+                workArea,
+                new ScreenSize(me.Right - me.Left, me.Bottom - me.Top),
+                new ScreenSize(them.Right - them.Left, them.Bottom - them.Top),
+                gap: 16) is not { } group)
+        {
+            return false;
+        }
+
+        var (top, bottom) = group;
+
+        NativeMethods.SetWindowPos(_hwnd, NativeMethods.HwndTopmost, (int)top.X, (int)top.Y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoActivate);
+        NativeMethods.SetWindowPos(otherHwnd, IntPtr.Zero, (int)bottom.X, (int)bottom.Y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoZOrder);
+        var (left, topShare) = OverlayPlacement.ToSaved(workArea, new ScreenPoint((int)top.X, (int)top.Y));
+        _vm.OnDragged(left, topShare);
+        return true;
+    }
+
     public void PlaceBeside(Window other)
     {
         var otherHwnd = new WindowInteropHelper(other).Handle;

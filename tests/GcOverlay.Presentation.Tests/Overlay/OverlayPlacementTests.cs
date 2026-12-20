@@ -74,6 +74,32 @@ public class OverlayPlacementTests
     }
 
     [Fact]
+    public void First_options_open_centers_overlay_and_options_as_one_group()
+    {
+        // The owner's screen: 2560 x 1368 work area; overlay 990 x 639 above options 990 x 542, 16 px apart.
+        var screen = new ScreenRect(0, 0, 2560, 1368);
+
+        var group = OverlayPlacement.CenteredStack(screen, new ScreenSize(990, 639), new ScreenSize(990, 542), gap: 16);
+
+        // Group height 1197: top at (1368 - 1197) / 2 = 85.5; both centered: x = (2560 - 990) / 2 = 785.
+        Assert.Equal((new ScreenPoint(785, 85.5), new ScreenPoint(785, 85.5 + 639 + 16)), group);
+    }
+
+    [Fact]
+    public void Centered_group_follows_the_monitor_it_is_on()
+    {
+        var group = OverlayPlacement.CenteredStack(SecondMonitor, new ScreenSize(1000, 600), new ScreenSize(800, 500), gap: 20);
+
+        Assert.Equal((new ScreenPoint(1920 + 780, 140), new ScreenPoint(1920 + 880, 760)), group);
+    }
+
+    [Fact]
+    public void Group_too_tall_for_the_screen_gives_no_spot()
+    {
+        Assert.Null(OverlayPlacement.CenteredStack(FullHd, new ScreenSize(990, 639), new ScreenSize(990, 542), gap: 16));
+    }
+
+    [Fact]
     public void Beside_prefers_the_right_side()
     {
         var spot = OverlayPlacement.Beside(new ScreenRect(800, 180, 950, 630), new ScreenSize(960, 550), SecondMonitor, gap: 16);

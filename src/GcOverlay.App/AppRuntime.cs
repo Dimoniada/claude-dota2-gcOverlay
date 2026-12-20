@@ -152,8 +152,9 @@ public sealed class AppRuntime(
         {
             MoveToSavedSpot(_optionsWindow, x, y);
         }
-        else
+        else if (settings.Current.OverlayLeft is not null || _overlayWindow?.PlaceAsGroupWith(_optionsWindow) != true)
         {
+            // The overlay has a spot of its own (or the pair does not fit): put Options next to it.
             _overlayWindow?.PlaceBeside(_optionsWindow);
         }
 

@@ -66,6 +66,24 @@ public static class OverlayPlacement
         return new ScreenPoint(workArea.X + ((workArea.Width - window.Width) / 2), Math.Max(workArea.Y, below));
     }
 
+    /// <summary>
+    /// The first time Options opens (nothing saved yet): the overlay above the options window, <paramref name="gap"/>
+    /// apart, the pair centered on the work area as one group (owner, 2026-12-20). Null when the pair is too tall.
+    /// </summary>
+    public static (ScreenPoint Top, ScreenPoint Bottom)? CenteredStack(ScreenRect workArea, ScreenSize top, ScreenSize bottom, double gap)
+    {
+        var height = top.Height + gap + bottom.Height;
+        if (height > workArea.Height)
+        {
+            return null;
+        }
+
+        var y = workArea.Y + ((workArea.Height - height) / 2);
+        return (
+            new ScreenPoint(workArea.X + ((workArea.Width - top.Width) / 2), y),
+            new ScreenPoint(workArea.X + ((workArea.Width - bottom.Width) / 2), y + top.Height + gap));
+    }
+
     public static (double Left, double Top) ToSaved(ScreenRect workArea, ScreenPoint topLeft) => (
         Math.Clamp((topLeft.X - workArea.X) / workArea.Width, 0, 1),
         Math.Clamp((topLeft.Y - workArea.Y) / workArea.Height, 0, 1));
