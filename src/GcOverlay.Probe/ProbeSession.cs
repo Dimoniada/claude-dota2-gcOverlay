@@ -88,12 +88,9 @@ public sealed partial class ProbeSession(
             }
 
             Record("console", line);
-            foreach (Match match in ServerIdText().Matches(line))
+            if (ConsoleServerIds.FindIn(line) is { } serverId && _consoleServers.Add(serverId))
             {
-                if (SteamIds.TryParseBracketed(match.Value, out var serverId) && _consoleServers.Add(serverId))
-                {
-                    SetServer(serverId, fromSummary: false);
-                }
+                SetServer(serverId, fromSummary: false);
             }
         }
     }
@@ -197,7 +194,4 @@ public sealed partial class ProbeSession(
 
     [GeneratedRegex(@"\[A:1:\d+:\d+\]|lobby|server|steamid", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex InterestingLine();
-
-    [GeneratedRegex(@"\[A:1:\d+:\d+\]", RegexOptions.CultureInvariant)]
-    private static partial Regex ServerIdText();
 }

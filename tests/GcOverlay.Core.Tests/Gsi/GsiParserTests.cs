@@ -46,6 +46,18 @@ public class GsiParserTests
     }
 
     [Fact]
+    public void GsiParser_reads_own_hero_id()
+    {
+        Assert.True(GsiParser.TryParse(Fixture("own-player-strategy.json"), out var own));
+        Assert.True(GsiParser.TryParse(Fixture("spectator-ten-players.json"), out var spectator));
+        Assert.True(GsiParser.TryParse("{\"hero\":{\"id\":0}}", out var noHero));
+
+        Assert.Equal(8, own.OwnHeroId);
+        Assert.Null(spectator.OwnHeroId);
+        Assert.Null(noHero.OwnHeroId);
+    }
+
+    [Fact]
     public void Invalid_json_returns_false()
     {
         Assert.False(GsiParser.TryParse("{ not json", out _));

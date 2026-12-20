@@ -8,6 +8,8 @@ public class DotaInstallLocatorTests
     private sealed class FakeRegistry(string? steamPath) : IRegistryReader
     {
         public string? ReadSteamPath() => steamPath;
+
+        public uint? ReadActiveUserAccountId() => null;
     }
 
     private static string VdfEscape(string path) => path.Replace("\\", "\\\\");

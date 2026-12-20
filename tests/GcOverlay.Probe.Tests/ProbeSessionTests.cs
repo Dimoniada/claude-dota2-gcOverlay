@@ -183,7 +183,7 @@ public class ProbeSessionTests
 
             var session = NewSession(steam, new ConsoleLogTailer(path));
             session.OnGsiPayload(OwnPlayerGsi);
-            File.AppendAllText(path, "Connecting to [A:1:123:1]\n");
+            File.AppendAllText(path, "connecting to MatchID 1 at ServerID [A:1:123:1]\n");
 
             for (var second = 1; second <= 21; second++)
             {
@@ -232,7 +232,7 @@ public class ProbeSessionTests
             var steam = new FakeSteam();
             var session = NewSession(steam, new ConsoleLogTailer(path));
 
-            File.AppendAllText(path, "Connecting to [A:1:123:1]\nunrelated line\n");
+            File.AppendAllText(path, "connecting to MatchID 1 at ServerID [A:1:123:1]\nunrelated line\n");
             await TickAfter(session, 1);
 
             Assert.Equal([ServerId], steam.RealtimeCalls);

@@ -35,13 +35,15 @@ public static class GsiParser
 
             var map = Child(root, "map");
             var player = Child(root, "player");
-            var players = ReadSpectatorPlayers(player, Child(root, "hero"));
+            var hero = Child(root, "hero");
+            var players = ReadSpectatorPlayers(player, hero);
 
             snapshot = new GsiSnapshot(
                 MatchId: String(map, "matchid"),
                 GameState: String(map, "game_state"),
                 ClockTime: Int(map, "clock_time"),
                 OwnSteamId64: ULong(player, "steamid"),
+                OwnHeroId: players.Count == 0 && Int(hero, "id") is > 0 and var heroId ? heroId : null,
                 IsSpectating: players.Count > 0,
                 Players: players);
             return true;
