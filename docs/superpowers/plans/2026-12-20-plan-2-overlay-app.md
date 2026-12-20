@@ -24,8 +24,12 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 - **Allowed sources only:** GSI, Dota's reconnect file, `console.log`, Steam's `localconfig.vdf` (read-only), Steam Web API, OpenDota, STRATZ, GitHub. Never read Dota's memory, inject, hook DirectX or capture traffic. Never scrape Dotabuff; it is used for links only.
 - **Keys:** never `RegisterHotKey`. Keys are read by polling `GetAsyncKeyState` about 30 times a second, and are never swallowed. The overlay never takes focus.
 - **Secrets:** the Steam key, STRATZ token and OpenDota key are stored with DPAPI (CurrentUser). They never appear in logs, exception messages or URLs written to logs.
+- **Keys change live:** no long-lived object holds a key as a fixed value. Clients read the current key on every request through a `Func<string?>`, so a key entered in Options is used on the next request without a restart (design goal 4).
 - **Stateless:** the only files written are `%AppData%\GcOverlay\settings.json`, logs in `%LocalAppData%\GcOverlay\logs\`, and the GSI config in Dota's folder. The only registry value written is the HKCU Run entry. Caches live in memory only (player data for 30 minutes).
-- **Call budget:** about 40 outside calls per match. Use bulk calls: one `GetPlayerSummaries` call for all 10 players, one STRATZ query, three OpenDota calls per player.
+- **Call budget:** about 40 calls per match to the rate-limited stats sites, which are OpenDota (60 a minute, 3,000 a day on the free tier) and STRATZ.
+  - Use bulk calls: one STRATZ query, or three OpenDota calls per player.
+  - OpenDota also gets one benchmark call per hero not yet cached. On a cold cache the first match can pass 60 a minute; the retry path handles the 429 answers.
+  - Steam calls don't count against this budget (100,000 a day). Use one `GetPlayerSummaries` call for all 10 players, and three profile calls per player.
 - **UI text:** comes only from `src/GcOverlay.Presentation/Strings/en.json` through `ILocalizer`. There are no literal user-facing strings in view-models or XAML. Language is `"en"` only.
 - **Version:** `1.0`, set once as `<AppVersion>1.0</AppVersion>` in `Directory.Build.props`. It is padded to `1.0.0.0` only in Windows file-version fields and Inno's `VersionInfoVersion`.
 - **Libraries** (all permissive): CommunityToolkit.Mvvm (MIT), Microsoft.Extensions.DependencyInjection and Logging (MIT), System.Security.Cryptography.ProtectedData (MIT), xunit.v3 (Apache-2.0), Microsoft.Extensions.TimeProvider.Testing (MIT), ZXing.Net (Apache-2.0, tests only), System.Drawing.Common (MIT, tests only). No FluentAssertions 8+.
@@ -48,13 +52,15 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 ### Task 1: Steam Web API: batch summaries, profile facts, parsed live match
 
 **Files:**
-- Modify: `src/GcOverlay.Core/Steam/ISteamWebApi.cs`, `src/GcOverlay.Core/Steam/SteamWebApiClient.cs`
+- Modify: `src/GcOverlay.Core/Steam/ISteamWebApi.cs`, `src/GcOverlay.Core/Steam/SteamWebApiClient.cs`, `tests/GcOverlay.Probe.Tests/ProbeSessionTests.cs` (its fake `ISteamWebApi` gets the new members; the ones the probe doesn't use throw `NotSupportedException`)
 - Create: `src/GcOverlay.Core/Steam/RealtimeMatch.cs`, `src/GcOverlay.Core/Steam/RealtimeStatsParser.cs`, `src/GcOverlay.Core/Steam/OwnedGames.cs`
 - Create fixtures in `tests/GcOverlay.Core.Tests/Fixtures/steam/`: `realtime-strategy-ten-players.json`, `realtime-hero-selection-no-teams.json`, `player-summaries-two.json`, `steam-level.json`, `owned-games.json`, `owned-games-private.json`, `friend-list.json`
 - Test: `tests/GcOverlay.Core.Tests/Steam/RealtimeStatsParserTests.cs`, extend `SteamWebApiClientTests.cs`
 
 **Interfaces:**
+- `SteamWebApiClient(HttpClient http, Func<string?> apiKey)` reads the key on every request. The existing `(HttpClient, string)` constructor stays as a shorthand for `() => apiKey`, so the probe and the existing tests don't change.
 - Produces, added to `ISteamWebApi` (the existing members stay):
+  - `bool HasKey { get; }`: true when the current key is non-empty. Callers check it before each call instead of holding a null client.
   - `Task<IReadOnlyList<PlayerSummary>> GetPlayerSummariesAsync(IReadOnlyCollection<ulong> steamIds, CancellationToken ct)`. Up to 100 IDs per call; it splits larger sets. Players Steam doesn't return are left out.
   - `Task<int?> GetSteamLevelAsync(ulong steamId64, CancellationToken ct)`: null when the answer has no `player_level`.
   - `Task<OwnedGames?> GetOwnedGamesAsync(ulong steamId64, CancellationToken ct)`: null when the game list is private (`response` is `{}`).
@@ -92,6 +98,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
     - `Friend_list_401_returns_null`.
     - `Realtime_parsed_from_answer`.
     - `New_calls_never_leak_key_in_errors`: a 500 on each new call gives a `SteamApiException` whose message contains no key.
+    - `Key_read_on_every_request`: change what the `Func` returns between two calls, and the second URL carries the new key. `HasKey` follows it.
 - [ ] **Step 3: Run** `dotnet test --filter-class "*RealtimeStatsParserTests" --filter-class "*SteamWebApiClientTests"`. Expected: build errors, because the members don't exist yet.
 - [ ] **Step 4: Implement.** Reuse the existing request helper, redaction and `Child()` guards in `SteamWebApiClient`.
 - [ ] **Step 5: Run** `dotnet test`. Expected: all tests pass, 0 warnings.
@@ -152,7 +159,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 - `public sealed record RosterPlayer(uint AccountId, string Name, int Team, int Slot, int? HeroId, bool IsOwn)`. Team is 2 or 3.
 - `public sealed record MatchRoster(string MatchId, bool IsSpectating, int? OwnTeam, IReadOnlyList<RosterPlayer> Players)`
 - `public enum TrackerStatus { Idle, WaitingForPlayers, NeedsSteamKey, Ready }`
-- `public sealed class MatchTracker(ISteamWebApi? steam, TimeProvider time, ILogger<MatchTracker> logger)`:
+- `public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<MatchTracker> logger)`. `steam` is never null; `steam.HasKey` is checked on every tick:
   - `void OnGsi(GsiSnapshot snapshot)`
   - `void OnServerId(ulong? serverId)`
   - `Task TickAsync(CancellationToken ct)`, called every second.
@@ -167,7 +174,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
     - The own hero comes from `OwnHeroId` at once. Other heroes come from realtime, where 0 gives null.
     - A failed call (`SteamApiException`) is retried at the next interval.
   - **Match changes:** a new GSI `matchid`, or the phase going back to None, resets everything and raises `MatchEnded`.
-  - **No Steam key:** in an own match with `steam == null`, `Status == NeedsSteamKey` and no calls are made.
+  - **No Steam key:** in an own match with `steam.HasKey == false`, `Status == NeedsSteamKey` and no calls are made. As soon as a key is entered, the next tick starts polling.
 
 - [ ] **Step 1: Write the failing tests** with a fake `ISteamWebApi` (it queues answers and counts calls) and `FakeTimeProvider`:
   - `Phase_mapping_covers_all_gsi_states`.
@@ -181,6 +188,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `Failed_call_retried_next_interval`.
   - `New_match_id_resets_and_raises_match_ended`.
   - `Own_match_without_steam_reports_needs_key`.
+  - `Steam_key_added_mid_match_starts_polling`.
   - `Roster_changed_not_raised_when_nothing_changed`.
 - [ ] **Step 2: Run** `dotnet test --filter-class "*MatchTrackerTests"`. Expected: build errors.
 - [ ] **Step 3: Implement** `MatchTracker` and its records.
@@ -241,8 +249,8 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 - `public interface IOpenDotaApi : IHistoryClient`:
   - `Task<IReadOnlyList<Peer>> GetPeersAsync(uint accountId, int games, CancellationToken ct)`
   - `Task<IReadOnlyDictionary<int, string>> GetHeroNamesAsync(CancellationToken ct)`
-- `public sealed class OpenDotaClient(HttpClient http, string? apiKey, ILogger<OpenDotaClient> logger) : IOpenDotaApi`
-  - Base URL `https://api.opendota.com/api/`. The `api_key` query parameter is sent only when set. User-Agent is `GcOverlay/<AppVersion>`.
+- `public sealed class OpenDotaClient(HttpClient http, Func<string?> apiKey, ILogger<OpenDotaClient> logger) : IOpenDotaApi`
+  - Base URL `https://api.opendota.com/api/`. The `api_key` query parameter is read on every request, and sent only when set. User-Agent is `GcOverlay/<AppVersion>`.
   - At most 3 players load at once.
   - **Calls per player:**
     - `players/{id}`: name, `rank_tier`. `profile.fh_unavailable == true` gives `IsMatchDataPublic = false`.
@@ -265,7 +273,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
     - `kills_per_min = kills / (duration/60)`;
     - `last_hits_per_min = last_hits / (duration/60)`;
     - `hero_damage_per_min = hero_damage / (duration/60)`.
-  - If the benchmark call fails, `PerformancePct` is null.
+  - **Benchmark failures:** a benchmark table is cached only when it loaded successfully. If a benchmark call fails, that player's result becomes an error: `RateLimitedException` for HTTP 429, otherwise `StatsApiException`. The loader's retry path then fetches it again (Task 8). This way a history with missing performance values is never handed on or cached, and a retry only costs the tables still missing.
 
 - [ ] **Step 1: Capture the fixtures** from the live API for public pro account `86745912`, then sanitize: personaname becomes `Pro Player`, and every steamid, avatar and profile URL gets a fake value.
   - That profile has `fh_unavailable: true`, so it becomes `profile-hidden.json`.
@@ -282,6 +290,8 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `Hidden_profile_sets_match_data_not_public`.
   - `Performance_is_average_of_five_benchmark_percentiles`: computed by hand from the fixture for one row, expecting the exact integer.
   - `Benchmarks_requested_once_per_hero`: two players on the same hero give one benchmark call.
+  - `Benchmark_429_makes_player_rate_limited_and_is_not_cached`: the next request fetches that table again.
+  - `New_opendota_key_used_on_next_request`.
   - `Rate_limit_429_gives_rate_limited_result_with_retry_after`.
   - `Error_result_for_one_player_does_not_stop_others`.
   - `Api_key_sent_when_set_and_never_in_error_text`.
@@ -323,8 +333,8 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `PerformancePct = round(100 / (1 + exp(-imp / impScale)))`.
   - An error in the GraphQL `errors` array, or a non-success status, gives `StatsApiException`. HTTP 429 gives `RateLimitedException`.
 - `public sealed class FallbackHistoryClient(IHistoryClient primary, IHistoryClient fallback, ILogger logger) : IHistoryClient`
-  - If the primary fails for the whole batch (any exception, or every result an error), the same request goes to the fallback.
-  - `bool FellBack { get; }` is then true, and `Provider` reports the fallback's provider.
+  - If the primary fails for the whole batch (any exception, or every result an error), the same request goes to the fallback. A fallback is logged once.
+  - `Provider` always reports the primary's provider. Each `PlayerHistory.Provider` says which site actually supplied it; the overlay reads that (Tasks 11 and 12).
 - **Unverified fields:** STRATZ blocks unauthenticated requests, so the fixture is written from STRATZ's public schema and the first lines of the fixture file note that it was not captured from a real answer. The owner verifies it with a real token in Task 17's manual check. If the fields differ, the fallback keeps the app working, and the parser gets fixed then.
 
 - [ ] **Step 1: Write the fixture** for 2 players. One is public with 3 matches, including one with `imp` 0 and one with `imp` 24. The other is `isAnonymous: true` with no matches.
@@ -337,7 +347,8 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `Graphql_errors_array_is_an_error`.
   - `Fallback_used_when_primary_throws`.
   - `Fallback_used_when_all_results_are_errors`.
-  - `No_fallback_when_primary_succeeds`.
+  - `No_fallback_when_primary_succeeds`: the histories' `Provider` is Stratz.
+  - `Fallback_histories_report_opendota_provider`.
 - [ ] **Step 3: Run** `dotnet test --filter-class "*StratzClientTests"`. Expected: build errors.
 - [ ] **Step 4: Implement.**
 - [ ] **Step 5: Run** `dotnet test`. Expected: all tests pass.
@@ -358,7 +369,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 - `public static class PartyDetector { public static IReadOnlyList<PartyLink> Find(IReadOnlyDictionary<uint, PlayerHistory> histories, IReadOnlyDictionary<uint, IReadOnlyList<Peer>> peers); }`
   - From histories: a game counts as "together" when both players' lists hold the same `MatchId` with the same `IsRadiant`, and either:
     - both have the same non-null `PartyId`, or
-    - `PartySize > 1`, or
+    - both have `PartySize > 1` in that game (one player's party alone is not enough), or
     - neither has party data and they share at least 2 such games.
   - From peers: a roster player in another roster player's peers list with `WithGames >= 2`.
   - Each pair appears once.
@@ -393,6 +404,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `NoisyOr_matches_formula`: `[(0.45, 1), (0.45, 1)]` gives 70.
   - `Party_found_by_shared_match_and_party_id`.
   - `Party_found_by_party_size`.
+  - `Party_size_of_one_player_is_not_enough`.
   - `Two_shared_games_needed_without_party_data`.
   - `Opposite_sides_are_not_a_party`.
   - `Party_found_from_peers`.
@@ -424,54 +436,58 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 - `public sealed record LoadRequest(MatchRoster Roster, int Games, HistorySite Site, bool HasStratzToken)`
 - `public interface IHistoryClientFactory { IHistoryClient Create(HistorySource source); }`. The real one gives the OpenDota client, or `FallbackHistoryClient(Stratz, OpenDota)`.
 - `public sealed class PlayerDataCache(TimeProvider time)`: in memory, 30-minute expiry.
-  - Histories are keyed by `(provider, accountId, games)`; Steam facts by account.
+  - Histories are keyed by `(resolved provider, accountId, games)`, where the resolved provider comes from `HistorySourcePolicy`. The same key is used to store and to look up, so a history that came through the STRATZ fallback is still found on the next reload. Steam facts are keyed by account.
   - Methods: `TryGetHistory`, `PutHistory`, `TryGetSteam`, `PutSteam`.
-- `public sealed class MatchStatsLoader(IHistoryClientFactory factory, ISteamWebApi? steam, IOpenDotaApi openDota, BoosterScorer booster, CarriedScorer carried, PlayerDataCache cache, TimeProvider time, ILogger<MatchStatsLoader> logger)`
+- `public sealed class MatchStatsLoader(IHistoryClientFactory factory, ISteamWebApi steam, IOpenDotaApi openDota, BoosterScorer booster, CarriedScorer carried, PlayerDataCache cache, TimeProvider time, ILogger<MatchStatsLoader> logger)`
   - `Task LoadAsync(LoadRequest request, IProgress<PlayerStats> progress, CancellationToken ct)`
 - **Order:**
   1. Report `Known` for every player.
-  2. One `GetPlayerSummariesAsync` call for all 10 gives the Steam lock and account age. It is skipped when `steam` is null.
-  3. Stream histories from the factory's client; the cache is used first. For each player, report `GamesLoaded` with the booster score; the own player gets no scores.
-  4. For players whose match data is hidden or who have fewer than 5 games, fetch Steam level, owned games and friend count, then re-score.
-  5. If any player is hidden, fetch OpenDota peers for the public players.
-  6. Once all players have loaded, run `PartyDetector`, then the carried scores, and report `Complete` for everyone.
+  2. One `GetPlayerSummariesAsync` call for all 10 gives the Steam lock and account age. Then Steam level, owned games and friend count are fetched for every player except the owner; the design lists these as booster signals for public profiles too (6.3). All Steam calls are skipped when `steam.HasKey` is false, checked at the start of each load.
+  3. Stream histories from the factory's client; the cache is used first. For each player, report `GamesLoaded` with the booster score; the own player gets no scores. A player whose Steam facts arrive later is re-scored.
+  4. If any player is hidden, fetch OpenDota peers for the public players.
+  5. Once every player has had its first attempt, run `PartyDetector` and the carried scores on what has loaded, and report `Complete` for the players that loaded. When a retried player arrives later, run both again and report the changed players.
 - **Failures:** a failed player reports `Failed` with `ErrorKey`:
   - `error.rateLimited` ("{0} limit reached, retrying in {1} s"), or
   - `error.loadFailed` ("Couldn't load games, retrying in {0} s").
 
-  `RetryAt` is now + RetryAfter, or 30 s by default. The player is retried up to 5 times, then stays `Failed` with no `RetryAt`. Carried scores and parties wait until every player is either loaded or has used up its retries.
+  `RetryAt` is now + RetryAfter, or 30 s by default. The player is retried up to 5 times, then stays `Failed` with no `RetryAt`. Carried scores and parties don't wait for retries (step 5): a failing player must not hold back the other players' badges past the roughly 2 minutes before the overlay hides.
 - **Cancellation:** cancelling `ct` (a new roster) stops all work, and nothing more is reported.
 
 - [ ] **Step 1: Write the failing tests** with a fake client factory, fake Steam, fake OpenDota, `FakeTimeProvider`, and a recording `IProgress`:
   - `Reports_known_for_all_then_games_loaded_then_complete`.
   - `Own_player_gets_no_scores`.
   - `One_summaries_call_for_all_players`.
-  - `Hidden_player_gets_steam_facts_and_limited_score`.
+  - `Steam_facts_fetched_for_every_player_but_owner`.
+  - `Hidden_player_gets_limited_score`.
   - `Peers_fetched_only_when_someone_is_hidden`.
-  - `Carried_reported_only_after_all_loaded`.
+  - `Carried_reported_after_first_round`.
+  - `Carried_computed_after_first_round_and_updated_late`: one player fails once; the others get carried scores right away, and they update when that player arrives.
   - `Rate_limited_player_retries_after_delay`: Failed with `RetryAt` = now + 30 s; advance 30 s, then GamesLoaded.
   - `Other_players_finish_while_one_fails`.
   - `Gives_up_after_five_retries`.
   - `Results_for_a_replaced_roster_are_dropped`: cancel during the stream, and no more reports arrive.
   - `Cached_history_used_within_30_minutes`.
   - `Cache_expires_after_30_minutes`.
+  - `Fallback_history_found_in_cache_on_reload`.
   - `Works_without_steam_key`: no Steam calls are made, and scores still come from history.
 - [ ] **Step 2: Run** `dotnet test --filter-class "*MatchStatsLoaderTests"`. Expected: build errors.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `dotnet test`. Expected: all tests pass.
 - [ ] **Step 5: Commit** `feat(core): staged match stats loader with cache and retries`.
 
-### Task 9: Settings, protected keys and the startup entry
+### Task 9: Settings, protected keys, the startup entry and the feed installer
 
 **Files:**
 - Create: `src/GcOverlay.Core/Settings/KeyCombo.cs`, `AppSettings.cs`, `ISecretProtector.cs`, `DpapiSecretProtector.cs`, `SettingsStore.cs`, `ISettingsService.cs`, `SettingsService.cs`, `IStartupRegistration.cs`, `RegistryStartupRegistration.cs`, `AppPaths.cs`
-- Test: `tests/GcOverlay.Core.Tests/Settings/SettingsStoreTests.cs`, `SettingsServiceTests.cs`, `DpapiSecretProtectorTests.cs`, `RegistryStartupRegistrationTests.cs`
+- Create: `src/GcOverlay.Core/Gsi/FeedStatus.cs`, `IFeedInstaller.cs`, `FeedInstaller.cs`
+- Move: `src/GcOverlay.Probe/FeedFile.cs` → `src/GcOverlay.Core/Gsi/FeedFile.cs`, and `tests/GcOverlay.Probe.Tests/FeedFileTests.cs` → `tests/GcOverlay.Core.Tests/Gsi/FeedFileTests.cs`. Change the namespace; the probe keeps calling it.
+- Test: `tests/GcOverlay.Core.Tests/Settings/SettingsStoreTests.cs`, `SettingsServiceTests.cs`, `DpapiSecretProtectorTests.cs`, `RegistryStartupRegistrationTests.cs`, `tests/GcOverlay.Core.Tests/Gsi/FeedInstallerTests.cs`
 - Modify: `src/GcOverlay.Core/GcOverlay.Core.csproj` (add `System.Security.Cryptography.ProtectedData`)
 
 **Interfaces:**
 - `public sealed record KeyCombo(bool Ctrl, bool Shift, bool Alt, int Key)`. `Key` is a Windows virtual-key code. `static KeyCombo ShowDefault = new(false, true, false, 0x09)` is Shift+Tab.
 - `public sealed record AppSettings`. Defaults are in brackets:
-  - `StartWithWindows` [true]
+  - There is no "start with Windows" field. The Run entry itself is the only record of it, so the installer task and the Options checkbox can never disagree (`IStartupRegistration`).
   - `Language` ["en"]
   - `ShowHotkey` [Shift+Tab]
   - `DetailsKey` [0x11, Ctrl]
@@ -484,6 +500,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `Autoupdate` [true]
   - `OverlayLeft` / `OverlayTop` [null; fractions 0–1 of the monitor work area]
   - `GsiPort` [52790]
+  - `DotaFolder` [null]: the folder the user chose by hand when Dota wasn't found. It is used before the automatic lookup.
   - `AppSettings Normalize()` clamps every number and replaces an unknown language with "en".
 - `public interface ISecretProtector { string Protect(string plain); string? Unprotect(string protectedText); }`. `DpapiSecretProtector` uses `ProtectedData` with CurrentUser scope and entropy `"GcOverlay.v1"`, Base64 text, and null on failure.
 - `public sealed class SettingsStore(string path, ISecretProtector protector, ILogger<SettingsStore> logger)`
@@ -496,6 +513,14 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `SettingsFile` = `%AppData%\GcOverlay\settings.json`
   - `LogFolder` = `%LocalAppData%\GcOverlay\logs`
   - `AppFolder` = `AppContext.BaseDirectory`
+- **Feed installer (one GSI config for the whole app):**
+  - `public enum FeedStatus { Installed, NotInstalled, DotaNotFound }`
+  - `public interface IFeedInstaller { FeedStatus Status(); FeedStatus Reinstall(); FeedStatus InstallTo(string dotaFolder); bool? CondebugActive(); }`
+  - `public sealed class FeedInstaller(GsiConfig config, ISettingsService settings, DotaInstallLocator locator, Func<string?> steamFolder, Func<uint?> ownAccountId) : IFeedInstaller`
+    - The folder is `settings.Current.DotaFolder`, or else `locator.FindDotaFolder()`.
+    - `Reinstall` and `InstallTo` write exactly the `config` they were given, through `FeedFile.TryInstall`. `AppRuntime` passes the same `GsiConfig` object to `GsiListener`, so the token in the file always matches the listener's.
+    - `InstallTo` also stores the chosen folder in `DotaFolder`, then calls `settings.Apply` and `Save`.
+    - `CondebugActive` uses `LaunchOptions.HasCondebug`.
 
 - [ ] **Step 1: Write the failing tests** (a fake protector that reverses the string, except where noted):
   - `Missing_file_gives_defaults_and_writes_file`.
@@ -511,10 +536,13 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `Apply_normalizes`.
   - `Save_persists_current`.
   - `Startup_round_trip`: real HKCU Run, value name `GcOverlay.Test.<guid>`, deleted in `finally`.
+  - `Reinstall_writes_the_listener_token`: the file in a temp Dota folder holds the given config's token and port.
+  - `Install_to_chosen_folder_saves_it_and_status_uses_it`.
+  - `Dota_not_found_without_folder`.
 - [ ] **Step 2: Run** `dotnet test --filter-class "*SettingsStoreTests"`. Expected: build errors.
-- [ ] **Step 3: Implement.**
+- [ ] **Step 3: Implement.** Move `FeedFile` and its tests into Core; the probe's tests must stay green.
 - [ ] **Step 4: Run** `dotnet test`. Expected: all tests pass.
-- [ ] **Step 5: Commit** `feat(core): settings with DPAPI-protected keys and startup entry`.
+- [ ] **Step 5: Commit** `feat(core): settings with DPAPI-protected keys, startup entry and feed installer`.
 
 ### Task 10: Localization, version and update check, support links
 
@@ -654,7 +682,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 
 **Interfaces:**
 - `public interface IKeyStateReader { bool IsDown(int virtualKey); }`
-- `public sealed class HotkeyWatcher(IKeyStateReader keys)`:
+- `public sealed class HotkeyWatcher(IKeyStateReader keys, Func<bool> gameInFront)`. `GetAsyncKeyState` sees keys in every app, so `ShowPressed` is raised only while `gameInFront()` is true; Shift+Tab in a browser must not open the overlay. Esc and the details key aren't gated, because they only act on an overlay that is already visible:
   - Properties: `KeyCombo ShowHotkey`, `int DetailsKey`.
   - `void Tick()`, called about 30 times a second.
   - Events: `ShowPressed` and `EscPressed`, each raised once per press on the key-down edge, never repeated while held.
@@ -698,6 +726,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
     - `Esc_fires_on_edge`.
     - `Details_held_follows_key`.
     - `Changed_hotkey_used_on_next_tick`.
+    - `Show_hotkey_ignored_when_game_not_in_front`.
   - `OverlayViewModel`:
     - `Hotkey_toggles_visible_and_clickable`.
     - `Esc_and_close_hide`.
@@ -724,16 +753,16 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 ### Task 13: Options view-model with live changes, Save and Cancel
 
 **Files:**
-- Create: `src/GcOverlay.Presentation/Options/OptionsSection.cs`, `IFeedInstaller.cs`, `OptionsViewModel.cs`
+- Create: `src/GcOverlay.Presentation/Options/OptionsSection.cs`, `OptionsViewModel.cs`
 - Test: `tests/GcOverlay.Presentation.Tests/Options/OptionsViewModelTests.cs`
 
 **Interfaces:**
 - `public enum OptionsSection { General, Overlay, DataSources, Update }`
-- `public enum FeedStatus { Installed, NotInstalled, DotaNotFound }` and `public interface IFeedInstaller { FeedStatus Status(); FeedStatus Reinstall(); bool? CondebugActive(); }`. The App implements it with `DotaInstallLocator`, `GsiConfigWriter` and `LaunchOptions`.
+- Consumes `IFeedInstaller` and `FeedStatus` from Task 9.
 - `public sealed partial class OptionsViewModel : ObservableObject`. Built with `OptionsViewModel(ISettingsService settings, IStartupRegistration startup, IUpdateService updates, IFeedInstaller feed, SupportLinks support, ILocalizer l, TimeProvider time)`.
   - **Navigation:** `OptionsSection Section`.
   - **Options:** each two-way property applies at once through `settings.Apply`:
-    - `StartWithWindows`, which also calls `startup.SetEnabled`
+    - `StartWithWindows`, which reads `startup.IsEnabled()` and writes `startup.SetEnabled` (it is not in `AppSettings`)
     - `Language`, `IReadOnlyList<string> Languages`
     - `string ShowHotkeyText`, `string DetailsKeyText`, `bool CapturingShowHotkey`, `bool CapturingDetailsKey`
     - `AutoShow`, `SizePercent`, `OpacityPercent`
@@ -786,7 +815,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 ### Task 14: WPF app shell: composition, tray, logging, single instance
 
 **Files:**
-- Create: `src/GcOverlay.App/GcOverlay.App.csproj` (WinExe, `UseWPF`, `UseWindowsForms`, `app.manifest` with PerMonitorV2 DPI awareness, `ApplicationIcon`), `App.xaml`, `App.xaml.cs`, `Composition.cs`, `TrayIcon.cs`, `AppRuntime.cs`, `FeedInstaller.cs`, `Assets/app.ico`
+- Create: `src/GcOverlay.App/GcOverlay.App.csproj` (WinExe, `UseWPF`, `UseWindowsForms`, `app.manifest` with PerMonitorV2 DPI awareness, `ApplicationIcon`; it links `..\..\assets\support\*` into the output folder `support\` with copy-to-output, so development builds have the support files too), `App.xaml`, `App.xaml.cs`, `Composition.cs`, `TrayIcon.cs`, `AppRuntime.cs`, `Assets/app.ico`
 - Create: `src/GcOverlay.Core/Logging/FileLoggerProvider.cs`, `src/GcOverlay.Presentation/AppCommandLine.cs`
 - Test: `tests/GcOverlay.Core.Tests/Logging/FileLoggerProviderTests.cs`, `tests/GcOverlay.Presentation.Tests/AppCommandLineTests.cs`
 - Modify: `GcOverlay.sln`
@@ -797,12 +826,15 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - Every current secret value in a message is replaced with `***` before writing.
 - `public sealed record AppCommandLine(bool Autostart, bool RemoveFeed)` with `static AppCommandLine Parse(string[] args)`, for `--autostart` and `--remove-feed`. Unknown arguments are ignored.
 - **`AppRuntime`** (App) wires everything, with no logic of its own:
-  - It loads settings and starts `GsiListener` (the token comes from the existing config via `TryReadToken`, or a new one).
+  - It loads settings and builds **one** `GsiConfig`: the port is `GsiPort`, and the token comes from the existing config file via `TryReadToken`, or is new. That same object goes to `GsiListener` and to `FeedInstaller`, so installing the feed later writes the token the listener already checks.
+  - The clients get key providers that read the current settings: `() => settings.Current.SteamApiKey`, and likewise for OpenDota. `IHistoryClientFactory` reads the STRATZ token when it creates a client for each load.
   - It creates the `ServerIdWatcher` once the own account ID is known: from GSI, or from the registry's `ActiveUser` at start. It polls the watcher and `MatchTracker.TickAsync` every second.
   - It forwards tracker events to `OverlayViewModel` and starts `MatchStatsLoader.LoadAsync` per roster, cancelling the previous load. It also starts a reload when `GamesToAnalyze`, `HistorySite` or a key changes, and marshals progress to the dispatcher.
   - At start it refreshes hero names and support links, and runs the update check when Autoupdate is on, with a tray balloon if a newer version exists.
-- **Single instance:** a named mutex `GcOverlay.SingleInstance`, the same name as Inno's `AppMutex`. A second start exits at once.
-- **`--remove-feed`:** find Dota, call `GsiConfigWriter.Remove`, and exit 0 without UI. The uninstaller uses this.
+- **Single instance:** a named mutex `GcOverlay.SingleInstance`, the same name as Inno's `AppMutex`.
+  - A second start signals the running copy through a named `EventWaitHandle`, `GcOverlay.ShowOptions`, and exits. The running copy then opens Options, so clicking the desktop shortcut always shows something.
+  - A start without `--autostart` also opens Options. The autostart at login stays quiet in the tray.
+- **`--remove-feed`:** use `DotaFolder` from the settings file if set, otherwise find Dota. Then call `GsiConfigWriter.Remove`, and exit 0 without UI and without taking the mutex. The uninstaller uses this.
 - **Tray menu:** Options, Show or hide overlay, Quit. The texts come from the localizer.
 - **First start** (no settings file existed): open the first-run window from Task 16.
 
@@ -817,7 +849,8 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 - [ ] **Step 4: Run** `dotnet test`, then `dotnet build src/GcOverlay.App`. Expected: all tests pass, and the build has 0 warnings.
 - [ ] **Step 5: Manual check.** Run the app.
   - The tray icon appears and its menu works.
-  - A second start exits.
+  - A second start exits, and the running copy opens Options.
+  - The support files are in the build output's `support\` folder.
   - The log file is created and holds no keys.
   - `--remove-feed` removes the GSI file from a temp copy. Point it at a test folder via a debug-only environment variable `GCO_DOTA_FOLDER`.
 - [ ] **Step 6: Commit** `feat(app): WPF shell with tray, logging, single instance and wiring`.
@@ -838,6 +871,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
   - `WindowStyle=None`, `AllowsTransparency=True`, `Background=Transparent`, `Topmost=True`, `ShowInTaskbar=False`, `ShowActivated=False`.
   - On `SourceInitialized`, add `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW`.
   - `WS_EX_TRANSPARENT` is toggled by `OverlayViewModel.Clickable`.
+- **Game in front:** `DotaWindow.IsForeground()` is true when `GetForegroundWindow` belongs to the `dota2` process. It is also true while `GCO_SAMPLE=1` is set, so the overlay can be tested on the desktop. This is the `gameInFront` that `HotkeyWatcher` receives.
 - **30 Hz `DispatcherTimer`:**
   - `HotkeyWatcher.Tick()`
   - cursor test: `GetCursorPos` against the window rectangle, then a hit test for the row under the cursor
@@ -875,7 +909,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 - Create: `src/GcOverlay.App/Options/OptionsWindow.xaml(.cs)`, `Options/OptionsStyles.xaml`, `FirstRun/FirstRunWindow.xaml(.cs)`, `FirstRun/FirstRunViewModel.cs` (in Presentation, with a test file `FirstRunViewModelTests.cs`)
 
 **Interfaces:**
-- `public sealed partial class FirstRunViewModel(IFeedInstaller feed, ILocalizer l)`: `BorderlessText` ("Set Dota 2 to Borderless Window: Settings → Video → Display mode"), `KeysText` (what each key is for, from design goal 4), `FeedStatusText`, `InstallFeedCommand`, `ChooseFolderCommand(string folder)`, `OpenUrl` (for `https://steamcommunity.com/dev/apikey` and `https://stratz.com/api`), and `DoneCommand`.
+- `public sealed partial class FirstRunViewModel(IFeedInstaller feed, ILocalizer l)`: `BorderlessText` ("Set Dota 2 to Borderless Window: Settings → Video → Display mode"), `KeysText` (what each key is for, from design goal 4), `FeedStatusText`, `InstallFeedCommand`, `ChooseFolderCommand(string folder)` (calls `IFeedInstaller.InstallTo`, which also saves the folder), `OpenUrl` (for `https://steamcommunity.com/dev/apikey` and `https://stratz.com/api`), and `DoneCommand`.
 - **`OptionsWindow` follows the look rules in design goal 4 exactly.** All sizes are in device-independent pixels, as in the mockup.
   - Background `#161b21`, with section buttons on the left: all the same size, labels on one line.
   - **Sizes:**
@@ -899,6 +933,7 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 - [ ] **Step 1: Write the failing tests** for `FirstRunViewModel`:
   - `Install_feed_updates_status`.
   - `Dota_not_found_offers_choose_folder`.
+  - `Choose_folder_installs_there`.
   - `Links_are_the_documented_urls`.
 - [ ] **Step 2: Run** `dotnet test --filter-class "*FirstRunViewModelTests"`. Expected: build errors.
 - [ ] **Step 3: Implement** the view-model, then both windows and the styles.
@@ -921,10 +956,9 @@ Everything is test-first, using saved JSON answers and `FakeTimeProvider`.
 **Interfaces:**
 - **`build/build-release.ps1`:**
   1. Run `dotnet test`. Stop on any failure.
-  2. Run `dotnet publish src/GcOverlay.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/app`.
-  3. Copy `score-weights.json`, `Strings/` and `assets/support/` next to the exe.
-  4. Read `AppVersion` from `Directory.Build.props`.
-  5. Run `& "C:\Program Files\Inno Setup 7\ISCC.exe" /DAppVersion=<v> installer\gcOverlay.iss`, which writes `artifacts\installer\gcOverlay-Setup-<v>.exe`.
+  2. Run `dotnet publish src/GcOverlay.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/app`. `score-weights.json`, `Strings/` and `support/` are copy-to-output items, so publish places them next to the exe; check that they are there.
+  3. Read `AppVersion` from `Directory.Build.props`.
+  4. Run `& "C:\Program Files\Inno Setup 7\ISCC.exe" /DAppVersion=<v> installer\gcOverlay.iss`, which writes `artifacts\installer\gcOverlay-Setup-<v>.exe`.
 - **`installer/gcOverlay.iss`** follows the owner's style in `CoW-Wizard-installer-InnoSetup-example/Project CoW-Wizard.iss`:
   - A `#define` block at the top, `[CustomMessages]` for all text, a renamed uninstaller as in the example, and the install log copied into the app folder.
   - **[Setup]:**

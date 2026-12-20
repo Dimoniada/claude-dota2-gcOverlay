@@ -175,7 +175,10 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - OpenDota has per-minute and per-day limits on free use.
   - STRATZ's default token was 2,000 calls per hour and 10,000 per day when last published.
   - The Steam Web API allows 100,000 calls per day.
-  - Budget: at most about 40 outside calls per match, even with 50 games analyzed. That means bulk queries (one call per player for all their games, or one STRATZ query for all 10 players), not one call per game.
+  - Budget: at most about 40 calls per match to OpenDota and STRATZ, even with 50 games analyzed. That means bulk queries (one call per player for all their games, or one STRATZ query for all 10 players), not one call per game.
+    - OpenDota's free tier allows 60 calls a minute and 3,000 a day, read from its response headers on 2026-12-20.
+    - Hero benchmark tables add one call per hero not yet cached. On a cold cache the first match can go over 60 a minute; the app retries those players after the wait OpenDota asks for.
+  - **Steam calls are not counted (Claude's call, Plan 2 review).** Steam allows 100,000 a day. So the app checks Steam level, games and friends for every player, which the booster signals for public profiles need (6.3).
 - **Build tools on the owner's PC:** .NET 8 runtime only, so the .NET 10 SDK must be installed. Also present: Visual Studio Build Tools 2022 and Inno Setup 7 (`C:\Program Files\Inno Setup 7`).
 
 ## 6. How it works
