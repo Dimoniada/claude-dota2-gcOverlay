@@ -30,17 +30,34 @@ using var loggerFactory = LoggerFactory.Create(builder => builder
 var existingToken = GsiConfigWriter.TryReadToken(dota);
 var config = existingToken is null ? GsiConfig.CreateNew(options.Port) : new GsiConfig(options.Port, existingToken);
 Console.WriteLine($"Dota 2 found:        {dota}");
-Console.WriteLine($"Game data feed file: {GsiConfigWriter.Install(dota, config)}");
+if (!FeedFile.TryInstall(dota, config, out var feedPath, out var feedError))
+{
+    Console.Error.WriteLine(feedError);
+    return 3;
+}
+
+Console.WriteLine($"Game data feed file: {feedPath}");
+
+// Ask for the key with hidden typing, so it never lands on screen or in PowerShell's history file.
+var steamKey = options.SteamKey;
+if (steamKey is null && !Console.IsInputRedirected)
+{
+    Console.WriteLine();
+    Console.Write("Paste your Steam Web API key and press Enter (typing is hidden; Enter alone skips Steam): ");
+    var typed = HiddenInput.Read(() => Console.ReadKey(intercept: true)).Trim();
+    Console.WriteLine(typed.Length > 0 ? $"(key received, {typed.Length} characters)" : "(no key)");
+    steamKey = typed.Length > 0 ? typed : null;
+}
 
 using var recorder = new ProbeRecorder(Environment.CurrentDirectory, TimeProvider.System, Console.Out);
 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-ISteamWebApi? steam = options.SteamKey is { } key ? new SteamWebApiClient(http, key) : null;
+ISteamWebApi? steam = steamKey is null ? null : new SteamWebApiClient(http, steamKey);
 var session = new ProbeSession(
     steam,
     new ConsoleLogTailer(ConsoleLogTailer.DefaultPath(dota)),
     recorder,
     TimeProvider.System,
-    options.SteamKey);
+    steamKey);
 
 await using var listener = new GsiListener(config, loggerFactory.CreateLogger<GsiListener>());
 listener.PayloadReceived += session.OnGsiPayload;
@@ -61,7 +78,7 @@ Console.WriteLine(existingToken is null
 Console.WriteLine("Optional: add -condebug to Dota's launch options.");
 if (steam is null)
 {
-    Console.WriteLine("No Steam key given, so Steam calls are skipped. Use --steam-key <key> or set GCO_STEAM_KEY.");
+    Console.WriteLine("No Steam key, so Steam calls are skipped.");
 }
 
 Console.WriteLine($"Recording to {recorder.FilePath}. Press Ctrl+C to stop.");
@@ -86,6 +103,9 @@ catch (OperationCanceledException)
 {
     // Ctrl+C
 }
+
+// Stop taking Dota's messages before the recorder closes, so a late one can't hit a closed file.
+listener.PayloadReceived -= session.OnGsiPayload;
 
 Console.WriteLine();
 Console.WriteLine($"Done. Send {recorder.FilePath} to Claude.");

@@ -40,7 +40,7 @@ public class ProbeSessionTests
         }
 
         public static PlayerSummary InGame(string raw = "{\"response\":{}}") =>
-            new(OwnId, "You", 3, null, "570", ServerId, null, raw);
+            new(OwnId, "You", 3, null, "570", ServerId, raw);
     }
 
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
@@ -129,6 +129,49 @@ public class ProbeSessionTests
 
         Assert.Contains("steam.summary", _recorder.Sources);
         Assert.All(_recorder.Entries, e => Assert.DoesNotContain(Key, e.Payload));
+    }
+
+    [Fact]
+    public async Task Realtime_stops_after_summary_shows_no_server()
+    {
+        var steam = new FakeSteam();
+        steam.Summaries.Enqueue(() => FakeSteam.InGame());
+        for (var i = 0; i < 4; i++)
+        {
+            steam.Summaries.Enqueue(() => FakeSteam.InGame() with { GameServerSteamId = null });
+        }
+
+        var session = NewSession(steam);
+        session.OnGsiPayload(OwnPlayerGsi);
+
+        for (var second = 1; second <= 21; second++)
+        {
+            await TickAfter(session, 1);
+        }
+
+        Assert.Equal(5, steam.SummaryCalls);
+        Assert.Equal([ServerId], steam.RealtimeCalls);
+    }
+
+    private static string Gsi(string matchId, string state, int clock) =>
+        $"{{\"map\":{{\"matchid\":\"{matchId}\",\"game_state\":\"{state}\",\"clock_time\":{clock}}},"
+        + "\"player\":{\"steamid\":\"76561197960287930\"}}";
+
+    [Fact]
+    public void Gsi_after_two_minutes_is_recorded_only_when_state_or_match_changes()
+    {
+        var session = NewSession(steam: null);
+
+        session.OnGsiPayload(Gsi("M1", "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", 30));
+        session.OnGsiPayload(Gsi("M1", "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", 130));
+        session.OnGsiPayload(Gsi("M1", "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", 131));
+        session.OnGsiPayload(Gsi("M1", "DOTA_GAMERULES_STATE_POST_GAME", 2400));
+        session.OnGsiPayload(Gsi("M2", "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", 500));
+
+        Assert.Equal(3, _recorder.Entries.Count);
+        Assert.Contains("\"clock_time\":30", _recorder.Entries[0].Payload);
+        Assert.Contains("POST_GAME", _recorder.Entries[1].Payload);
+        Assert.Contains("\"M2\"", _recorder.Entries[2].Payload);
     }
 
     [Fact]

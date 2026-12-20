@@ -11,5 +11,4 @@ public sealed record PlayerSummary(
     long? TimeCreated,
     string? GameId,
     ulong? GameServerSteamId,
-    string? LobbySteamId,
     string RawJson);

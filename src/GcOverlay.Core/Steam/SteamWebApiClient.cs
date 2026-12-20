@@ -18,23 +18,21 @@ public sealed partial class SteamWebApiClient(HttpClient http, string apiKey) : 
         try
         {
             using var doc = JsonDocument.Parse(body);
-            if (!doc.RootElement.TryGetProperty("response", out var response)
-                || !response.TryGetProperty("players", out var players)
-                || players.ValueKind != JsonValueKind.Array
-                || players.GetArrayLength() == 0)
+            if (Child(doc.RootElement, "response") is not { } response
+                || Child(response, "players") is not { ValueKind: JsonValueKind.Array } players
+                || players.GetArrayLength() == 0
+                || players[0] is not { ValueKind: JsonValueKind.Object } p)
             {
                 return null;
             }
 
-            var p = players[0];
             return new PlayerSummary(
                 SteamId64: ParseULong(p, "steamid") ?? steamId64,
                 PersonaName: ReadString(p, "personaname") ?? string.Empty,
-                CommunityVisibilityState: p.TryGetProperty("communityvisibilitystate", out var vis) && vis.TryGetInt32(out var v) ? v : 0,
-                TimeCreated: p.TryGetProperty("timecreated", out var created) && created.TryGetInt64(out var t) ? t : null,
+                CommunityVisibilityState: Child(p, "communityvisibilitystate") is { ValueKind: JsonValueKind.Number } vis && vis.TryGetInt32(out var v) ? v : 0,
+                TimeCreated: Child(p, "timecreated") is { ValueKind: JsonValueKind.Number } created && created.TryGetInt64(out var t) ? t : null,
                 GameId: ReadString(p, "gameid"),
                 GameServerSteamId: ParseULong(p, "gameserversteamid"),
-                LobbySteamId: ReadString(p, "lobbysteamid"),
                 RawJson: body);
         }
         catch (JsonException)
@@ -78,8 +76,12 @@ public sealed partial class SteamWebApiClient(HttpClient http, string apiKey) : 
         return string.IsNullOrEmpty(apiKey) ? scrubbed : scrubbed.Replace(apiKey, "***", StringComparison.Ordinal);
     }
 
+    /// <summary>The named property of an object; null when <paramref name="element"/> isn't an object or lacks it.</summary>
+    private static JsonElement? Child(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) ? value : null;
+
     private static string? ReadString(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        Child(element, name) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
 
     private static ulong? ParseULong(JsonElement element, string name) =>
         ulong.TryParse(ReadString(element, name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n != 0 ? n : null;

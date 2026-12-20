@@ -36,7 +36,45 @@ public class SteamWebApiClientTests
         Assert.Equal(1300000000L, summary.TimeCreated);
         Assert.Equal("570", summary.GameId);
         Assert.Equal(90071996842377339UL, summary.GameServerSteamId);
-        Assert.Null(summary.LobbySteamId);
+    }
+
+    [Fact]
+    public async Task GetPlayerSummary_treats_fields_of_unexpected_type_as_missing()
+    {
+        var (client, _) = NewClient(HttpStatusCode.OK,
+            "{\"response\":{\"players\":[{\"steamid\":\"76561197960287930\",\"personaname\":\"You\","
+            + "\"communityvisibilitystate\":\"3\",\"timecreated\":null,\"gameserversteamid\":123}]}}");
+
+        var summary = await client.GetPlayerSummaryAsync(76561197960287930UL, Ct);
+
+        Assert.NotNull(summary);
+        Assert.Equal(0, summary.CommunityVisibilityState);
+        Assert.Null(summary.TimeCreated);
+        Assert.Null(summary.GameServerSteamId);
+    }
+
+    [Theory]
+    [InlineData("{\"response\":{\"players\":[\"oops\"]}}")]
+    [InlineData("{\"response\":[]}")]
+    [InlineData("[]")]
+    public async Task GetPlayerSummary_returns_null_for_unexpected_shapes(string body)
+    {
+        var (client, _) = NewClient(HttpStatusCode.OK, body);
+
+        Assert.Null(await client.GetPlayerSummaryAsync(1UL, Ct));
+    }
+
+    [Fact]
+    public async Task Network_failure_message_never_contains_key()
+    {
+        var handler = new FakeHttpHandler().Throw(new HttpRequestException(
+            "Request to https://api.steampowered.com/x?key=K-SECRET&steamids=1 failed (K-SECRET)"));
+        var client = new SteamWebApiClient(new HttpClient(handler), Key);
+
+        var error = await Assert.ThrowsAsync<SteamApiException>(() => client.GetPlayerSummaryAsync(1UL, Ct));
+
+        Assert.Null(error.StatusCode);
+        Assert.DoesNotContain(Key, error.Message);
     }
 
     [Fact]

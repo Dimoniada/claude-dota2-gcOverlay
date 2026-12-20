@@ -71,12 +71,16 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
         using (client)
         {
             string? body;
+            bool accepted;
             try
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 timeout.CancelAfter(ConnectionTimeout);
                 var stream = client.GetStream();
                 body = await HttpRequestReader.ReadBodyAsync(stream, timeout.Token).ConfigureAwait(false);
+
+                // Judge (and warn) before replying, so the sender's reply means "this request was handled".
+                accepted = Accept(body);
                 await stream.WriteAsync(OkResponse, timeout.Token).ConfigureAwait(false);
             }
             catch (Exception e) when (e is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
@@ -85,20 +89,55 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
                 return;
             }
 
-            if (body is null)
+            if (accepted)
             {
-                WarnOnce(ref _warnedUnreadable,
-                    "A GSI request could not be read (no Content-Length or chunked body). Payloads in this format are ignored.");
+                Raise(body!);
             }
-            else if (HasValidToken(body))
-            {
-                Raise(body);
-            }
-            else
-            {
+        }
+    }
+
+    /// <summary>True when the body is a GSI payload with our token. Warns once per kind of problem the user can act on.</summary>
+    private bool Accept(string? body)
+    {
+        if (body is null)
+        {
+            WarnOnce(ref _warnedUnreadable,
+                "A GSI request could not be read (no Content-Length or chunked body). Payloads in this format are ignored.");
+            return false;
+        }
+
+        switch (ReadToken(body))
+        {
+            case { } token when string.Equals(token, config.Token, StringComparison.Ordinal):
+                return true;
+            case not null:
                 WarnOnce(ref _warnedWrongToken,
                     "GSI payloads are being ignored because their token doesn't match. Restart Dota 2 so it reads the current config.");
-            }
+                return false;
+            default:
+                logger.LogDebug("Ignored a request that isn't a GSI payload");
+                return false;
+        }
+    }
+
+    /// <summary>The value of auth.token, or null when the body isn't a JSON object carrying one.</summary>
+    private string? ReadToken(string body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            return doc.RootElement.ValueKind == JsonValueKind.Object
+                   && doc.RootElement.TryGetProperty("auth", out var auth)
+                   && auth.ValueKind == JsonValueKind.Object
+                   && auth.TryGetProperty("token", out var token)
+                   && token.ValueKind == JsonValueKind.String
+                ? token.GetString()
+                : null;
+        }
+        catch (JsonException e)
+        {
+            logger.LogDebug(e, "GSI request body is not valid JSON");
+            return null;
         }
     }
 
@@ -107,25 +146,6 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
         if (Interlocked.Exchange(ref flag, 1) == 0)
         {
             logger.LogWarning("{Message}", message);
-        }
-    }
-
-    private bool HasValidToken(string body)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(body);
-            return doc.RootElement.ValueKind == JsonValueKind.Object
-                && doc.RootElement.TryGetProperty("auth", out var auth)
-                && auth.ValueKind == JsonValueKind.Object
-                && auth.TryGetProperty("token", out var token)
-                && token.ValueKind == JsonValueKind.String
-                && string.Equals(token.GetString(), config.Token, StringComparison.Ordinal);
-        }
-        catch (JsonException e)
-        {
-            logger.LogDebug(e, "GSI payload is not valid JSON");
-            return false;
         }
     }
 

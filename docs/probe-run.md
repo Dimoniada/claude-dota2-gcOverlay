@@ -21,16 +21,18 @@ This makes Dota write its console to a file, which may contain the game server's
 ## 3. Start the probe
 
 1. Put `GcOverlay.Probe.exe` in any folder. The recording is saved next to where you start it.
-2. Open PowerShell in that folder and run, with your key in place of `YOUR_KEY`:
+2. Open PowerShell in that folder and start it:
 
    ```powershell
-   .\GcOverlay.Probe.exe --steam-key YOUR_KEY
+   .\GcOverlay.Probe.exe
    ```
 
 3. If Windows SmartScreen warns about an unknown app, choose **More info**, then **Run anyway**. The probe isn't signed yet.
-4. The probe finds Dota and writes a small "game data feed" file into Dota's folder. Then it says `Recording to ...`. Leave the window open.
-5. If Dota is already running, **restart it**, because Dota only reads the feed file when it starts. This is needed only once. If you close and start the probe again later, it reuses the same file, so Dota doesn't need another restart.
-6. If the probe window shows a warning that payloads are being ignored, restart Dota 2.
+4. The probe finds Dota and writes a small "game data feed" file into Dota's folder.
+5. When it asks, **paste your Steam key** and press Enter. Nothing appears while you paste; that's on purpose, so the key never shows on screen or gets saved in PowerShell's history. The probe confirms with `(key received, 32 characters)`.
+6. It then says `Recording to ...`. Leave the window open.
+7. If Dota is already running, **restart it**, because Dota only reads the feed file when it starts. This is needed only once. If you close and start the probe again later, it reuses the same file, so Dota doesn't need another restart.
+8. If the probe window shows a warning that payloads are being ignored, restart Dota 2.
 
 ## 4. Session A: spectate a live game
 
@@ -40,7 +42,7 @@ This makes Dota write its console to a file, which may contain the game server's
 ## 5. Session B: one of your own matches
 
 1. Queue and accept a match as usual.
-2. Play through picking and strategy time until about **1 minute after the horn**. You can keep playing; the probe just keeps recording.
+2. Play through picking and strategy time until at least **1 minute after the horn**. You can leave the probe running for the rest of the match. After 2:00 on the game clock it only saves changes, such as the game ending, so the file stays small.
 
 ## 6. Stop and send the file
 

@@ -20,17 +20,27 @@ public sealed partial class ProbeSession(
     private static readonly TimeSpan SummaryInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan RealtimeInterval = TimeSpan.FromSeconds(10);
 
+    /// <summary>Game clock (seconds) up to which every GSI payload is saved; later only state or match changes are.</summary>
+    private const int RecordEveryPayloadUntilClock = 120;
+
     private readonly Lock _gate = new();
     private readonly HashSet<ulong> _consoleServers = [];
     private ulong? _ownSteamId;
     private ulong? _serverId;
     private DateTimeOffset _nextSummary = DateTimeOffset.MinValue;
     private DateTimeOffset _nextRealtime = DateTimeOffset.MinValue;
+    private string? _lastGameState;
+    private string? _lastMatchId;
 
     public void OnGsiPayload(string json)
     {
-        Record("gsi", json);
-        if (GsiParser.TryParse(json, out var snapshot) && snapshot.OwnSteamId64 is { } own)
+        var parsed = GsiParser.TryParse(json, out var snapshot);
+        if (!parsed || ShouldRecord(snapshot))
+        {
+            Record("gsi", json);
+        }
+
+        if (parsed && snapshot.OwnSteamId64 is { } own)
         {
             lock (_gate)
             {
@@ -40,6 +50,18 @@ public sealed partial class ProbeSession(
                     _nextSummary = DateTimeOffset.MinValue;
                 }
             }
+        }
+    }
+
+    /// <summary>Keeps the recording small: everything until 2:00 on the game clock, after that only changes of state or match.</summary>
+    private bool ShouldRecord(GsiSnapshot snapshot)
+    {
+        lock (_gate)
+        {
+            var changed = snapshot.GameState != _lastGameState || snapshot.MatchId != _lastMatchId;
+            _lastGameState = snapshot.GameState;
+            _lastMatchId = snapshot.MatchId;
+            return changed || snapshot.ClockTime is null or <= RecordEveryPayloadUntilClock;
         }
     }
 
@@ -97,6 +119,10 @@ public sealed partial class ProbeSession(
             {
                 SetServer(serverId);
             }
+            else if (summary is not null)
+            {
+                ClearServer(); // Steam says the match is over: stop asking about that server
+            }
         }
         catch (Exception e) when (e is SteamApiException or HttpRequestException)
         {
@@ -137,6 +163,15 @@ public sealed partial class ProbeSession(
                 _serverId = serverId;
                 _nextRealtime = DateTimeOffset.MinValue;
             }
+        }
+    }
+
+    private void ClearServer()
+    {
+        lock (_gate)
+        {
+            _serverId = null;
+            _consoleServers.Clear();
         }
     }
 

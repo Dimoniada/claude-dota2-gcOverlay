@@ -54,10 +54,25 @@ public class GsiListenerTests
         listener.Start();
 
         var status = await Post(port, "{\"auth\":{\"token\":\"wrong\"},\"map\":{}}");
-        await Task.Delay(500, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.False(raised);
+    }
+
+    [Fact]
+    public async Task Junk_body_does_not_use_up_the_token_warning()
+    {
+        var port = FreePort();
+        var logger = new TestDoubles.CapturingLogger<GsiListener>();
+        await using var listener = new GsiListener(new GsiConfig(port, "t1"), logger);
+        listener.Start();
+
+        await Post(port, "not json at all");
+        Assert.DoesNotContain(logger.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Warning);
+
+        await Post(port, "{\"auth\":{\"token\":\"old\"}}");
+        var warning = Assert.Single(logger.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Warning);
+        Assert.Contains("Restart Dota 2", warning.Message);
     }
 
     [Fact]
@@ -70,7 +85,6 @@ public class GsiListenerTests
 
         await Post(port, "{\"auth\":{\"token\":\"old\"}}");
         await Post(port, "{\"auth\":{\"token\":\"old\"}}");
-        await Task.Delay(300, TestContext.Current.CancellationToken);
 
         var warning = Assert.Single(logger.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Warning);
         Assert.Contains("Restart Dota 2", warning.Message);
@@ -93,7 +107,6 @@ public class GsiListenerTests
             _ = await stream.ReadAsync(buffer, TestContext.Current.CancellationToken);
         }
 
-        await Task.Delay(300, TestContext.Current.CancellationToken);
         Assert.Contains(logger.Entries, e =>
             e.Level == Microsoft.Extensions.Logging.LogLevel.Warning && e.Message.Contains("could not be read"));
     }

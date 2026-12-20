@@ -28,6 +28,15 @@ public class ProbeRecorderTests : IDisposable
     }
 
     [Fact]
+    public void Names_file_in_local_time()
+    {
+        _time.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("UTC+3", TimeSpan.FromHours(3), "UTC+3", "UTC+3"));
+        using var recorder = new ProbeRecorder(_dir, _time);
+
+        Assert.Equal(Path.Combine(_dir, "probe-20261220-150000.jsonl"), recorder.FilePath);
+    }
+
+    [Fact]
     public void Writes_json_payload_as_object()
     {
         string path;

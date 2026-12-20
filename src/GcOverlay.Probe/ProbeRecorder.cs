@@ -26,7 +26,7 @@ public sealed class ProbeRecorder : IProbeRecorder, IDisposable
     {
         _time = time;
         _echo = echo;
-        var stamp = time.GetUtcNow().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+        var stamp = time.GetLocalNow().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         FilePath = Path.Combine(directory, $"probe-{stamp}.jsonl");
         _writer = new StreamWriter(FilePath, append: true, new UTF8Encoding(false)) { AutoFlush = true };
     }
