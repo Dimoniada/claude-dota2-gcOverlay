@@ -60,6 +60,7 @@ public sealed class AppRuntime(
     private (uint Account, string Steam)? _watcherKey;
     private SupportLinks _support = supportProvider.LoadBundled();
     private bool _ticking;
+    private int? _feedPortTaken;
 
     public void Start(bool showOptions)
     {
@@ -87,6 +88,8 @@ public sealed class AppRuntime(
         catch (GsiListenerException e)
         {
             logger.LogError("Game data feed can't start: {Message}", e.Message);
+            _feedPortTaken = settings.Current.GsiPort;
+            overlay.OnFeedPortTaken(settings.Current.GsiPort);
         }
 
         _timer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, async (_, _) => await TickAsync(), _ui);
@@ -124,6 +127,7 @@ public sealed class AppRuntime(
 
         var vm = new OptionsViewModel(settings, startup, updates, feed, keyChecker, _support, l, time, action => _ui.Invoke(action));
         vm.OpenUrl += Browser.Open;
+        vm.FeedPortTaken = _feedPortTaken;
         if (DebugSwitches.SampleChecks)
         {
             vm.SteamCheck.Show(KeyCheckResult.Works);
@@ -233,6 +237,8 @@ public sealed class AppRuntime(
 
     private async Task TickAsync()
     {
+        // Countdowns refresh every second, also while a slow Steam call from the last tick is still running.
+        overlay.Tick();
         if (_ticking)
         {
             return;
@@ -243,7 +249,6 @@ public sealed class AppRuntime(
         {
             tracker.OnServerId(Watcher()?.Poll());
             await tracker.TickAsync(_stopping.Token);
-            overlay.Tick();
         }
         catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
         {

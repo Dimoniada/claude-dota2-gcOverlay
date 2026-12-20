@@ -184,6 +184,20 @@ public class MatchStatsLoaderTests
     }
 
     [Fact]
+    public async Task Peer_lists_are_cached_like_histories()
+    {
+        // A reload (e.g. "Games to analyze" changed and then Cancel) must not ask OpenDota for every peer list again.
+        _factory.OpenDota.Answers[1004u] = () => new HistoryResult(1004u, History(1004u, [], isPublic: false), null);
+        _openDota.Peers[1002u] = [new Peer(1004u, 5, 4)];
+
+        await Load();
+        await Load();
+
+        Assert.Equal(9, _openDota.PeerCalls.Count);
+        Assert.Contains(_progress.Last(1004u)!.Booster!.Reasons, r => r.Key == "reason.partnerOf");
+    }
+
+    [Fact]
     public async Task Peers_fetched_only_when_someone_is_hidden()
     {
         await Load();

@@ -26,9 +26,19 @@ public sealed class SupportLinksProvider(HttpClient http, string bundledFolder)
         var wiseText = await FetchAsync(WiseLinkFile, ct).ConfigureAwait(false);
         var qr = await FetchAsync(IngQrFile, ct).ConfigureAwait(false);
 
-        var ing = ingText is null ? bundled.IngUrl : Link(System.Text.Encoding.UTF8.GetString(ingText));
         var wise = wiseText is null ? bundled.WiseUrl : Link(System.Text.Encoding.UTF8.GetString(wiseText));
-        return new SupportLinks(ing, wise, ing is null ? null : qr ?? bundled.IngQr);
+        var remoteIng = ingText is null ? null : Link(System.Text.Encoding.UTF8.GetString(ingText));
+
+        // An emptied remote ING link hides ING. A new one is used only together with the new QR: ING payment requests
+        // can expire, so a new link with the old QR would send people to a dead request.
+        if (ingText is not null && remoteIng is null)
+        {
+            return new SupportLinks(null, wise, null);
+        }
+
+        return remoteIng is not null && qr is not null
+            ? new SupportLinks(remoteIng, wise, qr)
+            : new SupportLinks(bundled.IngUrl, wise, bundled.IngUrl is null ? null : bundled.IngQr);
     }
 
     private static string? Link(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();

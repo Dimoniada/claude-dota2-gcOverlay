@@ -289,6 +289,8 @@
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.feed], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource FeedStatusText}" Text="{Binding FeedStatusText}" />
                             <TextBlock Style="{StaticResource RowHint}" Text="{Binding CondebugText}" />
+                            <TextBlock Style="{StaticResource RowHint}" Foreground="{StaticResource LossBrush}" TextWrapping="Wrap" Text="{Binding FeedProblemText}"
+                                       Visibility="{Binding FeedProblemText, Converter={StaticResource VisibleWhen}}" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource StdButton}" VerticalAlignment="Center"
                                 Content="{Binding [options.reinstall], Source={StaticResource L}}" Command="{Binding ReinstallFeedCommand}" />

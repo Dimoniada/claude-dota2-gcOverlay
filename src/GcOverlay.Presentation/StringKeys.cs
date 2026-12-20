@@ -76,6 +76,7 @@ public static class StringKeys
     public const string NoticeSteamKeyRejected = "notice.steamKeyRejected";
     public const string NoticeSteamLimited = "notice.steamLimited";
     public const string NoticeDailyLimit = "notice.dailyLimit";
+    public const string NoticeFeedPortTaken = "notice.feedPortTaken";
     public const string NoticeWaitingForPlayers = "notice.waitingForPlayers";
 
     // Overlay window

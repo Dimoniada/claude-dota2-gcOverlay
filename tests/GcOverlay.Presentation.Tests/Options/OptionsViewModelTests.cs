@@ -152,6 +152,17 @@ public class OptionsViewModelTests
     }
 
     [Fact]
+    public void Feed_section_says_when_the_port_is_taken()
+    {
+        var vm = NewVm();
+        Assert.Null(vm.FeedProblemText);
+
+        vm.FeedPortTaken = 52790;
+
+        Assert.Equal("Port 52790 is used by another program: close it and restart gcOverlay", vm.FeedProblemText);
+    }
+
+    [Fact]
     public void Size_and_opacity_apply_immediately()
     {
         var vm = NewVm();

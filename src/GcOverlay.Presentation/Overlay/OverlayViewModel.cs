@@ -23,6 +23,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     private readonly Dictionary<uint, PlayerStats> _stats = [];
     private MatchRoster? _roster;
     private TrackerStatus _status = TrackerStatus.Idle;
+    private int? _feedPortTaken;
     private bool _openedByHotkey;
     private bool _autoShown;
     private bool _autoShowDone;
@@ -222,6 +223,13 @@ public sealed partial class OverlayViewModel : ObservableObject
         _stats[stats.AccountId] = stats;
         row.Update(stats, _settings.Current.HistorySite, Names());
         UpdateHeader();
+        UpdateNotice();
+    }
+
+    /// <summary>The game data feed could not listen: another program has its port. Nothing works until that is fixed.</summary>
+    public void OnFeedPortTaken(int port)
+    {
+        _feedPortTaken = port;
         UpdateNotice();
     }
 
@@ -431,6 +439,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         // Most important first: what blocks everything, then what the user can fix, then passing states.
         Notice = _status switch
         {
+            _ when _feedPortTaken is { } port => _l.Get(StringKeys.NoticeFeedPortTaken, port),
             TrackerStatus.NeedsSteamKey => _l.Get(StringKeys.NoticeNeedsSteamKey),
             TrackerStatus.SteamKeyRejected => _l.Get(StringKeys.NoticeSteamKeyRejected),
             _ when steamIssue == SteamIssue.KeyRejected => _l.Get(StringKeys.NoticeSteamKeyRejected),

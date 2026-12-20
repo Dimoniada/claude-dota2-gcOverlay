@@ -433,6 +433,16 @@ public class OverlayViewModelTests
     }
 
     [Fact]
+    public void Taken_feed_port_is_the_first_notice()
+    {
+        _vm.OnTrackerStatus(TrackerStatus.NeedsSteamKey);
+
+        _vm.OnFeedPortTaken(52790);
+
+        Assert.Equal("Port 52790 is used by another program: close it and restart gcOverlay", _vm.Notice);
+    }
+
+    [Fact]
     public void Sample_players_bring_no_notices_about_real_data()
     {
         // Sample games are marked as OpenDota's; with a STRATZ token that used to claim "STRATZ unavailable".

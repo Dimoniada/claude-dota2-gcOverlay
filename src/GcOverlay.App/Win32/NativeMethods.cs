@@ -56,6 +56,12 @@ internal static class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetCursorPos(out Point point);
 
+    /// <summary>SM_SWAPBUTTON: non-zero when the left and right mouse buttons are swapped (left-handed setup).</summary>
+    public const int SmSwapButton = 23;
+
+    [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int index);
+
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
 

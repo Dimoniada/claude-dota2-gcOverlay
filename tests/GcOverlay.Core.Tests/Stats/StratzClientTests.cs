@@ -146,12 +146,17 @@ public class StratzClientTests
     }
 
     [Fact]
-    public async Task Missing_player_in_answer_gives_empty_history()
+    public async Task Missing_player_is_an_error_for_that_player_only()
     {
-        var handler = new RoutingHttpHandler().On("graphql", HttpStatusCode.OK, "{\"data\":{\"p0\":null}}");
+        // A null entry must not look like a public player with no games: the loader then retries or uses OpenDota.
+        var handler = new RoutingHttpHandler().On("graphql", HttpStatusCode.OK,
+            "{\"data\":{\"p0\":null,\"p1\":{\"steamAccount\":{\"name\":\"B\"},\"matches\":[]}}}");
 
         var results = await Load(NewClient(handler));
 
-        Assert.All(results, r => Assert.Empty(r.History!.Games));
+        Assert.Null(results[0].History);
+        Assert.IsType<StatsApiException>(results[0].Error);
+        Assert.NotNull(results[1].History);
+        Assert.Null(results[1].Error);
     }
 }

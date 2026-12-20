@@ -84,6 +84,22 @@ public class SupportLinksProviderTests : IDisposable
     }
 
     [Fact]
+    public async Task New_ing_link_is_used_only_with_its_new_qr()
+    {
+        // ING payment requests can expire: a new link with the old QR would send people to a dead request.
+        var handler = new RoutingHttpHandler()
+            .On(Raw + "support-link-ing.txt", HttpStatusCode.OK, "https://www.ing.nl/payreq/m/remote")
+            .On(Raw + "support-link-wise.txt", HttpStatusCode.OK, "https://wise.com/pay/me/remote")
+            .On(u => u.ToString().EndsWith(".jpg", StringComparison.Ordinal), _ => throw new HttpRequestException("offline"));
+        var provider = NewProvider(handler);
+
+        var links = await provider.RefreshAsync(provider.LoadBundled(), TestContext.Current.CancellationToken);
+
+        Assert.Equal("https://www.ing.nl/payreq/m/bundled", links.IngUrl);
+        Assert.Equal([1, 2, 3], links.IngQr);
+    }
+
+    [Fact]
     public async Task Remote_empty_link_hides_it()
     {
         var handler = new RoutingHttpHandler()

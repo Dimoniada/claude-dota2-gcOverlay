@@ -21,7 +21,7 @@ public sealed class StratzClient(HttpClient http, string token, double impScale)
     public async IAsyncEnumerable<HistoryResult> GetHistoriesAsync(
         IReadOnlyList<uint> accountIds, int games, [EnumeratorCancellation] CancellationToken ct)
     {
-        List<PlayerHistory>? histories = null;
+        List<PlayerHistory?>? histories = null;
         StatsApiException? error = null;
         try
         {
@@ -34,7 +34,9 @@ public sealed class StratzClient(HttpClient http, string token, double impScale)
 
         for (var i = 0; i < accountIds.Count; i++)
         {
-            yield return new HistoryResult(accountIds[i], histories?[i], error);
+            var history = histories?[i];
+            yield return new HistoryResult(accountIds[i], history,
+                error ?? (history is null ? new StatsApiException("STRATZ returned nothing for this player.", null) : null));
         }
     }
 

@@ -5,13 +5,13 @@ namespace GcOverlay.Core.Stats.Stratz;
 
 /// <summary>
 /// Reads STRATZ's GraphQL answer. The field names follow STRATZ's public schema and are not yet checked against a
-/// real answer (design 6.2); odd parts are skipped, and a missing player gives an empty history.
+/// real answer (design 6.2); odd parts are skipped, and a missing (null) player gives null, which the client turns into an error for that player.
 /// </summary>
 internal static class StratzParser
 {
-    /// <summary>One history per requested account, in the requested order.</summary>
+    /// <summary>One history per requested account, in the requested order; null where STRATZ gave nothing for it.</summary>
     /// <exception cref="StatsApiException">The answer has GraphQL errors and no data, or isn't JSON.</exception>
-    public static List<PlayerHistory> Parse(string json, IReadOnlyList<uint> accountIds, double impScale)
+    public static List<PlayerHistory?> Parse(string json, IReadOnlyList<uint> accountIds, double impScale)
     {
         using var doc = JsonRead.TryParse(json) ?? throw new StatsApiException("STRATZ answer isn't valid JSON.", null);
         var data = JsonRead.Object(doc.RootElement, "data");
@@ -21,10 +21,10 @@ internal static class StratzParser
             throw new StatsApiException($"STRATZ returned an error: {Truncate(message, 200)}", null);
         }
 
-        var histories = new List<PlayerHistory>();
+        var histories = new List<PlayerHistory?>();
         for (var i = 0; i < accountIds.Count; i++)
         {
-            histories.Add(ParsePlayer(JsonRead.Object(data, $"p{i}"), accountIds[i], impScale));
+            histories.Add(JsonRead.Object(data, $"p{i}") is { } player ? ParsePlayer(player, accountIds[i], impScale) : null);
         }
 
         return histories;

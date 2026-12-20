@@ -26,6 +26,7 @@ public partial class OverlayWindow : Window
     private readonly HotkeyWatcher _keys;
     private readonly DispatcherTimer _poll;
     private const int LeftButton = 0x01;
+    private const int RightButton = 0x02;
     private bool _leftWasDown;
 
     /// <summary>True while Options records a new key: that press must not also toggle the overlay. Set by the app.</summary>
@@ -183,7 +184,9 @@ public partial class OverlayWindow : Window
     /// </summary>
     private void WatchClicksElsewhere(NativeMethods.Point cursor, bool overOverlay)
     {
-        var down = (NativeMethods.GetAsyncKeyState(LeftButton) & 0x8000) != 0;
+        // GetAsyncKeyState reads physical buttons; with swapped buttons the main click is the physical right one.
+        var mainButton = NativeMethods.GetSystemMetrics(NativeMethods.SmSwapButton) != 0 ? RightButton : LeftButton;
+        var down = (NativeMethods.GetAsyncKeyState(mainButton) & 0x8000) != 0;
         var pressed = down && !_leftWasDown;
         _leftWasDown = down;
         if (!pressed || !_vm.HasClickedList)

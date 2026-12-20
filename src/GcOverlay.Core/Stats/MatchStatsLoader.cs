@@ -323,9 +323,16 @@ public sealed class MatchStatsLoader
 
             async Task<(uint Id, IReadOnlyList<Peer> Peers)> PeersOf(uint id)
             {
+                if (_owner._cache.TryGetPeers(id, _request.Games, out var cached))
+                {
+                    return (id, cached);
+                }
+
                 try
                 {
-                    return (id, await _owner._openDota.GetPeersAsync(id, _request.Games, _ct).ConfigureAwait(false));
+                    var peers = await _owner._openDota.GetPeersAsync(id, _request.Games, _ct).ConfigureAwait(false);
+                    _owner._cache.PutPeers(id, _request.Games, peers);
+                    return (id, peers);
                 }
                 catch (StatsApiException e)
                 {

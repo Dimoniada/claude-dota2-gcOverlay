@@ -201,6 +201,13 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     public string CondebugText { get; }
 
+    /// <summary>Set when the game data feed could not listen because another program has its port.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FeedProblemText))]
+    public partial int? FeedPortTaken { get; set; }
+
+    public string? FeedProblemText => FeedPortTaken is { } port ? _l.Get(StringKeys.NoticeFeedPortTaken, port) : null;
+
     [ObservableProperty]
     public partial string UpdateHint { get; set; }
 
