@@ -114,7 +114,7 @@
   "options.detailsKeyHint": "Hold over a player to see their games",
   "options.change": "Change...",
   "options.pressKeys": "Press keys...",
-  "options.autoShow": "Show automatically in game",
+  "options.autoShow": "Show automatically in loaded match",
   "options.games": "Games to analyze",
   "options.gamesRange": "1 to 50",
   "options.size": "Size",
