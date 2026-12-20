@@ -382,6 +382,12 @@ public static class DebugSwitches
 
     /// <summary>GCO_RENDER_OVERLAY=file.png: the same for the overlay while it previews next to Options.</summary>
     public static string? RenderOverlayTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_OVERLAY");
+
+    /// <summary>GCO_DATA_DIR=folder: settings and logs go there instead of %AppData% / %LocalAppData%, so test runs never touch the user's own.</summary>
+    public static string? DataFolder { get; } = Environment.GetEnvironmentVariable("GCO_DATA_DIR") is { Length: > 0 } d ? d : null;
+
+    /// <summary>GCO_SAMPLE_CHECKS=1: Options shows sample Check results (works, rejected, no connection).</summary>
+    public static bool SampleChecks { get; } = Environment.GetEnvironmentVariable("GCO_SAMPLE_CHECKS") == "1";
 #else
     public static bool Sample => false;
 
@@ -394,6 +400,10 @@ public static class DebugSwitches
     public static string? RenderFirstRunTo => null;
 
     public static string? RenderOverlayTo => null;
+
+    public static bool SampleChecks => false;
+
+    public static string? DataFolder => null;
 #endif
 
     /// <summary>Saves a window's own rendering to a PNG (Debug checks only; never reads the screen).</summary>

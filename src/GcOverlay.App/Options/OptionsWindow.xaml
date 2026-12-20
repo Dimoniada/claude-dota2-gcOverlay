@@ -209,45 +209,57 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center" Margin="0,5">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.steamKey], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
                                 <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://steamcommunity.com/dev/apikey">
                                     <Run Text="{Binding [options.steamKeyHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>
+                            <TextBlock Style="{StaticResource KeyCheckText}" DataContext="{Binding SteamCheck}" Text="{Binding Text}" />
                         </StackPanel>
-                        <PasswordBox x:Name="SteamKeyBox" Grid.Column="1" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource StdButton}" Margin="0,0,8,0" Content="{Binding [options.check], Source={StaticResource L}}" Command="{Binding CheckSteamKeyCommand}" />
+                            <PasswordBox x:Name="SteamKeyBox" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Grid>
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center" Margin="0,5">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.stratzToken], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
                                 <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://stratz.com/api">
                                     <Run Text="{Binding [options.stratzTokenHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>
+                            <TextBlock Style="{StaticResource KeyCheckText}" DataContext="{Binding StratzCheck}" Text="{Binding Text}" />
                         </StackPanel>
-                        <PasswordBox x:Name="StratzTokenBox" Grid.Column="1" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource StdButton}" Margin="0,0,8,0" Content="{Binding [options.check], Source={StaticResource L}}" Command="{Binding CheckStratzTokenCommand}" />
+                            <PasswordBox x:Name="StratzTokenBox" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Grid>
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center" Margin="0,5">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.openDotaKey], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
                                 <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://www.opendota.com/api-keys">
                                     <Run Text="{Binding [options.openDotaKeyHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>
+                            <TextBlock Style="{StaticResource KeyCheckText}" DataContext="{Binding OpenDotaCheck}" Text="{Binding Text}" />
                         </StackPanel>
-                        <PasswordBox x:Name="OpenDotaKeyBox" Grid.Column="1" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource StdButton}" Margin="0,0,8,0" Content="{Binding [options.check], Source={StaticResource L}}" Command="{Binding CheckOpenDotaKeyCommand}" />
+                            <PasswordBox x:Name="OpenDotaKeyBox" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Grid>
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>

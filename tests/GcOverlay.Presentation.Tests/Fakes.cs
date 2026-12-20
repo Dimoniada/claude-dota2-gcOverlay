@@ -58,3 +58,18 @@ internal sealed class FakeKeys : IKeyStateReader
         return this;
     }
 }
+
+/// <summary>Answers key checks as the test says; records what was checked.</summary>
+internal sealed class FakeKeyChecker : GcOverlay.Core.Keys.IKeyChecker
+{
+    public Func<GcOverlay.Core.Keys.KeyService, string, Task<GcOverlay.Core.Keys.KeyCheckResult>> Answer { get; set; } =
+        (_, key) => Task.FromResult(key.Trim().Length == 0 ? GcOverlay.Core.Keys.KeyCheckResult.Empty : GcOverlay.Core.Keys.KeyCheckResult.Works);
+
+    public List<(GcOverlay.Core.Keys.KeyService Service, string Key)> Calls { get; } = [];
+
+    public Task<GcOverlay.Core.Keys.KeyCheckResult> CheckAsync(GcOverlay.Core.Keys.KeyService service, string key, CancellationToken ct)
+    {
+        Calls.Add((service, key));
+        return Answer(service, key);
+    }
+}

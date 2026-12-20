@@ -8,6 +8,7 @@ using GcOverlay.App.Overlay;
 using GcOverlay.App.Win32;
 using GcOverlay.Core.Dota;
 using GcOverlay.Core.Gsi;
+using GcOverlay.Core.Keys;
 using GcOverlay.Core.Localization;
 using GcOverlay.Core.Match;
 using GcOverlay.Core.Settings;
@@ -40,6 +41,7 @@ public sealed class AppRuntime(
     IOpenDotaApi openDota,
     HeroCatalog heroes,
     IUpdateService updates,
+    IKeyChecker keyChecker,
     SupportLinksProvider supportProvider,
     OverlayViewModel overlay,
     SessionState session,
@@ -120,8 +122,15 @@ public sealed class AppRuntime(
             return;
         }
 
-        var vm = new OptionsViewModel(settings, startup, updates, feed, _support, l, time, action => _ui.Invoke(action));
+        var vm = new OptionsViewModel(settings, startup, updates, feed, keyChecker, _support, l, time, action => _ui.Invoke(action));
         vm.OpenUrl += Browser.Open;
+        if (DebugSwitches.SampleChecks)
+        {
+            vm.SteamCheck.Show(KeyCheckResult.Works);
+            vm.StratzCheck.Show(KeyCheckResult.Rejected);
+            vm.OpenDotaCheck.Show(KeyCheckResult.Unreachable);
+        }
+
         if (DebugSwitches.OptionsSection is { } section)
         {
             vm.Section = (OptionsSection)section;

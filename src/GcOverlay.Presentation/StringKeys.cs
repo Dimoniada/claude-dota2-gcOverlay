@@ -95,6 +95,17 @@ public static class StringKeys
     public const string OptionsLanguageHint = "options.languageHint";
     public const string OptionsShowHotkey = "options.showHotkey";
     public const string OptionsShowHotkeyHint = "options.showHotkeyHint";
+    public const string OptionsCheck = "options.check";
+
+    // Check buttons for API keys
+    public const string CheckChecking = "check.checking";
+    public const string CheckWorks = "check.works";
+    public const string CheckRejectedKey = "check.rejectedKey";
+    public const string CheckRejectedToken = "check.rejectedToken";
+    public const string CheckLimited = "check.limited";
+    public const string CheckUnreachable = "check.unreachable";
+    public const string CheckEmptyKey = "check.emptyKey";
+    public const string CheckEmptyToken = "check.emptyToken";
     public const string OptionsDetailsKey = "options.detailsKey";
     public const string OptionsDetailsKeyHint = "options.detailsKeyHint";
     public const string OptionsChange = "options.change";

@@ -70,6 +70,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
          - Save writes everything;
          - fast changes to "Games to analyze" cause only one reload.
    - **Data sources**, in this order (owner):
+     - **Check buttons (owner, 2026-12-20):** each key row has a standard 84 x 30 Check button left of its key box (176 wide, right edge on Save's). It checks the key as typed, also before Save, with one small request to that service only: Steam GetPlayerSummaries for a public profile, STRATZ a tiny GraphQL query, OpenDota /heroes. Steam and STRATZ answer a wrong key with 403, OpenDota with 400 (checked live). The result shows on a third line under the label, always reserved so nothing moves: green "✓ Works", red "✗ {service} rejected this key/token", amber "! Limit reached, try again later" or "! Couldn't reach {service}", gray "Enter a key first" or "Checking...". Editing the key clears it; a result for a key edited meanwhile is dropped. The key is never logged.
      1. Steam Web API key. It is used for:
         - finding the players in the owner's own matches (6.1, both Steam calls need it);
         - the hidden-profile check: account age, level, games, Dota hours, friends;

@@ -1,7 +1,9 @@
+using GcOverlay.App.Overlay;
 using System.IO;
 using System.Net.Http;
 using GcOverlay.Core.Dota;
 using GcOverlay.Core.Gsi;
+using GcOverlay.Core.Keys;
 using GcOverlay.Core.Localization;
 using GcOverlay.Core.Logging;
 using GcOverlay.Core.Match;
@@ -38,13 +40,13 @@ public static class Composition
 
         services.AddLogging(b => b
             .SetMinimumLevel(LogLevel.Information)
-            .AddProvider(new FileLoggerProvider(AppPaths.LogFolder, MaxLogBytes, MaxLogFiles, Secrets)));
+            .AddProvider(new FileLoggerProvider(DebugSwitches.DataFolder is { } testLogs ? Path.Combine(testLogs, "logs") : AppPaths.LogFolder, MaxLogBytes, MaxLogFiles, Secrets)));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<SessionState>();
         services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
 
         services.AddSingleton<ISecretProtector, DpapiSecretProtector>();
-        services.AddSingleton(sp => new SettingsStore(AppPaths.SettingsFile, sp.GetRequiredService<ISecretProtector>(), sp.GetRequiredService<ILogger<SettingsStore>>()));
+        services.AddSingleton(sp => new SettingsStore(DebugSwitches.DataFolder is { } testData ? Path.Combine(testData, "settings.json") : AppPaths.SettingsFile, sp.GetRequiredService<ISecretProtector>(), sp.GetRequiredService<ILogger<SettingsStore>>()));
         services.AddSingleton(sp => settingsForSecrets = new SettingsService(sp.GetRequiredService<SettingsStore>()));
         services.AddSingleton<ISettingsService>(sp => sp.GetRequiredService<SettingsService>());
         services.AddSingleton<IStartupRegistration>(_ => new RegistryStartupRegistration(AppPaths.AppFolderName, Environment.ProcessPath ?? Path.Combine(AppPaths.AppFolder, "gcOverlay.exe")));
@@ -98,6 +100,7 @@ public static class Composition
         services.AddSingleton(_ => HeroCatalog.LoadBundled());
 
         services.AddSingleton<IUpdateService>(sp => new GitHubUpdateService(sp.GetRequiredService<HttpClient>(), AppVersion.Current));
+        services.AddSingleton<IKeyChecker>(sp => new KeyChecker(sp.GetRequiredService<HttpClient>()));
         services.AddSingleton(sp => new SupportLinksProvider(sp.GetRequiredService<HttpClient>(), Path.Combine(AppPaths.AppFolder, "support")));
 
         services.AddSingleton<OverlayViewModel>();

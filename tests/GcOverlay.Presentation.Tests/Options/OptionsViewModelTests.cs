@@ -1,4 +1,5 @@
 using GcOverlay.Core.Gsi;
+using GcOverlay.Core.Keys;
 using GcOverlay.Core.Settings;
 using GcOverlay.Core.Stats;
 using GcOverlay.Core.Support;
@@ -15,6 +16,7 @@ public class OptionsViewModelTests
     private readonly FakeStartup _startup = new();
     private readonly FakeUpdates _updates = new();
     private readonly FakeFeed _feed = new();
+    private readonly FakeKeyChecker _keys = new();
     private readonly FakeTimeProvider _time = new(Now);
     private int _closes;
     private readonly List<string> _opened = [];
@@ -58,7 +60,7 @@ public class OptionsViewModelTests
 
     private OptionsViewModel NewVm(SupportLinks? support = null)
     {
-        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed,
+        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys,
             support ?? new SupportLinks("https://ing", "https://wise", [1]), English, _time);
         vm.RequestClose += () => _closes++;
         vm.OpenUrl += _opened.Add;
@@ -75,6 +77,78 @@ public class OptionsViewModelTests
 
         _settings.Apply(_settings.Current with { ShowHotkey = new KeyCombo(true, false, false, 0x4F) });
         Assert.True(vm.IsShowHotkey(new KeyCombo(true, false, false, 0x4F)));
+    }
+
+    [Fact]
+    public async Task Check_uses_the_typed_key_and_shows_works_in_green()
+    {
+        var vm = NewVm();
+        vm.SteamKeyText = "typed-not-saved";
+
+        await vm.CheckSteamKeyCommand.ExecuteAsync(null);
+
+        Assert.Equal((KeyService.Steam, "typed-not-saved"), Assert.Single(_keys.Calls));
+        Assert.Equal(("✓ Works", KeyCheckState.Good), (vm.SteamCheck.Text, vm.SteamCheck.State));
+    }
+
+    [Theory]
+    [InlineData(KeyCheckResult.Rejected, "✗ STRATZ rejected this token", KeyCheckState.Bad)]
+    [InlineData(KeyCheckResult.Limited, "! Limit reached, try again later", KeyCheckState.Warning)]
+    [InlineData(KeyCheckResult.Unreachable, "! Couldn't reach STRATZ", KeyCheckState.Warning)]
+    [InlineData(KeyCheckResult.Empty, "Enter a token first", KeyCheckState.Muted)]
+    public async Task Each_result_has_its_words_and_color(KeyCheckResult result, string text, KeyCheckState state)
+    {
+        _keys.Answer = (_, _) => Task.FromResult(result);
+        var vm = NewVm();
+
+        await vm.CheckStratzTokenCommand.ExecuteAsync(null);
+
+        Assert.Equal((text, state), (vm.StratzCheck.Text, vm.StratzCheck.State));
+    }
+
+    [Fact]
+    public async Task Keys_and_tokens_are_named_right()
+    {
+        _keys.Answer = (_, _) => Task.FromResult(KeyCheckResult.Rejected);
+        var vm = NewVm();
+
+        await vm.CheckOpenDotaKeyCommand.ExecuteAsync(null);
+        await vm.CheckSteamKeyCommand.ExecuteAsync(null);
+
+        Assert.Equal("✗ OpenDota rejected this key", vm.OpenDotaCheck.Text);
+        Assert.Equal("✗ Steam rejected this key", vm.SteamCheck.Text);
+    }
+
+    [Fact]
+    public async Task Shows_checking_while_it_runs_and_drops_a_result_for_an_old_key()
+    {
+        var answer = new TaskCompletionSource<KeyCheckResult>();
+        _keys.Answer = (_, _) => answer.Task;
+        var vm = NewVm();
+        vm.SteamKeyText = "first";
+
+        var check = vm.CheckSteamKeyCommand.ExecuteAsync(null);
+        Assert.Equal(("Checking...", KeyCheckState.Checking), (vm.SteamCheck.Text, vm.SteamCheck.State));
+
+        vm.SteamKeyText = "second";
+        answer.SetResult(KeyCheckResult.Works);
+        await check;
+
+        Assert.Equal(KeyCheckState.None, vm.SteamCheck.State);
+        Assert.Equal(string.Empty, vm.SteamCheck.Text);
+    }
+
+    [Fact]
+    public async Task Editing_a_key_clears_its_result()
+    {
+        var vm = NewVm();
+        vm.OpenDotaKeyText = "od";
+        await vm.CheckOpenDotaKeyCommand.ExecuteAsync(null);
+        Assert.Equal(KeyCheckState.Good, vm.OpenDotaCheck.State);
+
+        vm.OpenDotaKeyText = "od2";
+
+        Assert.Equal(KeyCheckState.None, vm.OpenDotaCheck.State);
     }
 
     [Fact]

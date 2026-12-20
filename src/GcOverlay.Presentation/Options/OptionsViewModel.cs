@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GcOverlay.Core.Gsi;
+using GcOverlay.Core.Keys;
 using GcOverlay.Core.Localization;
 using GcOverlay.Core.Settings;
 using GcOverlay.Core.Stats;
@@ -29,6 +30,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     private static readonly TimeSpan Debounce = TimeSpan.FromSeconds(1);
 
     private readonly ISettingsService _settings;
+    private readonly IKeyChecker _keys;
     private readonly IStartupRegistration _startup;
     private readonly IUpdateService _updates;
     private readonly IFeedInstaller _feed;
@@ -49,6 +51,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         IStartupRegistration startup,
         IUpdateService updates,
         IFeedInstaller feed,
+        IKeyChecker keys,
         SupportLinks support,
         ILocalizer l,
         TimeProvider time,
@@ -58,6 +61,10 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         _startup = startup;
         _updates = updates;
         _feed = feed;
+        _keys = keys;
+        SteamCheck = new KeyCheckViewModel("Steam", isToken: false, l);
+        StratzCheck = new KeyCheckViewModel("STRATZ", isToken: true, l);
+        OpenDotaCheck = new KeyCheckViewModel("OpenDota", isToken: false, l);
         _l = l;
         _dispatch = dispatch ?? (action => action());
         _snapshot = settings.Current;
@@ -148,6 +155,40 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial string OpenDotaKeyText { get; set; }
+
+    /// <summary>Results of the Check buttons, one per key (owner, 2026-12-20).</summary>
+    public KeyCheckViewModel SteamCheck { get; }
+
+    public KeyCheckViewModel StratzCheck { get; }
+
+    public KeyCheckViewModel OpenDotaCheck { get; }
+
+    [RelayCommand]
+    private Task CheckSteamKey() => RunCheck(KeyService.Steam, SteamCheck, () => SteamKeyText);
+
+    [RelayCommand]
+    private Task CheckStratzToken() => RunCheck(KeyService.Stratz, StratzCheck, () => StratzTokenText);
+
+    [RelayCommand]
+    private Task CheckOpenDotaKey() => RunCheck(KeyService.OpenDota, OpenDotaCheck, () => OpenDotaKeyText);
+
+    /// <summary>Checks the key as typed (also before Save). A result that arrives after the key was edited is dropped.</summary>
+    private async Task RunCheck(KeyService service, KeyCheckViewModel check, Func<string> typed)
+    {
+        var key = typed() ?? string.Empty;
+        check.Start();
+        var result = await _keys.CheckAsync(service, key, CancellationToken.None);
+        if ((typed() ?? string.Empty) == key)
+        {
+            check.Show(result);
+        }
+    }
+
+    partial void OnSteamKeyTextChanged(string value) => SteamCheck?.Clear();
+
+    partial void OnStratzTokenTextChanged(string value) => StratzCheck?.Clear();
+
+    partial void OnOpenDotaKeyTextChanged(string value) => OpenDotaCheck?.Clear();
 
     public bool StratzWarningVisible => HistorySite == HistorySite.Stratz && string.IsNullOrWhiteSpace(_settings.Current.StratzToken);
 

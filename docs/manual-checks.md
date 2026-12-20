@@ -23,7 +23,7 @@ Tick each box. If something is off, note what you saw.
 ## 2. First run and options
 
 - [ ] First-run window: "Dota 2 game data feed" shows **Installed** in green.
-- [ ] Get a **new** Steam Web API key (revoke the one from the probe test first) and paste it in Options → Data sources.
+- [ ] Get a **new** Steam Web API key (revoke the one from the probe test first) and paste it in Options → Data sources. Press **Check**: "✓ Works" in green. Change one character and press Check again: "✗ Steam rejected this key" in red. Do the same for your STRATZ token.
 - [ ] Options: the section buttons, the title and the × line up as in the screenshots; the window keeps its height in every section.
 - [ ] Drag the Size and Opacity sliders: the overlay next to Options changes at once.
 - [ ] **Cancel** puts the overlay back as it was; open Options again and the old values are there.

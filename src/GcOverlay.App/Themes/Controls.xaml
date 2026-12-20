@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:gsi="clr-namespace:GcOverlay.Core.Gsi;assembly=GcOverlay.Core">
+                    xmlns:gsi="clr-namespace:GcOverlay.Core.Gsi;assembly=GcOverlay.Core"
+                    xmlns:opt="clr-namespace:GcOverlay.Presentation.Options;assembly=GcOverlay.Presentation">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Theme.xaml" />
     </ResourceDictionary.MergedDictionaries>
@@ -279,6 +280,29 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding FeedState}" Value="{x:Static gsi:FeedStatus.DotaNotFound}">
                 <Setter Property="Foreground" Value="{StaticResource LossBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- A Check button's result, colored like the feed status; DataContext is a KeyCheckViewModel. The line is kept
+         even when empty, so nothing moves when a result appears (owner, 2026-12-20). -->
+    <Style x:Key="KeyCheckText" TargetType="TextBlock" BasedOn="{StaticResource RowHint}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="MinHeight" Value="16" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="{x:Static opt:KeyCheckState.Good}">
+                <Setter Property="Foreground" Value="{StaticResource WinBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="{x:Static opt:KeyCheckState.Bad}">
+                <Setter Property="Foreground" Value="{StaticResource LossBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="{x:Static opt:KeyCheckState.Warning}">
+                <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="{x:Static opt:KeyCheckState.None}">
+                <Setter Property="ToolTip" Value="{x:Null}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
