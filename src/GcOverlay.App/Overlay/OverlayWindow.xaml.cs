@@ -55,7 +55,7 @@ public partial class OverlayWindow : Window
         new WindowInteropHelper(this).EnsureHandle();
 
         vm.PropertyChanged += OnViewModelChanged;
-        Header.MouseLeftButtonDown += OnHeaderDrag;
+        Panel.MouseLeftButtonDown += OnPanelDrag;
 
         _poll = new DispatcherTimer(TimeSpan.FromMilliseconds(33), DispatcherPriority.Input, (_, _) => Poll(), Dispatcher);
         _poll.Start();
@@ -179,10 +179,13 @@ public partial class OverlayWindow : Window
             NativeMethods.SwpNoSize | NativeMethods.SwpNoActivate);
     }
 
-    /// <summary>Dragging the header moves the overlay (it is clickable while the details key is held over it).</summary>
-    private void OnHeaderDrag(object sender, MouseButtonEventArgs e)
+    /// <summary>
+    /// Dragging the panel anywhere except on a button, icon or link moves the overlay. It catches the mouse only while
+    /// opened with the show hotkey or while the details key is held over it; otherwise clicks go to the game.
+    /// </summary>
+    private void OnPanelDrag(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is DependencyObject source && FindParent<Button>(source) is not null)
+        if (e.OriginalSource is not Visual source || FindParent<System.Windows.Controls.Primitives.ButtonBase>(source) is not null)
         {
             return;
         }
