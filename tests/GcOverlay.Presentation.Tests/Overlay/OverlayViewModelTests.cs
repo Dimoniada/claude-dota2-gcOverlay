@@ -1,5 +1,6 @@
 using GcOverlay.Core.Match;
 using GcOverlay.Core.Stats;
+using GcOverlay.Core.Steam;
 using GcOverlay.Presentation.Overlay;
 using Microsoft.Extensions.Time.Testing;
 using static GcOverlay.Presentation.Tests.TestData;
@@ -252,6 +253,47 @@ public class OverlayViewModelTests
 
         _vm.OnTrackerStatus(TrackerStatus.Ready);
         Assert.Null(_vm.Notice);
+    }
+
+    [Fact]
+    public void Stratz_limit_gets_its_own_notice()
+    {
+        _settings.Apply(_settings.Current with { HistorySite = HistorySite.Stratz, StratzToken = "token" });
+        _vm.OnRoster(SpectatorRoster());
+
+        _vm.OnStats(Stats(2003u, history: History(2003u, [], provider: HistoryProvider.OpenDota) with { FallbackAfterLimit = true }));
+
+        Assert.Equal("STRATZ limit reached, using OpenDota", _vm.Notice);
+    }
+
+    [Theory]
+    [InlineData(TrackerStatus.SteamKeyRejected, "Steam rejected the Steam Web API key: check it in Options")]
+    [InlineData(TrackerStatus.SteamLimited, "Steam limit reached for this key, retrying")]
+    public void Steam_problem_in_own_match_gets_a_notice(TrackerStatus status, string notice)
+    {
+        _vm.OnTrackerStatus(status);
+
+        Assert.Equal(notice, _vm.Notice);
+    }
+
+    [Fact]
+    public void Steam_problem_while_loading_profiles_gets_a_notice()
+    {
+        _vm.OnRoster(SpectatorRoster());
+
+        _vm.OnStats(Stats(2002u, history: History(2002u, [])) with { SteamIssue = SteamIssue.KeyRejected });
+
+        Assert.Equal("Steam rejected the Steam Web API key: check it in Options", _vm.Notice);
+    }
+
+    [Fact]
+    public void Opendota_daily_limit_notice_says_what_to_do()
+    {
+        _vm.OnRoster(SpectatorRoster());
+
+        _vm.OnStats(Stats(2002u, LoadStage.Failed) with { ErrorKey = "error.dailyLimit", ErrorSource = "OpenDota" });
+
+        Assert.Equal("OpenDota daily limit reached: add an OpenDota key in Options, or try again tomorrow", _vm.Notice);
     }
 
     [Fact]

@@ -245,6 +245,36 @@ public class MatchTrackerTests
     }
 
     [Fact]
+    public async Task Rejected_key_and_steam_limit_are_reported_until_a_call_works()
+    {
+        var tracker = NewTracker();
+        tracker.OnGsi(Own());
+        tracker.OnServerId(Server);
+
+        _steam.Realtime.Enqueue(() => throw new SteamApiException(403, "Forbidden"));
+        await TickSeconds(tracker, 1);
+        Assert.Equal(TrackerStatus.SteamKeyRejected, tracker.Status);
+
+        // Neither GSI nor the ticks between polls hide it.
+        tracker.OnGsi(Own(clock: -28));
+        await TickSeconds(tracker, 1);
+        Assert.Equal(TrackerStatus.SteamKeyRejected, tracker.Status);
+
+        _steam.Realtime.Enqueue(() => throw new SteamApiException(429, "Too Many Requests"));
+        await TickSeconds(tracker, 2);
+        Assert.Equal(TrackerStatus.SteamLimited, tracker.Status);
+
+        // Any answer means Steam accepts the key again, even before the players are listed.
+        _steam.Realtime.Enqueue(() => null);
+        await TickSeconds(tracker, 3);
+        Assert.Equal(TrackerStatus.WaitingForPlayers, tracker.Status);
+
+        _steam.Realtime.Enqueue(() => Live());
+        await TickSeconds(tracker, 3);
+        Assert.Equal(TrackerStatus.Ready, tracker.Status);
+    }
+
+    [Fact]
     public async Task Loading_state_inside_the_same_match_changes_nothing()
     {
         // E.g. a reconnect mid-game: Dota may report a loading state with the same match ID.

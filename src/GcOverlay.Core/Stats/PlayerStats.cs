@@ -1,5 +1,6 @@
 using GcOverlay.Core.Match;
 using GcOverlay.Core.Scoring;
+using GcOverlay.Core.Steam;
 
 namespace GcOverlay.Core.Stats;
 
@@ -37,6 +38,9 @@ public sealed record PlayerStats(
     DateTimeOffset? RetryAt)
 {
     public static PlayerStats Known(uint accountId) => new(accountId, LoadStage.Known, null, null, null, null, [], null, null, null);
+
+    /// <summary>A Steam problem the user can act on (rejected key or limit) met while loading Steam facts.</summary>
+    public SteamIssue SteamIssue { get; init; }
 }
 
 /// <summary>What to load: the roster plus the options that decide where games come from.</summary>

@@ -36,6 +36,9 @@ public sealed class FakeSteamWebApi : ISteamWebApi
     /// <summary>When true, GetPlayerSummariesAsync fails like a bad key or a Steam outage.</summary>
     public bool FailSummaries { get; set; }
 
+    /// <summary>The HTTP status of that failure: 403 is a rejected key, 429 the limit.</summary>
+    public int SummariesFailureStatus { get; set; } = 403;
+
     /// <summary>When true, the level, games and friends calls fail.</summary>
     public bool FailFacts { get; set; }
 
@@ -47,7 +50,7 @@ public sealed class FakeSteamWebApi : ISteamWebApi
         Interlocked.Increment(ref _summariesCalls);
         if (FailSummaries)
         {
-            return Task.FromException<IReadOnlyList<PlayerSummary>>(new SteamApiException(403, "Forbidden"));
+            return Task.FromException<IReadOnlyList<PlayerSummary>>(new SteamApiException(SummariesFailureStatus, "Failed"));
         }
 
         IReadOnlyList<PlayerSummary> found = steamIds.Where(Summaries.ContainsKey).Select(id => Summaries[id]).ToList();

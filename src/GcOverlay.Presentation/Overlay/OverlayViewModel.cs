@@ -5,6 +5,7 @@ using GcOverlay.Core.Localization;
 using GcOverlay.Core.Match;
 using GcOverlay.Core.Settings;
 using GcOverlay.Core.Stats;
+using GcOverlay.Core.Steam;
 
 namespace GcOverlay.Presentation.Overlay;
 
@@ -370,10 +371,21 @@ public sealed partial class OverlayViewModel : ObservableObject
     {
         var current = _settings.Current;
         var stratzExpected = HistorySourcePolicy.Resolve(current.HistorySite, current.StratzToken.Length > 0).Provider == HistoryProvider.Stratz;
+        var steamIssue = _stats.Values.Select(s => s.SteamIssue).FirstOrDefault(i => i != SteamIssue.None);
+        var daily = _stats.Values.FirstOrDefault(s => s.ErrorKey == StringKeys.ErrorDailyLimit);
+        var fellBack = _stats.Values.Where(s => s.History?.Provider == HistoryProvider.OpenDota).Select(s => s.History!).ToList();
+
+        // Most important first: what blocks everything, then what the user can fix, then passing states.
         Notice = _status switch
         {
             TrackerStatus.NeedsSteamKey => _l.Get(StringKeys.NoticeNeedsSteamKey),
-            _ when stratzExpected && _stats.Values.Any(s => s.History?.Provider == HistoryProvider.OpenDota) => _l.Get(StringKeys.NoticeStratzFallback),
+            TrackerStatus.SteamKeyRejected => _l.Get(StringKeys.NoticeSteamKeyRejected),
+            _ when steamIssue == SteamIssue.KeyRejected => _l.Get(StringKeys.NoticeSteamKeyRejected),
+            TrackerStatus.SteamLimited => _l.Get(StringKeys.NoticeSteamLimited),
+            _ when steamIssue == SteamIssue.Limited => _l.Get(StringKeys.NoticeSteamLimited),
+            _ when daily is not null => _l.Get(StringKeys.NoticeDailyLimit, daily.ErrorSource ?? string.Empty),
+            _ when stratzExpected && fellBack.Count > 0 => _l.Get(
+                fellBack.Any(h => h.FallbackAfterLimit) ? StringKeys.NoticeStratzLimited : StringKeys.NoticeStratzFallback),
             TrackerStatus.WaitingForPlayers when _rows.Count == 0 => _l.Get(StringKeys.NoticeWaitingForPlayers),
             _ => null,
         };

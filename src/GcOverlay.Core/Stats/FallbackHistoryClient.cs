@@ -29,7 +29,9 @@ public sealed class FallbackHistoryClient(IHistoryClient primary, IHistoryClient
             yield break;
         }
 
-        var reason = failure?.Message ?? results[0].Error!.Message;
+        var cause = failure ?? results[0].Error!;
+        var reason = cause.Message;
+        var limited = cause is RateLimitedException;
         if (!_loggedFallback)
         {
             logger.LogWarning("{Primary} failed, using {Fallback} instead: {Reason}", primary.Provider, fallback.Provider, reason);
@@ -42,7 +44,8 @@ public sealed class FallbackHistoryClient(IHistoryClient primary, IHistoryClient
 
         await foreach (var result in fallback.GetHistoriesAsync(accountIds, games, ct).ConfigureAwait(false))
         {
-            yield return result;
+            // Say why, so the overlay can tell "STRATZ limit reached" from "STRATZ unavailable".
+            yield return limited && result.History is { } history ? result with { History = history with { FallbackAfterLimit = true } } : result;
         }
     }
 

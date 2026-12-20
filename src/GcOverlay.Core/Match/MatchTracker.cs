@@ -93,7 +93,14 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
 
         if (_roster is null)
         {
-            SetStatus(steam.HasKey ? TrackerStatus.WaitingForPlayers : TrackerStatus.NeedsSteamKey);
+            if (steam.HasKey)
+            {
+                WaitForPlayers();
+            }
+            else
+            {
+                SetStatus(TrackerStatus.NeedsSteamKey);
+            }
         }
     }
 
@@ -126,7 +133,7 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
 
         if (_roster is null)
         {
-            SetStatus(TrackerStatus.WaitingForPlayers);
+            WaitForPlayers();
         }
 
         var now = time.GetUtcNow();
@@ -146,7 +153,23 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
         catch (SteamApiException e)
         {
             logger.LogDebug("Live match data not available yet: {Message}", e.Message);
+            switch (SteamIssues.Of(e))
+            {
+                case SteamIssue.KeyRejected when _roster is null:
+                    SetStatus(TrackerStatus.SteamKeyRejected);
+                    break;
+                case SteamIssue.Limited when _roster is null:
+                    SetStatus(TrackerStatus.SteamLimited);
+                    break;
+            }
+
             return;
+        }
+
+        // Steam answered, so it accepts the key again, even if it lists no players yet.
+        if (Status is TrackerStatus.SteamKeyRejected or TrackerStatus.SteamLimited)
+        {
+            SetStatus(TrackerStatus.WaitingForPlayers);
         }
 
         // The match or its server may have changed while waiting for Steam.
@@ -200,6 +223,15 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
 
         _roster = roster;
         RosterChanged?.Invoke(roster);
+    }
+
+    /// <summary>"Waiting for players", unless a Steam problem the user must see is still unresolved.</summary>
+    private void WaitForPlayers()
+    {
+        if (Status is not (TrackerStatus.SteamKeyRejected or TrackerStatus.SteamLimited))
+        {
+            SetStatus(TrackerStatus.WaitingForPlayers);
+        }
     }
 
     private void SetStatus(TrackerStatus status)

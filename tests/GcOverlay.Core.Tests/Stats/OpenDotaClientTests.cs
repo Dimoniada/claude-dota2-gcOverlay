@@ -182,6 +182,24 @@ public class OpenDotaClientTests
         var limited = Assert.IsType<RateLimitedException>(result.Error);
         Assert.Equal(TimeSpan.FromSeconds(30), limited.RetryAfter);
         Assert.Equal(429, limited.StatusCode);
+        Assert.False(limited.Daily);
+    }
+
+    [Fact]
+    public async Task Daily_limit_429_is_marked_daily()
+    {
+        // OpenDota sends the calls left today with every answer; 0 left means waiting won't help until tomorrow.
+        var handler = new RoutingHttpHandler().On(u => u.ToString().Contains("/matches?", StringComparison.Ordinal), _ =>
+        {
+            var response = RoutingHttpHandler.Response(HttpStatusCode.TooManyRequests, "");
+            response.Headers.Add("X-Rate-Limit-Remaining-Day", "0");
+            return response;
+        });
+        AddRoutes(handler, "profile-public.json", HttpStatusCode.OK);
+
+        var result = Assert.Single(await Load(NewClient(handler), [1002u]));
+
+        Assert.True(Assert.IsType<RateLimitedException>(result.Error).Daily);
     }
 
     [Fact]

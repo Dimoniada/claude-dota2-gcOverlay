@@ -316,6 +316,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - If the details list is opened before a player's games arrive, it shows the same spinner and "Loading games...".
   - Each row shows its own loading state.
   - Errors are short, sit on the affected row, and retry by themselves, e.g. "OpenDota limit reached, retrying in 30 s".
+  - **Limits and key problems are named (owner, 2026-12-20).** OpenDota's daily limit (its `X-Rate-Limit-Remaining-Day` header is 0) stops the retries: the row says "OpenDota daily limit reached, try again tomorrow" and the header "…add an OpenDota key in Options, or try again tomorrow". After the last retry a row keeps the reason ("OpenDota limit reached, couldn't load games"). Steam answering 401/403 shows "Steam rejected the Steam Web API key: check it in Options", 429 shows "Steam limit reached for this key, retrying"; both clear on the next answer from Steam. A STRATZ limit shows "STRATZ limit reached, using OpenDota" instead of "STRATZ unavailable".
   - The overlay never shows a stack trace.
 - **Links** open the default browser.
 - **Look:** follow the approved mockups (dark panel, green/red squares, grey/amber/red badges, round icons with lock corners). The real app uses each site's own small logo instead of letters.

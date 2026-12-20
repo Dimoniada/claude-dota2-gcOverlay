@@ -25,4 +25,10 @@ public enum TrackerStatus
     WaitingForPlayers,
     NeedsSteamKey,
     Ready,
+
+    /// <summary>Steam refused the Web API key (401/403); the next successful call clears it.</summary>
+    SteamKeyRejected,
+
+    /// <summary>Steam's limit for the key was reached (429); polling goes on and the next successful call clears it.</summary>
+    SteamLimited,
 }

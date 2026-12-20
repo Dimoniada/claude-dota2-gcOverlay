@@ -66,10 +66,16 @@ public static class StringKeys
     public const string ErrorRateLimited = "error.rateLimited";
     public const string ErrorLoadFailed = "error.loadFailed";
     public const string ErrorGaveUp = "error.gaveUp";
+    public const string ErrorGaveUpLimited = "error.gaveUpLimited";
+    public const string ErrorDailyLimit = "error.dailyLimit";
 
     // Notices
     public const string NoticeNeedsSteamKey = "notice.needsSteamKey";
     public const string NoticeStratzFallback = "notice.stratzFallback";
+    public const string NoticeStratzLimited = "notice.stratzLimited";
+    public const string NoticeSteamKeyRejected = "notice.steamKeyRejected";
+    public const string NoticeSteamLimited = "notice.steamLimited";
+    public const string NoticeDailyLimit = "notice.dailyLimit";
     public const string NoticeWaitingForPlayers = "notice.waitingForPlayers";
 
     // Overlay window

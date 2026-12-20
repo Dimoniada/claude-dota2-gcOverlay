@@ -31,6 +31,17 @@ public class FallbackHistoryClientTests
         Assert.Equal(2, results.Count);
         Assert.Single(_openDota.Calls);
         Assert.All(results, r => Assert.NotNull(r.History));
+        Assert.All(results, r => Assert.False(r.History!.FallbackAfterLimit));
+    }
+
+    [Fact]
+    public async Task Fallback_after_a_stratz_limit_says_so()
+    {
+        _stratz.ThrowWholeBatch = new RateLimitedException("STRATZ", TimeSpan.FromMinutes(20));
+
+        var results = await Load();
+
+        Assert.All(results, r => Assert.True(r.History!.FallbackAfterLimit));
     }
 
     [Fact]

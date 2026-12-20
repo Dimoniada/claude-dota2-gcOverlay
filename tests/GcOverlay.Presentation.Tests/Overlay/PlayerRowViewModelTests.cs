@@ -208,6 +208,19 @@ public class PlayerRowViewModelTests
     }
 
     [Fact]
+    public void Final_error_keeps_the_limit_as_the_reason()
+    {
+        var row = Row();
+        var failed = Stats(1002u, LoadStage.Failed) with { ErrorKey = "error.dailyLimit", ErrorSource = "OpenDota", RetryAt = null };
+
+        row.Update(failed, HistorySite.Dotabuff, Names);
+        Assert.Equal("OpenDota daily limit reached, try again tomorrow", row.ErrorText);
+
+        row.Update(failed with { ErrorKey = "error.rateLimited" }, HistorySite.Dotabuff, Names);
+        Assert.Equal("OpenDota limit reached, couldn't load games", row.ErrorText);
+    }
+
+    [Fact]
     public void Error_text_counts_down()
     {
         var row = Row();

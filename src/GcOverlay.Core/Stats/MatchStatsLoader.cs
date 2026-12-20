@@ -65,6 +65,7 @@ public sealed class MatchStatsLoader
         private readonly Dictionary<uint, PlayerStats> _stats = [];
         private readonly Dictionary<uint, PlayerHistory> _histories = [];
         private readonly ConcurrentDictionary<uint, SteamFacts> _steamFacts = new();
+        private SteamIssue _steamIssue;
         private readonly Dictionary<uint, IReadOnlyList<Peer>> _peers = [];
         private readonly List<Task> _retries = [];
         private IHistoryClient? _client;
@@ -156,7 +157,7 @@ public sealed class MatchStatsLoader
         {
             for (var attempt = 1; ; attempt++)
             {
-                if (attempt > MaxRetries)
+                if (attempt > MaxRetries || error is RateLimitedException { Daily: true })
                 {
                     _owner._logger.LogInformation("Giving up on games for {AccountId}: {Message}", id, error.Message);
                     Set(id, s => s with { Stage = LoadStage.Failed, ErrorKey = ErrorKey(error), ErrorSource = ErrorSource(error), RetryAt = null });
@@ -242,6 +243,7 @@ public sealed class MatchStatsLoader
             {
                 // Unknown, not "hidden": no Steam facts for these players and nothing cached, so the next load retries.
                 _owner._logger.LogInformation("Steam summaries failed: {Message}", e.Message);
+                _steamIssue = SteamIssues.Of(e);
                 return;
             }
 
@@ -353,6 +355,7 @@ public sealed class MatchStatsLoader
                     Set(id, s => s with
                     {
                         Steam = _steamFacts.GetValueOrDefault(id),
+                        SteamIssue = _steamIssue,
                         Booster = _histories.ContainsKey(id) ? BoosterOf(id, []) : s.Booster,
                     });
                 }
@@ -377,6 +380,7 @@ public sealed class MatchStatsLoader
                         Stage = LoadStage.Complete,
                         History = _histories[id],
                         Steam = _steamFacts.GetValueOrDefault(id),
+                        SteamIssue = _steamIssue,
                         Booster = isOwn ? null : boosters[id],
                         Carried = isOwn ? null : _owner._carried.Score(id, _histories[id], links, boosters, _names),
                         Party = links.Where(l => l.Involves(id)).ToList(),
@@ -412,7 +416,12 @@ public sealed class MatchStatsLoader
             }
         }
 
-        private static string ErrorKey(Exception error) => error is RateLimitedException ? "error.rateLimited" : "error.loadFailed";
+        private static string ErrorKey(Exception error) => error switch
+        {
+            RateLimitedException { Daily: true } => "error.dailyLimit",
+            RateLimitedException => "error.rateLimited",
+            _ => "error.loadFailed",
+        };
 
         private static string? ErrorSource(Exception error) => (error as RateLimitedException)?.Service;
     }

@@ -29,7 +29,11 @@ public sealed record PlayerHistory(
     bool IsMatchDataPublic,
     int? TotalMatches,
     IReadOnlyList<GameRecord> Games,
-    HistoryProvider Provider);
+    HistoryProvider Provider)
+{
+    /// <summary>True when this history came from the fallback because the chosen service's limit was reached.</summary>
+    public bool FallbackAfterLimit { get; init; }
+}
 
 /// <summary>Someone a player has played with, from OpenDota's peers list.</summary>
 public sealed record Peer(uint AccountId, int WithGames, int WithWins);

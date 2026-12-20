@@ -156,7 +156,13 @@ public sealed partial class PlayerRowViewModel : ObservableObject
     {
         if (failed.RetryAt is not { } retryAt)
         {
-            return _l.Get(StringKeys.ErrorGaveUp);
+            // Done retrying: keep the reason when it was a limit.
+            return failed.ErrorKey switch
+            {
+                StringKeys.ErrorDailyLimit => _l.Get(StringKeys.ErrorDailyLimit, failed.ErrorSource ?? string.Empty),
+                StringKeys.ErrorRateLimited => _l.Get(StringKeys.ErrorGaveUpLimited, failed.ErrorSource ?? string.Empty),
+                _ => _l.Get(StringKeys.ErrorGaveUp),
+            };
         }
 
         var seconds = Math.Max(0, (int)Math.Ceiling((retryAt - _time.GetUtcNow()).TotalSeconds));

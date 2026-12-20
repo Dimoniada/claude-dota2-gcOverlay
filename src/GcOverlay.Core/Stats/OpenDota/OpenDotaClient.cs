@@ -155,7 +155,9 @@ public sealed partial class OpenDotaClient(HttpClient http, Func<string?> apiKey
             using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
             {
-                throw new RateLimitedException(Service, RetryAfter(response));
+                // OpenDota reports the calls left today with every answer; none left means only tomorrow helps.
+                var daily = response.Headers.TryGetValues("X-Rate-Limit-Remaining-Day", out var left) && left.FirstOrDefault() == "0";
+                throw new RateLimitedException(Service, RetryAfter(response), daily);
             }
 
             if (!response.IsSuccessStatusCode)

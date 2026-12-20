@@ -238,6 +238,34 @@ public class MatchStatsLoaderTests
     }
 
     [Fact]
+    public async Task Daily_limit_stops_retrying_and_says_so()
+    {
+        _factory.OpenDota.Answers[1005u] = () =>
+            new HistoryResult(1005u, null, new RateLimitedException("OpenDota", TimeSpan.FromSeconds(30), daily: true));
+
+        var load = Load();
+        await WaitUntil(() => _progress.Last(1005u)?.Stage == LoadStage.Failed);
+
+        var failed = _progress.Last(1005u)!;
+        Assert.Equal(("error.dailyLimit", "OpenDota"), (failed.ErrorKey, failed.ErrorSource));
+        Assert.Null(failed.RetryAt);
+        await load.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        Assert.Equal(1, _factory.OpenDota.Calls.Count(c => c.Contains(1005u)));
+    }
+
+    [Fact]
+    public async Task Rejected_steam_key_or_limit_travels_with_the_stats()
+    {
+        _steam.FailSummaries = true;
+        await Load();
+        Assert.Equal(SteamIssue.KeyRejected, _progress.Last(1002u)!.SteamIssue);
+
+        _steam.SummariesFailureStatus = 429;
+        await Load();
+        Assert.Equal(SteamIssue.Limited, _progress.Last(1002u)!.SteamIssue);
+    }
+
+    [Fact]
     public async Task Other_players_finish_while_one_fails()
     {
         _factory.OpenDota.Answers[1005u] = () => new HistoryResult(1005u, null, new StatsApiException("boom", 500));

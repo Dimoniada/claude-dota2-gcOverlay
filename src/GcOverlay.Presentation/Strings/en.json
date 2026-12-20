@@ -75,6 +75,8 @@
   "error.rateLimited": "{0} limit reached, retrying in {1} s",
   "error.loadFailed": "Couldn't load games, retrying in {0} s",
   "error.gaveUp": "Couldn't load games",
+  "error.gaveUpLimited": "{0} limit reached, couldn't load games",
+  "error.dailyLimit": "{0} daily limit reached, try again tomorrow",
 
   "rank.herald": "Herald",
   "rank.guardian": "Guardian",
@@ -87,6 +89,10 @@
 
   "notice.needsSteamKey": "Add a Steam Web API key in Options to see players in your own matches",
   "notice.stratzFallback": "STRATZ unavailable, using OpenDota",
+  "notice.stratzLimited": "STRATZ limit reached, using OpenDota",
+  "notice.steamKeyRejected": "Steam rejected the Steam Web API key: check it in Options",
+  "notice.steamLimited": "Steam limit reached for this key, retrying",
+  "notice.dailyLimit": "{0} daily limit reached: add an {0} key in Options, or try again tomorrow",
   "notice.waitingForPlayers": "Players appear right after picks",
 
   "overlay.close": "Close",
