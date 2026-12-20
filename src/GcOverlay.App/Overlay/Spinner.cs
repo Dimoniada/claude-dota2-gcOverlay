@@ -6,10 +6,6 @@ using System.Windows.Shapes;
 
 namespace GcOverlay.App.Overlay;
 
-/// <summary>
-/// A small spinning arc for loading states. It animates only while visible, so hidden spinners cost nothing next to
-/// the game, and it needs no named template parts (WPF can't resolve those for collapsed controls).
-/// </summary>
 public sealed class Spinner : Grid
 {
     private const double Size = 12;

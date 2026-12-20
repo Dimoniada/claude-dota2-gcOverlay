@@ -1,9 +1,5 @@
 namespace GcOverlay.Core.Dota;
 
-/// <summary>
-/// Keeps track of the game server of the owner's current match. The reconnect file is the main source;
-/// console.log (only written with -condebug) is the backup.
-/// </summary>
 public sealed class ServerIdWatcher(string? reconnectPath, ConsoleLogTailer? console, TimeProvider? time = null)
 {
     private readonly TimeProvider _time = time ?? TimeProvider.System;
@@ -12,10 +8,6 @@ public sealed class ServerIdWatcher(string? reconnectPath, ConsoleLogTailer? con
     private ulong? _fromConsole;
     private DateTime _consoleSeenUtc = DateTime.MinValue;
 
-    /// <summary>
-    /// The latest known server ID, or null. The file is re-read only when its write time changed.
-    /// A server from console.log wins only when it was seen after the file's last change.
-    /// </summary>
     public ulong? Poll()
     {
         ReadFileIfChanged();

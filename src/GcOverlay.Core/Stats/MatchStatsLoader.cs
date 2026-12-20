@@ -7,11 +7,6 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Stats;
 
-/// <summary>
-/// Loads everything for one roster and reports each player's progress (design 6.4, loading stages):
-/// Known → GamesLoaded (games and booster score) → Complete (carried score and party links). Failed players retry
-/// on their own, up to 5 times, without holding back the others. Cancelling stops all work and all reports.
-/// </summary>
 public sealed class MatchStatsLoader
 {
     private const int MaxRetries = 5;
@@ -50,7 +45,6 @@ public sealed class MatchStatsLoader
     public Task LoadAsync(LoadRequest request, IProgress<PlayerStats> progress, CancellationToken ct) =>
         new Run(this, request, progress, ct).ExecuteAsync();
 
-    /// <summary>The state of one load. All state changes and reports happen under <see cref="_gate"/>.</summary>
     private sealed class Run
     {
         private readonly MatchStatsLoader _owner;
@@ -241,7 +235,6 @@ public sealed class MatchStatsLoader
             }
             catch (SteamApiException e)
             {
-                // Unknown, not "hidden": no Steam facts for these players and nothing cached, so the next load retries.
                 _owner._logger.LogInformation("Steam summaries failed: {Message}", e.Message);
                 _steamIssue = SteamIssues.Of(e);
                 return;
@@ -278,7 +271,6 @@ public sealed class MatchStatsLoader
             })).ConfigureAwait(false);
         }
 
-        /// <summary>Adds level, games and friends. <c>Complete</c> is false when a call failed (then the facts are not cached).</summary>
         private async Task<(SteamFacts Facts, bool Complete)> AddProfileFactsAsync(uint id, SteamFacts facts)
         {
             var steamId = SteamIds.FromAccountId(id);
@@ -352,7 +344,6 @@ public sealed class MatchStatsLoader
             }
         }
 
-        /// <summary>Puts Steam facts on every row and re-scores boosters with them (they may arrive after the games).</summary>
         private void RescoreAll()
         {
             lock (_gate)
@@ -369,7 +360,6 @@ public sealed class MatchStatsLoader
             }
         }
 
-        /// <summary>Party links, boosters with links, then carried scores, for every player loaded so far.</summary>
         private void FinishRound()
         {
             lock (_gate)

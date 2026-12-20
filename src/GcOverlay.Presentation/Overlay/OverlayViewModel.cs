@@ -9,10 +9,6 @@ using GcOverlay.Core.Steam;
 
 namespace GcOverlay.Presentation.Overlay;
 
-/// <summary>
-/// The overlay panel: two columns of player rows, the header, notices, and the rules for showing, hiding and catching
-/// clicks (design 6.4). The window only renders this state and feeds in input.
-/// </summary>
 public sealed partial class OverlayViewModel : ObservableObject
 {
     private readonly ISettingsService _settings;
@@ -54,7 +50,6 @@ public sealed partial class OverlayViewModel : ObservableObject
     [ObservableProperty]
     public partial bool Visible { get; set; }
 
-    /// <summary>True while the rows are sample players (options preview without a match); shows the "example" title.</summary>
     [ObservableProperty]
     public partial bool ShowingSample { get; set; }
 
@@ -89,10 +84,6 @@ public sealed partial class OverlayViewModel : ObservableObject
     [ObservableProperty]
     public partial double OverlayOpacity { get; set; }
 
-    /// <summary>
-    /// Shows or hides the overlay. While Options is open it hides and shows the preview too; closing Options then puts
-    /// the overlay back as it was before (owner, 2026-12-20).
-    /// </summary>
     public void OnShowHotkey()
     {
         if (Visible)
@@ -118,11 +109,6 @@ public sealed partial class OverlayViewModel : ObservableObject
     [RelayCommand]
     private void Close() => Hide();
 
-    /// <summary>
-    /// Details key state and what the cursor is over, about 30 times a second. The list opens for the first row the
-    /// cursor is on while the key is held and stays with that row until the key is released, so the mouse can cross
-    /// other rows to reach the list (owner, 2026-12-20).
-    /// </summary>
     public void OnDetails(bool held, PlayerRowViewModel? rowUnderCursor, bool cursorOverOverlay)
     {
         _detailsHeld = held;
@@ -140,34 +126,22 @@ public sealed partial class OverlayViewModel : ObservableObject
         UpdateClickable();
     }
 
-    /// <summary>
-    /// A click on the overlay (owner, 2026-12-20): on a row it opens that row's list, or closes it if it is the open
-    /// one; on another row it switches; anywhere else on the overlay (<paramref name="row"/> null) it closes.
-    /// </summary>
     public void OnRowClicked(PlayerRowViewModel? row)
     {
         _clickedRow = row is null || ReferenceEquals(row, _clickedRow) ? null : row;
         UpdateDetails();
     }
 
-    /// <summary>A click outside the overlay and its list closes a list opened by a click.</summary>
     public void OnClickedOutside()
     {
         _clickedRow = null;
         UpdateDetails();
     }
 
-    /// <summary>True while a list opened by a click is showing; the window then watches for clicks elsewhere.</summary>
     public bool HasClickedList => _clickedRow is not null && ReferenceEquals(DetailsRow, _clickedRow);
 
-    /// <summary>The held details key wins while it is down; otherwise the clicked row, if any.</summary>
     private void UpdateDetails() => DetailsRow = Visible ? _heldRow ?? _clickedRow : null;
 
-    /// <summary>
-    /// "Show automatically in loaded match": opens once the match is loaded (hero selection or later, own or spectated)
-    /// and stays open until the user closes it or the match ends. In an own match the rows come after picks; until
-    /// then the overlay says so, then shows each player's loading progress.
-    /// </summary>
     public void OnPhase(MatchPhase phase, int? clock)
     {
         if (phase is MatchPhase.HeroSelection or MatchPhase.StrategyTime or MatchPhase.PreGame or MatchPhase.InProgress)
@@ -183,8 +157,6 @@ public sealed partial class OverlayViewModel : ObservableObject
             ClearRows();
         }
 
-        // Only a different match starts a new auto-show; the first roster of a match often arrives after strategy
-        // time already showed (and the user maybe closed) the overlay. OnMatchEnded resets it too.
         if (_roster is not null && _roster.MatchId != roster.MatchId)
         {
             _autoShowDone = false;
@@ -225,7 +197,6 @@ public sealed partial class OverlayViewModel : ObservableObject
         UpdateNotice();
     }
 
-    /// <summary>The game data feed could not listen: another program has its port. Nothing works until that is fixed.</summary>
     public void OnFeedPortTaken(int port)
     {
         _feedPortTaken = port;
@@ -252,10 +223,6 @@ public sealed partial class OverlayViewModel : ObservableObject
         UpdateNotice();
     }
 
-    /// <summary>
-    /// The user dropped the overlay at a new spot (fractions of the work area). With the options window open it waits
-    /// for Save or Cancel there; otherwise it is kept at once.
-    /// </summary>
     public void OnDragged(double left, double top)
     {
         _settings.Apply(_settings.Current with { OverlayLeft = left, OverlayTop = top });
@@ -265,7 +232,6 @@ public sealed partial class OverlayViewModel : ObservableObject
         }
     }
 
-    /// <summary>While the options window is open the overlay stays visible, with sample players if there is no match.</summary>
     public void BeginOptionsPreview()
     {
         if (_previewing)
@@ -307,7 +273,6 @@ public sealed partial class OverlayViewModel : ObservableObject
         UpdateClickable();
     }
 
-    /// <summary>Called once a second: refreshes the rows' retry countdowns.</summary>
     public void Tick()
     {
         foreach (var row in _rows.Values)
@@ -422,7 +387,6 @@ public sealed partial class OverlayViewModel : ObservableObject
 
     private void UpdateNotice()
     {
-        // Sample players are not real data: no notices about them (they would sit under the "example only" title).
         if (ShowingSample)
         {
             Notice = null;
@@ -434,11 +398,8 @@ public sealed partial class OverlayViewModel : ObservableObject
         var steamIssue = _stats.Values.Select(s => s.SteamIssue).FirstOrDefault(i => i != SteamIssue.None);
         var daily = _stats.Values.FirstOrDefault(s => s.ErrorKey == StringKeys.ErrorDailyLimit);
         var fellBack = _stats.Values.Where(s => s.History?.Provider == HistoryProvider.OpenDota).Select(s => s.History!).ToList();
-        // A STRATZ outage fails the whole batch, so every player comes from OpenDota. One player alone from OpenDota
-        // (STRATZ gave nothing for them) doesn't mean STRATZ is down; a limit is still worth saying.
         var stratzDown = fellBack.Count > 0 && fellBack.Count == _stats.Values.Count(s => s.History is not null);
 
-        // Most important first: what blocks everything, then what the user can fix, then passing states.
         Notice = _status switch
         {
             _ when _feedPortTaken is { } port => _l.Get(StringKeys.NoticeFeedPortTaken, port),
@@ -455,7 +416,6 @@ public sealed partial class OverlayViewModel : ObservableObject
         };
     }
 
-    /// <summary>Everything the overlay wrote itself is written again in the new language (the XAML texts follow on their own).</summary>
     private void OnLanguageChanged()
     {
         if (_roster is not null)
@@ -478,7 +438,6 @@ public sealed partial class OverlayViewModel : ObservableObject
         ApplySettings(next);
         if (ShowingSample && previous is not null && previous.GamesToAnalyze != next.GamesToAnalyze)
         {
-            // The preview shows as many sample games as the setting says (owner, 2026-12-21).
             ShowSamples();
             return;
         }

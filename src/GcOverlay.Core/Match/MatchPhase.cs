@@ -1,6 +1,5 @@
 namespace GcOverlay.Core.Match;
 
-/// <summary>The stages of a match that drive the overlay's automatic show and hide.</summary>
 public enum MatchPhase
 {
     None,
@@ -13,7 +12,6 @@ public enum MatchPhase
 
 public static class MatchPhases
 {
-    /// <summary>Maps GSI's <c>map.game_state</c>; unknown and loading states give <see cref="MatchPhase.None"/>.</summary>
     public static MatchPhase FromGsi(string? gameState) => gameState switch
     {
         "DOTA_GAMERULES_STATE_HERO_SELECTION" => MatchPhase.HeroSelection,

@@ -3,10 +3,6 @@ using GcOverlay.Core.Settings;
 
 namespace GcOverlay.Presentation.Options;
 
-/// <summary>
-/// Key names as printed on keyboards ("Shift+Tab", "Ctrl+Alt+O"). They are the same in every language the app will
-/// ship, so they aren't localized.
-/// </summary>
 public static class KeyNames
 {
     public static string Format(KeyCombo combo)

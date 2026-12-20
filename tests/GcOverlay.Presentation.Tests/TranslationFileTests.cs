@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GcOverlay.Presentation.Tests;
 
-/// <summary>Every language file says the same things as English, with the same numbers and valid plural forms (design 6.8).</summary>
 public partial class TranslationFileTests
 {
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Strings");

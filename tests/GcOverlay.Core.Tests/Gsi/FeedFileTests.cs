@@ -22,7 +22,6 @@ public class FeedFileTests : IDisposable
     [Fact]
     public void TryInstall_reports_plain_message_when_folder_cannot_be_written()
     {
-        // A file named "game" where Dota's "game" folder should be makes creating the folder fail.
         File.WriteAllText(Path.Combine(_dota, "game"), "blocks the folder");
 
         Assert.False(FeedFile.TryInstall(_dota, new GsiConfig(52790, "t"), out var path, out var error));

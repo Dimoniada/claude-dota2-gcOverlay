@@ -4,7 +4,6 @@ using GcOverlay.Core.Localization;
 
 namespace GcOverlay.Presentation.Options;
 
-/// <summary>How a check result is colored: green, red, amber, or gray.</summary>
 public enum KeyCheckState
 {
     None,
@@ -15,10 +14,6 @@ public enum KeyCheckState
     Muted,
 }
 
-/// <summary>
-/// The result of one Check button, shown after the link under the key's label (owner, 2026-12-20). It names the service
-/// and says "key" or "token" as the service does.
-/// </summary>
 public sealed partial class KeyCheckViewModel(string serviceName, bool isToken, ILocalizer l) : ObservableObject
 {
     private KeyCheckResult? _shown;
@@ -36,7 +31,6 @@ public sealed partial class KeyCheckViewModel(string serviceName, bool isToken, 
         State = KeyCheckState.Checking;
     }
 
-    /// <summary>Shows the current result again, in the language now in use.</summary>
     public void RefreshText()
     {
         if (_shown is { } result)

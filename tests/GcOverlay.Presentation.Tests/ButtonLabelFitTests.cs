@@ -5,11 +5,6 @@ using System.Windows.Media;
 
 namespace GcOverlay.Presentation.Tests;
 
-/// <summary>
-/// Texts in fixed-width places fit in every language (design 6.8), measured the way the windows draw them (Segoe UI).
-/// The rooms come from the Options layout: buttons 84 / 176 px with 8 px on each side; section buttons leave 103 px
-/// for the name (150 px wide, margins, icon); a key row leaves 174 px next to its Check button and key box.
-/// </summary>
 public class ButtonLabelFitTests
 {
     private static readonly (string[] Keys, double Size, double Room, object[] Args)[] Places =
@@ -22,7 +17,6 @@ public class ButtonLabelFitTests
         ([StringKeys.OptionsSteamKeyHint, StringKeys.OptionsStratzTokenHint, StringKeys.OptionsOpenDotaKeyHint, StringKeys.CheckWorks,
           StringKeys.CheckLimited, StringKeys.CheckEmptyKey, StringKeys.CheckEmptyToken, StringKeys.CheckChecking], 11, 174, []),
         ([StringKeys.CheckRejectedKey, StringKeys.CheckRejectedToken, StringKeys.CheckUnreachable], 11, 174, ["OpenDota"]),
-        // The language box is 176 px with centered text and the arrow at the right: 140 px keep the name clear of it.
         (["language.name"], 12, 140, []),
     ];
 

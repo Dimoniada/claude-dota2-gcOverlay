@@ -1,6 +1,5 @@
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>Wraps a stream and returns at most one byte per read, like a slow TCP connection.</summary>
 public sealed class TrickleStream(Stream inner) : Stream
 {
     public override bool CanRead => true;

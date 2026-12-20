@@ -2,10 +2,6 @@ using GcOverlay.Core.Stats;
 
 namespace GcOverlay.Core.Scoring;
 
-/// <summary>
-/// Suspicion that a player is carried by a booster in this match (design 6.3). Rank history isn't in any call the app
-/// makes, so "rank rising fast" is left out.
-/// </summary>
 public sealed class CarriedScorer(ScoreWeights weights)
 {
     public Score Score(

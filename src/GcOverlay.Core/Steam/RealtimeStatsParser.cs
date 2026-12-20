@@ -3,7 +3,6 @@ using GcOverlay.Core.Json;
 
 namespace GcOverlay.Core.Steam;
 
-/// <summary>Reads GetRealtimeStats answers. Lenient: odd shapes give null or skip the odd part, never an exception.</summary>
 public static class RealtimeStatsParser
 {
     public static RealtimeMatch? Parse(string json)

@@ -1,17 +1,13 @@
 namespace GcOverlay.Core.Settings;
 
-/// <summary>The live settings: every change takes effect at once (design goal 4); only <see cref="Save"/> writes the file.</summary>
 public interface ISettingsService
 {
     AppSettings Current { get; }
 
-    /// <summary>Raised with the old and the new settings after a change.</summary>
     event Action<AppSettings, AppSettings>? Changed;
 
-    /// <summary>Normalizes <paramref name="next"/> and makes it current, without writing the file.</summary>
     void Apply(AppSettings next);
 
-    /// <summary>Writes the current settings to the file.</summary>
     void Save();
 }
 
@@ -29,7 +25,6 @@ public sealed class SettingsService : ISettingsService
 
     public event Action<AppSettings, AppSettings>? Changed;
 
-    /// <summary>True when there was no settings file when the app started.</summary>
     public bool IsFirstRun { get; }
 
     public AppSettings Current => _current;

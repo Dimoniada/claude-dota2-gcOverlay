@@ -4,7 +4,6 @@ using GcOverlay.Core.Scoring;
 
 namespace GcOverlay.Presentation.Overlay;
 
-/// <summary>Badge colors from the mockup: grey under 30%, amber 30–59%, red 60% and above.</summary>
 public enum BadgeLevel
 {
     Grey,
@@ -22,7 +21,6 @@ public static class BadgeLevels
     };
 }
 
-/// <summary>A booster or carried badge: a spinner while loading, then the percentage in its color.</summary>
 public sealed partial class BadgeViewModel : ObservableObject
 {
     [ObservableProperty]
@@ -49,12 +47,8 @@ public sealed partial class BadgeViewModel : ObservableObject
     }
 }
 
-/// <summary>One round site icon. <paramref name="Locked"/> draws the small lock in its corner; the link still opens.</summary>
 public sealed record SiteLinkViewModel(string Site, string Url, bool Locked);
 
-/// <summary>One analyzed game in the details list.</summary>
-/// <param name="Performance">"19%", or "—" when unknown.</param>
-/// <param name="PerformanceColor">The bar's color, "#RRGGBB" from <see cref="PerformanceScale"/>; null when unknown.</param>
 public sealed record GameLineViewModel(
     string When,
     bool IsRanked,
@@ -69,10 +63,8 @@ public sealed record GameLineViewModel(
     string LinkText,
     string LinkUrl);
 
-/// <summary>One line of the investigation table shown for hidden profiles.</summary>
 public sealed record InvestigationRowViewModel(string Label, string Value);
 
-/// <summary>"just now", "5 min ago", "3 h ago", "2 d ago".</summary>
 public static class RelativeTime
 {
     public static string Format(DateTimeOffset start, DateTimeOffset now, ILocalizer l)

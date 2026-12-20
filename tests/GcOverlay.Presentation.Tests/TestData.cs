@@ -6,7 +6,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GcOverlay.Presentation.Tests;
 
-/// <summary>Shared builders: the real English strings, a fixed clock and sample data.</summary>
 internal static class TestData
 {
     public static readonly DateTimeOffset Now = new(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
@@ -14,7 +13,6 @@ internal static class TestData
     public static ILocalizer English { get; } =
         new JsonLocalizer(Path.Combine(AppContext.BaseDirectory, "Strings"), "en", NullLogger<JsonLocalizer>.Instance);
 
-    /// <summary>A few Russian texts for tests that switch language; every other key falls back to English.</summary>
     public const string RussianSample = """
         {
           "language.name": "Русский",
@@ -30,7 +28,6 @@ internal static class TestData
         }
         """;
 
-    /// <summary>A localizer of the test's own (it may switch language): the real English texts plus <paramref name="others"/> (code, json).</summary>
     public static JsonLocalizer OwnLocalizer(params (string Code, string Json)[] others)
     {
         var folder = Directory.CreateTempSubdirectory("gco-l10n-").FullName;

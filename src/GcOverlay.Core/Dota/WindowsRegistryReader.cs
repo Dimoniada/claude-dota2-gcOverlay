@@ -2,7 +2,6 @@ using Microsoft.Win32;
 
 namespace GcOverlay.Core.Dota;
 
-/// <summary>Reads HKCU\Software\Valve\Steam: SteamPath, and ActiveProcess\ActiveUser.</summary>
 public sealed class WindowsRegistryReader : IRegistryReader
 {
     public string? ReadSteamPath()

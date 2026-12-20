@@ -2,10 +2,6 @@ using GcOverlay.Core.Stats;
 
 namespace GcOverlay.Core.Scoring;
 
-/// <summary>
-/// Finds players of this match who recently played together on the same side. Valve doesn't tell outside apps who
-/// is in a party right now, so "party" means "played together recently" (design 6.3).
-/// </summary>
 public static class PartyDetector
 {
     private const int GamesNeededWithoutPartyData = 2;

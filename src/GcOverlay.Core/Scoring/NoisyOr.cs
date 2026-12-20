@@ -1,9 +1,5 @@
 namespace GcOverlay.Core.Scoring;
 
-/// <summary>
-/// Combines signals like independent chances: 100 × (1 − Π(1 − weight × strength)). One strong sign or several
-/// weaker ones push the score up, and it never passes 100.
-/// </summary>
 public static class NoisyOr
 {
     public static int Combine(IEnumerable<(double Weight, double Strength)> parts)
@@ -12,7 +8,6 @@ public static class NoisyOr
         return (int)Math.Round(100 * (1 - none), MidpointRounding.AwayFromZero);
     }
 
-    /// <summary>The score and its top 3 reasons (strongest first) from the signals that fired.</summary>
     internal static Score Build(List<(Reason Reason, double Weight, double Strength)> signals, bool limitedData)
     {
         var percent = Combine(signals.Select(s => (s.Weight, s.Strength)));
@@ -26,7 +21,6 @@ public static class NoisyOr
     }
 }
 
-/// <summary>Rank medal names from OpenDota/STRATZ rank tiers (tens digit 1–8).</summary>
 public static class RankTiers
 {
     private static readonly string[] Keys =

@@ -4,7 +4,6 @@ using GcOverlay.Presentation.Input;
 
 namespace GcOverlay.Presentation.Tests;
 
-/// <summary>Live settings in memory; counts saves.</summary>
 internal sealed class FakeSettingsService : ISettingsService
 {
     public AppSettings Current { get; private set; } = new();
@@ -32,7 +31,6 @@ internal sealed class FakeSettingsService : ISettingsService
     public void Save() => Saves++;
 }
 
-/// <summary>Key states set by the test.</summary>
 internal sealed class FakeKeys : IKeyStateReader
 {
     private readonly HashSet<int> _down = [];
@@ -60,7 +58,6 @@ internal sealed class FakeKeys : IKeyStateReader
     }
 }
 
-/// <summary>Answers key checks as the test says; records what was checked.</summary>
 internal sealed class FakeKeyChecker : GcOverlay.Core.Keys.IKeyChecker
 {
     public Func<GcOverlay.Core.Keys.KeyService, string, Task<GcOverlay.Core.Keys.KeyCheckResult>> Answer { get; set; } =
@@ -75,7 +72,6 @@ internal sealed class FakeKeyChecker : GcOverlay.Core.Keys.IKeyChecker
     }
 }
 
-/// <summary>An update download that succeeds with a fixed path, or fails once when told to.</summary>
 internal sealed class FakeDownloader : GcOverlay.Core.Updates.IUpdateDownloader
 {
     public const string Path = @"C:\updates\gcOverlay-Setup-1.2.exe";

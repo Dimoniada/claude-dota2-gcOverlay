@@ -3,17 +3,12 @@ using GcOverlay.Core.Json;
 
 namespace GcOverlay.Core.Stats.OpenDota;
 
-/// <summary>
-/// One hero's benchmark tables from OpenDota (<c>/benchmarks?hero_id=…</c>): for each metric, the values reached
-/// at given percentiles by everyone playing that hero.
-/// </summary>
 public sealed class HeroBenchmarks
 {
     private readonly IReadOnlyDictionary<string, (double Percentile, double Value)[]> _tables;
 
     private HeroBenchmarks(IReadOnlyDictionary<string, (double, double)[]> tables) => _tables = tables;
 
-    /// <summary>The tables, or null when the answer has no <c>result</c> object.</summary>
     public static HeroBenchmarks? Parse(string json)
     {
         using var doc = JsonRead.TryParse(json);
@@ -45,11 +40,6 @@ public sealed class HeroBenchmarks
         return new HeroBenchmarks(tables);
     }
 
-    /// <summary>
-    /// The percentile (0–1) of <paramref name="value"/> for <paramref name="metric"/>, interpolated linearly between
-    /// the table's points. Below the first point it scales linearly from 0; above the last point it is the last
-    /// point's percentile. Null when the metric has no table.
-    /// </summary>
     public double? PercentileOf(string metric, double value)
     {
         if (!_tables.TryGetValue(metric, out var points))

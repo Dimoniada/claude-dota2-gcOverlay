@@ -1,7 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Palette from the approved mockups -->
     <Color x:Key="PanelColor">#161b21</Color>
     <SolidColorBrush x:Key="PanelBrush" Color="#161b21" />
     <SolidColorBrush x:Key="RowBrush" Color="#1e252e" />
@@ -20,12 +19,9 @@
     <SolidColorBrush x:Key="PartyBrush" Color="#2b3a52" />
     <SolidColorBrush x:Key="TrackBrush" Color="#2a323c" />
 
-
-    <!-- Glyphs -->
     <Geometry x:Key="TrophyGeometry">M 1,0 H 9 V 3 A 4,4 0 0 1 1,3 Z M 4,7 H 6 V 8.5 H 8 V 10 H 2 V 8.5 H 4 Z</Geometry>
     <Geometry x:Key="LockGeometry">M 2,4.5 V 3.2 A 2.5,2.5 0 0 1 7,3.2 V 4.5 H 8 V 9.5 H 1 V 4.5 Z M 3.3,4.5 H 5.7 V 3.2 A 1.2,1.2 0 0 0 3.3,3.2 Z</Geometry>
 
-    <!-- Plain buttons with no chrome, for the overlay's icons and close button -->
     <Style x:Key="BareButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Focusable" Value="False" />
@@ -41,7 +37,6 @@
         </Setter>
     </Style>
 
-    <!-- Every tooltip (site icons, ×, party tag, "1 to 50"...) in the app's dark colors, like the tray menu (owner, 2026-12-20) -->
     <Style TargetType="ToolTip">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="Background" Value="{StaticResource RowBrush}" />
@@ -61,7 +56,6 @@
         </Setter>
     </Style>
 
-    <!-- Every scroll bar in the app's dark colors: thin, no arrows, rounded thumb, a small gap from the content (owner, 2026-12-21) -->
     <Style x:Key="ScrollThumb" TargetType="Thumb">
         <Setter Property="Template">
             <Setter.Value>

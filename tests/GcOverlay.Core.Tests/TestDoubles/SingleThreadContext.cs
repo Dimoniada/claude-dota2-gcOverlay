@@ -2,10 +2,6 @@ using System.Collections.Concurrent;
 
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>
-/// One dedicated thread with its own synchronization context, like the WPF UI thread: code started with
-/// <see cref="RunAsync"/> and every continuation that does not opt out runs on <see cref="ThreadId"/>.
-/// </summary>
 public sealed class SingleThreadContext : SynchronizationContext, IDisposable
 {
     private readonly BlockingCollection<(SendOrPostCallback Callback, object? State)> _queue = new();

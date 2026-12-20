@@ -6,14 +6,10 @@
         AllowsTransparency="True" Background="Transparent"
         Icon="/Assets/app.ico" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
     <Window.Resources>
-        <!-- One shared right margin for the header, the sections and the footer: every last control ends where Save ends. -->
         <Thickness x:Key="RightEdge">0,0,16,0</Thickness>
     </Window.Resources>
-    <!-- Rounded like the overlay panel (8 px), so all the app's windows look the same -->
     <Border CornerRadius="8" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
     <DockPanel>
-        <!-- Header: title, and the × on the shared right edge -->
-        <!-- Header: gear and title on the same left edge as the section buttons -->
         <Grid x:Name="Header" DockPanel.Dock="Top" Height="38" Background="Transparent">
             <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
                 <Path Data="{StaticResource IconGear}" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.3" Width="13" Height="13" Stretch="Uniform"
@@ -26,7 +22,6 @@
             </Button>
         </Grid>
 
-        <!-- Footer: Cancel and Save -->
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,16,16">
             <Button Style="{StaticResource StdButton}" Content="{Binding [options.cancel], Source={StaticResource L}}" Command="{Binding CancelCommand}" />
             <Button Style="{StaticResource PrimaryButton}" Content="{Binding [options.save], Source={StaticResource L}}" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
@@ -38,7 +33,6 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Sections: same-size buttons, one-line labels -->
             <StackPanel Margin="14,2,12,0">
                 <RadioButton Style="{StaticResource NavButton}" Tag="{StaticResource IconGeneral}" GroupName="Sections" Content="{Binding [section.general], Source={StaticResource L}}"
                              IsChecked="{Binding Section, Converter={StaticResource EnumEquals}, ConverterParameter=General}" />
@@ -50,10 +44,8 @@
                              IsChecked="{Binding Section, Converter={StaticResource EnumEquals}, ConverterParameter=Update}" />
             </StackPanel>
 
-            <!-- All sections share one cell; hidden ones keep their space so the window height never changes. -->
             <Grid Grid.Column="1" Margin="18,0,16,0">
 
-                <!-- General -->
                 <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisibility}, ConverterParameter=General}">
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
@@ -76,7 +68,6 @@
                     </Grid>
                 </StackPanel>
 
-                <!-- Overlay -->
                 <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisibility}, ConverterParameter=Overlay}">
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
@@ -120,7 +111,6 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource RowLabel}" VerticalAlignment="Center" Text="{Binding [options.games], Source={StaticResource L}}" />
-                        <!-- Number box: value centered on the full box; the arrows sit over the right edge without moving it. -->
                         <Grid Grid.Column="1" Width="84" Height="30" VerticalAlignment="Center" ToolTip="{Binding [options.gamesRange], Source={StaticResource L}}">
                             <Border CornerRadius="4" BorderThickness="1" Background="{StaticResource ControlBrush}">
                                 <Border.Style>
@@ -201,14 +191,12 @@
                     </Grid>
                 </StackPanel>
 
-                <!-- Data sources -->
                 <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisibility}, ConverterParameter=DataSources}">
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <!-- Label and link sit opposite the Check button and key box; the check result goes under them -->
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
@@ -307,10 +295,8 @@
                         <Button Grid.Column="1" Style="{StaticResource StdButton}" VerticalAlignment="Center"
                                 Content="{Binding [options.reinstall], Source={StaticResource L}}" Command="{Binding ReinstallFeedCommand}" />
                     </Grid>
-                    <!-- Where keys are safe to paste (design: proving a download is genuine) -->
                     <TextBlock Style="{StaticResource RowHint}" Margin="0,10,0,0" TextWrapping="Wrap">
                         <Run Text="{Binding [keys.safety], Source={StaticResource L}, Mode=OneWay}" />
-                        <!-- The address is too long to share the line here; on its own line it never breaks in the middle. -->
                         <LineBreak />
                         <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static core:AppInfo.ProjectUrl}">
                             <Run Text="{Binding [keys.officialSite], Source={StaticResource L}, Mode=OneWay}" />
@@ -318,7 +304,6 @@
                     </TextBlock>
                 </StackPanel>
 
-                <!-- Update -->
                 <StackPanel Visibility="{Binding Section, Converter={StaticResource SectionVisibility}, ConverterParameter=Update}">
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
@@ -353,7 +338,6 @@
                         <Button Grid.Column="1" Style="{StaticResource StdButton}" Width="176" VerticalAlignment="Center"
                                 Content="{Binding [options.checkUpdates], Source={StaticResource L}}" Command="{Binding CheckUpdatesCommand}"
                                 Visibility="{Binding CanInstallUpdate, Converter={StaticResource VisibleWhen}, ConverterParameter=Invert}" />
-                        <!-- A verified release was found: the same spot installs it (design 6.8) -->
                         <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Width="176" VerticalAlignment="Center"
                                 Content="{Binding InstallUpdateText}" Command="{Binding InstallUpdateCommand}"
                                 Visibility="{Binding CanInstallUpdate, Converter={StaticResource VisibleWhen}}" />

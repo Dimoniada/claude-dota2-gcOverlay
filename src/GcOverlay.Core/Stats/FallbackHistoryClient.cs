@@ -3,11 +3,6 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Stats;
 
-/// <summary>
-/// Uses <paramref name="primary"/> (STRATZ) and, when it fails for the whole batch, sends the same request to
-/// <paramref name="fallback"/> (OpenDota). Each history's own <see cref="PlayerHistory.Provider"/> tells which one
-/// supplied it; <see cref="Provider"/> always names the primary.
-/// </summary>
 public sealed class FallbackHistoryClient(IHistoryClient primary, IHistoryClient fallback, ILogger<FallbackHistoryClient> logger) : IHistoryClient
 {
     private bool _loggedFallback;
@@ -44,7 +39,6 @@ public sealed class FallbackHistoryClient(IHistoryClient primary, IHistoryClient
 
         await foreach (var result in fallback.GetHistoriesAsync(accountIds, games, ct).ConfigureAwait(false))
         {
-            // Say why, so the overlay can tell "STRATZ limit reached" from "STRATZ unavailable".
             yield return limited && result.History is { } history ? result with { History = history with { FallbackAfterLimit = true } } : result;
         }
     }

@@ -3,17 +3,11 @@ using GcOverlay.Core.Stats;
 
 namespace GcOverlay.Core.Settings;
 
-/// <summary>A key combination. <see cref="Key"/> is a Windows virtual-key code.</summary>
 public sealed record KeyCombo(bool Ctrl, bool Shift, bool Alt, int Key)
 {
-    /// <summary>Shift+Tab, the same keys as the Steam overlay (design goal 1).</summary>
     public static KeyCombo ShowDefault { get; } = new(false, true, false, 0x09);
 }
 
-/// <summary>
-/// Every option (design goal 4) plus the overlay position. "Start with Windows" isn't here: the Run entry itself is
-/// the only record of it, so the installer task and the options checkbox can never disagree.
-/// </summary>
 public sealed record AppSettings
 {
     public const int DefaultDetailsKey = 0x11;
@@ -42,25 +36,18 @@ public sealed record AppSettings
 
     public bool Autoupdate { get; init; } = true;
 
-    /// <summary>The overlay's left edge as a fraction (0–1) of the monitor's work area; null for the default spot.</summary>
     public double? OverlayLeft { get; init; }
 
     public double? OverlayTop { get; init; }
 
-    /// <summary>
-    /// The options window's top-left corner in screen pixels (any monitor; negative left of the main one), kept on Save;
-    /// null to place it next to the overlay. Kept on screen when it is restored.
-    /// </summary>
     public int? OptionsX { get; init; }
 
     public int? OptionsY { get; init; }
 
     public int GsiPort { get; init; } = GsiConfig.DefaultPort;
 
-    /// <summary>The Dota folder the user chose by hand when it wasn't found; used before the automatic lookup.</summary>
     public string? DotaFolder { get; init; }
 
-    /// <summary>Every number clamped to its range, and blank or invalid values replaced by their defaults.</summary>
     public AppSettings Normalize() => this with
     {
         Language = string.IsNullOrWhiteSpace(Language) ? "en" : Language.Trim(),

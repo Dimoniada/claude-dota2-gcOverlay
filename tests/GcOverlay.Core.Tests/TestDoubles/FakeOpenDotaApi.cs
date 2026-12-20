@@ -3,7 +3,6 @@ using GcOverlay.Core.Stats.OpenDota;
 
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>OpenDota's extra calls for the loader: peers lists by account. Histories come from the factory's client instead.</summary>
 public sealed class FakeOpenDotaApi : IOpenDotaApi
 {
     private readonly Lock _gate = new();
@@ -41,7 +40,6 @@ public sealed class FakeOpenDotaApi : IOpenDotaApi
         Task.FromResult<IReadOnlyDictionary<int, string>>(new Dictionary<int, string>());
 }
 
-/// <summary>Hands out one scripted client per provider and records which sources were asked for.</summary>
 public sealed class FakeHistoryClientFactory : IHistoryClientFactory
 {
     public FakeHistoryClient OpenDota { get; } = new(HistoryProvider.OpenDota);

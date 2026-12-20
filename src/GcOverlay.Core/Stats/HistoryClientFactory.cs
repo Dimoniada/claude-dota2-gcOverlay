@@ -5,13 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Stats;
 
-/// <summary>Creates the history client for a resolved source, once per load.</summary>
 public interface IHistoryClientFactory
 {
     IHistoryClient Create(HistorySource source);
 }
 
-/// <summary>OpenDota, or STRATZ with OpenDota as fallback. The STRATZ token is read when each client is created.</summary>
 public sealed class HistoryClientFactory(
     HttpClient http,
     IOpenDotaApi openDota,

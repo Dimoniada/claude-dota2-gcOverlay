@@ -9,10 +9,6 @@ using GcOverlay.Presentation.Overlay;
 
 namespace GcOverlay.App.Overlay;
 
-/// <summary>
-/// UI text by key for XAML: <c>{Binding [details.when], Source={StaticResource L}}</c>. A language switch refreshes
-/// every such binding at once. Dispose it with its window, so a closed window stops listening.
-/// </summary>
 public sealed class LocalizedText : INotifyPropertyChanged, IDisposable
 {
     private readonly ILocalizer _l;
@@ -32,7 +28,6 @@ public sealed class LocalizedText : INotifyPropertyChanged, IDisposable
     private void OnLanguageChanged() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(Binding.IndexerName));
 }
 
-/// <summary>Badge level to its color (grey, amber, red).</summary>
 public sealed class BadgeBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
@@ -45,7 +40,6 @@ public sealed class BadgeBrushConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>True to the win green, false to the loss red.</summary>
 public sealed class WinBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
@@ -54,7 +48,6 @@ public sealed class WinBrushConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>A 0–100 percentage to a bar length; <c>ConverterParameter</c> is the full length.</summary>
 public sealed class PercentToWidthConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -66,7 +59,6 @@ public sealed class PercentToWidthConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>Null, empty text or false to Collapsed; anything else to Visible. <c>ConverterParameter=Invert</c> flips it.</summary>
 public sealed class VisibleWhenConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -90,7 +82,6 @@ public sealed class VisibleWhenConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>A site name ("Steam", "Dotabuff", "OpenDota") to its small logo.</summary>
 public sealed class SiteIconConverter : IValueConverter
 {
     private static readonly Dictionary<string, ImageSource> Cache = [];

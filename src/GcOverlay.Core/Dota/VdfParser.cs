@@ -2,10 +2,8 @@ using System.Text;
 
 namespace GcOverlay.Core.Dota;
 
-/// <summary>Minimal parser for Valve KeyValues text (libraryfolders.vdf and similar).</summary>
 public static class VdfParser
 {
-    /// <exception cref="FormatException">Unbalanced braces, a key without a value, or an unterminated string.</exception>
     public static VdfNode Parse(string text)
     {
         var reader = new Reader(text);
@@ -110,7 +108,7 @@ public static class VdfParser
 
         private string ReadQuoted()
         {
-            _pos++; // opening quote
+            _pos++;
             var sb = new StringBuilder();
             while (_pos < text.Length)
             {

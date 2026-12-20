@@ -8,10 +8,6 @@ using GcOverlay.Core.Steam;
 
 namespace GcOverlay.Presentation.Overlay;
 
-/// <summary>
-/// One player's row and details list (design goals 2 and 3, loading stages in 6.4). Starts with hero, nickname and
-/// links plus spinners, fills in as <see cref="PlayerStats"/> updates arrive.
-/// </summary>
 public sealed partial class PlayerRowViewModel : ObservableObject
 {
     private const int MaxSquares = 10;
@@ -102,7 +98,6 @@ public sealed partial class PlayerRowViewModel : ObservableObject
     [ObservableProperty]
     public partial string? HiddenNote { get; set; }
 
-    /// <summary>The roster changed this player (e.g. their hero became known).</summary>
     public void UpdatePlayer(RosterPlayer player)
     {
         Nickname = player.Name;
@@ -149,14 +144,12 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         Tick();
     }
 
-    /// <summary>Refreshes the "retrying in N s" countdown; called once a second.</summary>
     public void Tick() => ErrorText = _stats is { Stage: LoadStage.Failed } failed ? ErrorTextOf(failed) : null;
 
     private string ErrorTextOf(PlayerStats failed)
     {
         if (failed.RetryAt is not { } retryAt)
         {
-            // Done retrying: keep the reason when it was a limit.
             return failed.ErrorKey switch
             {
                 StringKeys.ErrorDailyLimit => _l.Get(StringKeys.ErrorDailyLimit, failed.ErrorSource ?? string.Empty),

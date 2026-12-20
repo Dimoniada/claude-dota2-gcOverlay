@@ -3,7 +3,6 @@ using System.Text;
 
 namespace GcOverlay.Core.Gsi;
 
-/// <summary>Reads the body of one HTTP/1.1 request sent either with Content-Length or with chunked transfer encoding.</summary>
 internal static class HttpRequestReader
 {
     public const int MaxBodyBytes = 1_048_576;
@@ -12,7 +11,6 @@ internal static class HttpRequestReader
     private static readonly byte[] HeaderEnd = "\r\n\r\n"u8.ToArray();
     private static readonly byte[] LineEnd = "\r\n"u8.ToArray();
 
-    /// <summary>The UTF-8 body, or null when the request is malformed, too large or cut short.</summary>
     public static async Task<string?> ReadBodyAsync(Stream stream, CancellationToken ct)
     {
         var source = new BufferedSource(stream);
@@ -60,7 +58,7 @@ internal static class HttpRequestReader
 
             if (size == 0)
             {
-                return body.ToArray(); // trailers, if any, are ignored
+                return body.ToArray();
             }
 
             if (body.Length + size > MaxBodyBytes)
@@ -93,13 +91,11 @@ internal static class HttpRequestReader
         return null;
     }
 
-    /// <summary>Reads from a stream through a small buffer so header, chunk-size lines and bodies can be split at any byte.</summary>
     private sealed class BufferedSource(Stream stream)
     {
         private readonly List<byte> _buffered = [];
         private readonly byte[] _readBuffer = new byte[4096];
 
-        /// <summary>Bytes before <paramref name="delimiter"/> (the delimiter is consumed), or null at end of stream or past <paramref name="maxBytes"/>.</summary>
         public async Task<byte[]?> ReadUntilAsync(byte[] delimiter, int maxBytes, CancellationToken ct)
         {
             while (true)
@@ -119,7 +115,6 @@ internal static class HttpRequestReader
             }
         }
 
-        /// <summary>Exactly <paramref name="count"/> bytes, or null when the stream ends first.</summary>
         public async Task<byte[]?> ReadExactlyAsync(int count, CancellationToken ct)
         {
             while (_buffered.Count < count)

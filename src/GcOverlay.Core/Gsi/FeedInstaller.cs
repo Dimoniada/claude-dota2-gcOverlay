@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GcOverlay.Core.Gsi;
 
-/// <summary>The "Dota 2 game data feed" row: whether the GSI config is in Dota's folder with the app's token.</summary>
 public enum FeedStatus
 {
     Installed,
@@ -17,20 +16,13 @@ public interface IFeedInstaller
 {
     FeedStatus Status();
 
-    /// <summary>Writes the config again into the known Dota folder.</summary>
     FeedStatus Reinstall();
 
-    /// <summary>Writes the config into a folder the user chose, and remembers that folder.</summary>
     FeedStatus InstallTo(string dotaFolder);
 
-    /// <summary>Whether Dota's launch options contain -condebug; null when unknown.</summary>
     bool? CondebugActive();
 }
 
-/// <summary>
-/// Installs exactly the <see cref="GsiConfig"/> the listener uses, so the token in Dota's folder always matches what the
-/// listener checks. The folder is the one the user chose, or else the automatic lookup.
-/// </summary>
 public sealed class FeedInstaller(
     GsiConfig config,
     ISettingsService settings,

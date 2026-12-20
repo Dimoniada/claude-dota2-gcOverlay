@@ -3,7 +3,6 @@ using GcOverlay.Core.Json;
 
 namespace GcOverlay.Core.Stats.OpenDota;
 
-/// <summary>One row of <c>/players/{id}/matches</c> with the projected fields.</summary>
 internal sealed record OpenDotaMatchRow(
     ulong MatchId,
     DateTimeOffset StartTime,
@@ -26,7 +25,6 @@ internal sealed record OpenDotaMatchRow(
         MatchId, StartTime, HeroId, IsRadiant, Won, LobbyType == 7, Kills, Deaths, Assists, Gpm, performancePct, PartySize, null);
 }
 
-/// <summary>Lenient readers for OpenDota answers: odd parts are skipped, never thrown on.</summary>
 internal static class OpenDotaParser
 {
     public static (string? Name, int? RankTier, bool IsMatchDataPublic) ParseProfile(string json)
@@ -46,7 +44,6 @@ internal static class OpenDotaParser
         return win is null && lose is null ? null : (win ?? 0) + (lose ?? 0);
     }
 
-    /// <summary>Rows in the order OpenDota sent them (newest first); unfinished games without a winner are skipped.</summary>
     public static List<OpenDotaMatchRow> ParseMatches(string json)
     {
         var rows = new List<OpenDotaMatchRow>();

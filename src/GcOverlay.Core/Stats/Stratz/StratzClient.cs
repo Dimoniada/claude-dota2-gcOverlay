@@ -6,10 +6,6 @@ using System.Text.Json;
 
 namespace GcOverlay.Core.Stats.Stratz;
 
-/// <summary>
-/// STRATZ GraphQL client: one request for all players. A failure fails every player alike, which lets
-/// <see cref="FallbackHistoryClient"/> switch to OpenDota. The token never appears in errors.
-/// </summary>
 public sealed class StratzClient(HttpClient http, string token, double impScale) : IHistoryClient
 {
     private const string Service = "STRATZ";

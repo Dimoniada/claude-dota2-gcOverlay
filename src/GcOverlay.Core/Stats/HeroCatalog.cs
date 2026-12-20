@@ -4,10 +4,6 @@ using GcOverlay.Core.Json;
 
 namespace GcOverlay.Core.Stats;
 
-/// <summary>
-/// Hero names by ID. Ships with the app as an embedded file and is refreshed in memory from OpenDota
-/// at startup; nothing is written back to disk.
-/// </summary>
 public sealed class HeroCatalog
 {
     private const string ResourceName = "GcOverlay.Core.Data.heroes.json";
@@ -36,10 +32,8 @@ public sealed class HeroCatalog
         return new HeroCatalog(names);
     }
 
-    /// <summary>The hero's full name, or null when the ID is unknown.</summary>
     public string? NameOf(int heroId) => _names.GetValueOrDefault(heroId);
 
-    /// <summary>Merges fresher names over the current ones; an empty map changes nothing.</summary>
     public void Replace(IReadOnlyDictionary<int, string> names)
     {
         if (names.Count == 0)
@@ -56,7 +50,6 @@ public sealed class HeroCatalog
         _names = merged;
     }
 
-    /// <summary>Reads OpenDota's <c>/api/constants/heroes</c>: keys are IDs, each with <c>localized_name</c>.</summary>
     public static IReadOnlyDictionary<int, string> ParseOpenDotaConstants(string json)
     {
         var names = new Dictionary<int, string>();

@@ -28,10 +28,6 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.App;
 
-/// <summary>
-/// Wires the running app together; holds no rules of its own. Everything that touches view-models runs on the UI
-/// thread: GSI payloads are marshalled there, and the 1-second tick runs there.
-/// </summary>
 public sealed class AppRuntime(
     SettingsService settings,
     IStartupRegistration startup,
@@ -70,10 +66,8 @@ public sealed class AppRuntime(
     private LanguageSync? _languageSync;
     private AutoUpdater? _updater;
 
-    /// <param name="updated">Started by the installer after an automatic update: say so, and remove the download.</param>
     public void Start(bool showOptions, bool updated = false)
     {
-        // First run: the language Windows is displayed in, if the app has it (design 6.8); Options' Save keeps it.
         if (settings.IsFirstRun)
         {
             settings.Apply(settings.Current with { Language = UiLanguage.Pick(CultureInfo.CurrentUICulture, l.Languages) });
@@ -91,7 +85,6 @@ public sealed class AppRuntime(
             _tray.ShowBalloon(l.Get(StringKeys.TrayUpdated, AppVersion.Current.ToString()));
         }
 
-        // Leftovers of an update that finished or failed; a running update's file is never in use by this copy.
         downloader.DeleteDownloads();
         _updater = new AutoUpdater(updates, downloader, settings, time, IsSafeToInstall, action => _ui.BeginInvoke(action), logger);
         _updater.InstallReady += StartInstaller;
@@ -140,7 +133,6 @@ public sealed class AppRuntime(
         logger.LogInformation("Dota2 gcOverlay {Version} started", AppVersion.Current);
     }
 
-    /// <summary>Tray "Check for updates...": Options on its Update section, with the check already started.</summary>
     private void ShowUpdates()
     {
         ShowOptions();
@@ -219,14 +211,12 @@ public sealed class AppRuntime(
         }
         else if (settings.Current.OverlayLeft is not null || _overlayWindow?.PlaceAsGroupWith(_optionsWindow) != true)
         {
-            // The overlay has a spot of its own (or the pair does not fit): put Options next to it.
             _overlayWindow?.PlaceBeside(_optionsWindow);
         }
 
         _optionsWindow.Activate();
     }
 
-    /// <summary>Opens a window where Save left it, moved the least needed to stay on screen (e.g. after a monitor change).</summary>
     private static void MoveToSavedSpot(Window window, int x, int y)
     {
         var hwnd = new WindowInteropHelper(window).Handle;
@@ -283,7 +273,6 @@ public sealed class AppRuntime(
 
     private async Task TickAsync()
     {
-        // Countdowns refresh every second, also while a slow Steam call from the last tick is still running.
         overlay.Tick();
         if (_ticking)
         {
@@ -309,7 +298,6 @@ public sealed class AppRuntime(
         }
     }
 
-    /// <summary>Created once the own account and Steam's folder are known; recreated if the account changes.</summary>
     private ServerIdWatcher? Watcher()
     {
         var account = session.OwnAccountId ?? registry.ReadActiveUserAccountId();
@@ -402,13 +390,8 @@ public sealed class AppRuntime(
         _support = await supportProvider.RefreshAsync(_support, _stopping.Token);
     }
 
-    /// <summary>Updates wait for this (design 6.8): not in a match, Options and the welcome window closed.</summary>
     private bool IsSafeToInstall() => _optionsWindow is null && _firstRunWindow is null && tracker.Status == TrackerStatus.Idle;
 
-    /// <summary>
-    /// Starts the verified installer silently and quits, so it can replace the files; it waits for this copy to close
-    /// and then starts the new version with --updated.
-    /// </summary>
     private async void StartInstaller(string path, AppVersion version)
     {
         _tray?.ShowBalloon(l.Get(StringKeys.TrayUpdating, version.ToString()));

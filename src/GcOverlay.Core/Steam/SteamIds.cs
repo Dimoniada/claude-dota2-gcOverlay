@@ -3,10 +3,8 @@ using System.Text.RegularExpressions;
 
 namespace GcOverlay.Core.Steam;
 
-/// <summary>Conversions between Steam ID forms: 64-bit IDs, 32-bit account IDs and bracketed "[U:1:n]" text.</summary>
 public static partial class SteamIds
 {
-    /// <summary>SteamID64 of account 0 for an individual (universe 1, type 1, instance 1).</summary>
     public const ulong IndividualBase = 76561197960265728UL;
 
     private const ulong PublicUniverse = 1UL;
@@ -18,7 +16,6 @@ public static partial class SteamIds
 
     public static ulong FromAccountId(uint accountId) => IndividualBase + accountId;
 
-    /// <summary>Parses "[U:1:account]" (individual) or "[A:1:account:instance]" (anonymous game server).</summary>
     public static bool TryParseBracketed(string? text, out ulong steamId64)
     {
         steamId64 = 0;

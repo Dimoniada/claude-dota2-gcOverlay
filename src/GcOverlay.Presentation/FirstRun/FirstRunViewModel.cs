@@ -5,10 +5,6 @@ using GcOverlay.Core.Localization;
 
 namespace GcOverlay.Presentation.FirstRun;
 
-/// <summary>
-/// The first-run screen (design 6.5): switch Dota to Borderless Window, where to get each key, and install the game
-/// data feed, with a folder picker when Dota isn't found.
-/// </summary>
 public sealed partial class FirstRunViewModel : ObservableObject, IDisposable
 {
     private readonly IFeedInstaller _feed;
@@ -43,7 +39,6 @@ public sealed partial class FirstRunViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string FeedStatusText { get; set; }
 
-    /// <summary>Colors the status: installed green, not installed amber, Dota not found red.</summary>
     [ObservableProperty]
     public partial FeedStatus FeedState { get; set; }
 

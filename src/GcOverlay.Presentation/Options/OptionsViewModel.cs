@@ -19,11 +19,6 @@ public enum OptionsSection
     Update,
 }
 
-/// <summary>
-/// The options window (design goal 4). Every option takes effect at once; "Games to analyze" and the data source wait
-/// for 1 quiet second so fast changes cause one reload; keys apply when committed. Save writes everything, Cancel
-/// (also × and Esc) puts every option back, the startup entry included, and writes nothing.
-/// </summary>
 public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 {
     private const int EscapeKey = 0x1B;
@@ -61,13 +56,11 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         DownloadFailed,
     }
 
-    /// <summary>Reports on the caller's thread, unlike <see cref="Progress{T}"/>, which posts.</summary>
     private sealed class InlineProgress(Action<int> report) : IProgress<int>
     {
         public void Report(int value) => report(value);
     }
 
-    /// <param name="dispatch">Runs debounced changes on the UI thread; inline by default.</param>
     public OptionsViewModel(
         ISettingsService settings,
         IStartupRegistration startup,
@@ -112,7 +105,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         FeedState = feed.Status();
         FeedStatusText = FeedText(FeedState);
         _condebugActive = feed.CondebugActive() == true;
-        // Native names, alphabetically (owner, 2026-12-20): English, Español, Português, Русский, Українська, 简体中文.
         var byName = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase);
         Languages = [.. l.Languages.Select(code => new LanguageItem(code, l.DisplayName(code))).OrderBy(x => x.Name, byName)];
         _l.LanguageChanged += OnLanguageChanged;
@@ -123,7 +115,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     public event Action<string>? OpenUrl;
 
-    /// <summary>The picker's languages: code and native name, sorted by name.</summary>
     public IReadOnlyList<LanguageItem> Languages { get; }
 
     public IReadOnlyList<HistorySite> Sites { get; } = Enum.GetValues<HistorySite>();
@@ -147,7 +138,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(DetailsKeyText))]
     public partial bool CapturingDetailsKey { get; set; }
 
-    /// <summary>True for the current show hotkey: Options lets the overlay toggle and skips its own focus move (Shift+Tab).</summary>
     public bool IsShowHotkey(KeyCombo pressed) => pressed == _settings.Current.ShowHotkey;
 
     public string ShowHotkeyText => CapturingShowHotkey ? _l.Get(StringKeys.OptionsPressKeys) : KeyNames.Format(_settings.Current.ShowHotkey);
@@ -160,10 +150,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial int SizePercent { get; set; }
 
-    /// <summary>
-    /// The overlay's transparency, 0 to 80 % (owner, 2026-12-20: "Transparency" is the common word in other languages).
-    /// The settings keep its opposite, the opacity (100 - transparency), so saved settings carry over unchanged.
-    /// </summary>
     [ObservableProperty]
     public partial int TransparencyPercent { get; set; }
 
@@ -189,7 +175,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string OpenDotaKeyText { get; set; }
 
-    /// <summary>Results of the Check buttons, one per key (owner, 2026-12-20).</summary>
     public KeyCheckViewModel SteamCheck { get; }
 
     public KeyCheckViewModel StratzCheck { get; }
@@ -205,7 +190,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task CheckOpenDotaKey() => RunCheck(KeyService.OpenDota, OpenDotaCheck, () => OpenDotaKeyText);
 
-    /// <summary>Checks the key as typed (also before Save). A result that arrives after the key was edited is dropped.</summary>
     private async Task RunCheck(KeyService service, KeyCheckViewModel check, Func<string> typed)
     {
         var key = typed() ?? string.Empty;
@@ -228,13 +212,11 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string FeedStatusText { get; set; }
 
-    /// <summary>Colors the status: installed green, not installed amber, Dota not found red.</summary>
     [ObservableProperty]
     public partial FeedStatus FeedState { get; set; }
 
     public string CondebugText => _l.Get(_condebugActive ? StringKeys.OptionsCondebugActive : StringKeys.OptionsCondebugNotNeeded);
 
-    /// <summary>Set when the game data feed could not listen because another program has its port.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FeedProblemText))]
     public partial int? FeedPortTaken { get; set; }
@@ -247,7 +229,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool UpdateAvailable { get; set; }
 
-    /// <summary>A verified release was found: the wide button turns into "Install &lt;version&gt;".</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(InstallUpdateText))]
     [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand))]
@@ -255,7 +236,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     public string InstallUpdateText => _lastCheck?.Latest is { } version ? _l.Get(StringKeys.UpdateInstall, version.ToString()) : string.Empty;
 
-    /// <summary>The verified installer is downloaded: the app starts it and quits.</summary>
     public event Action<string, AppVersion>? InstallRequested;
 
     [ObservableProperty]
@@ -268,7 +248,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     public bool ShowWiseLink => Support.WiseUrl is not null;
 
-    /// <summary>A key or combination pressed while capturing; Esc cancels the capture.</summary>
     public void OnKeyCaptured(KeyCombo combo)
     {
         if (combo.Key != EscapeKey)
@@ -336,7 +315,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         FeedStatusText = FeedText(FeedState);
     }
 
-    /// <summary>Tray "Check for updates...": show the Update section and press its button, unless a check is already running.</summary>
     public Task ShowUpdateAndCheckAsync()
     {
         Section = OptionsSection.Update;
@@ -355,12 +333,10 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         _lastCheck = check;
         _releaseUrl = check.ReleaseUrl;
         UpdateAvailable = check.Status == UpdateStatus.Available && check.ReleaseUrl is not null;
-        // Only a verified release installs from here (design 6.8); any other newer one keeps the release page link.
         CanInstallUpdate = check is { Status: UpdateStatus.Available, Installer: not null, Immutable: true };
         UpdateHint = UpdateHintText();
     }
 
-    /// <summary>"Install now" for a verified release: download with progress, then the app starts the installer.</summary>
     [RelayCommand(CanExecute = nameof(CanStartInstall))]
     private async Task InstallUpdateAsync()
     {
@@ -416,7 +392,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         },
     };
 
-    /// <summary>Every text this window computed itself is shown again in the new language.</summary>
     private void OnLanguageChanged()
     {
         FeedStatusText = FeedText(FeedState);
@@ -449,7 +424,6 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>The options window moved; its spot (screen pixels) is kept on Save.</summary>
     public void OnWindowMoved(int x, int y) => _windowSpot = (x, y);
 
     [RelayCommand]

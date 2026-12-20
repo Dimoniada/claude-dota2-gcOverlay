@@ -7,7 +7,6 @@ using Microsoft.Win32;
 
 namespace GcOverlay.App.FirstRun;
 
-/// <summary>The first-run screen (design 6.5): Borderless Window, keys, and installing the game data feed.</summary>
 public partial class FirstRunWindow : Window
 {
     private readonly FirstRunViewModel _vm;

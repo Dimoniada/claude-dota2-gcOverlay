@@ -21,13 +21,11 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.App;
 
-/// <summary>What the app learns while running that several services need: the user's own Steam account.</summary>
 public sealed class SessionState
 {
     public uint? OwnAccountId { get; set; }
 }
 
-/// <summary>The composition root: every service is created here, once.</summary>
 public static class Composition
 {
     private const long MaxLogBytes = 1_048_576;
@@ -100,11 +98,9 @@ public static class Composition
         services.AddSingleton<MatchTracker>();
         services.AddSingleton(_ => HeroCatalog.LoadBundled());
 
-        // Debug end-to-end check only: a local fake release, and installers from that same local host.
         var updateUrl = DebugSwitches.UpdateUrl;
         services.AddSingleton<IUpdateService>(sp =>
             new GitHubUpdateService(sp.GetRequiredService<HttpClient>(), AppVersion.Current, updateUrl ?? GitHubUpdateService.DefaultLatestUrl));
-        // The shared client: its 15 s timeout covers the reply's headers only; the downloader limits each read itself.
         services.AddSingleton<IUpdateDownloader>(sp => new UpdateDownloader(
             sp.GetRequiredService<HttpClient>(),
             DebugSwitches.DataFolder is { } testUpdates ? Path.Combine(testUpdates, "updates") : AppPaths.UpdatesFolder,
@@ -117,10 +113,6 @@ public static class Composition
         return services.BuildServiceProvider();
     }
 
-    /// <summary>
-    /// One GSI config for the whole app: the listener checks this token and the feed installer writes it. An already
-    /// installed token is reused, so a Dota that is already running keeps being accepted.
-    /// </summary>
     private static GsiConfig CreateGsiConfig(ISettingsService settings, DotaInstallLocator locator)
     {
         var port = settings.Current.GsiPort;

@@ -76,12 +76,10 @@ public class OverlayPlacementTests
     [Fact]
     public void First_options_open_centers_overlay_and_options_as_one_group()
     {
-        // The owner's screen: 2560 x 1368 work area; overlay 990 x 639 above options 990 x 542, 16 px apart.
         var screen = new ScreenRect(0, 0, 2560, 1368);
 
         var group = OverlayPlacement.CenteredStack(screen, new ScreenSize(990, 639), new ScreenSize(990, 542), gap: 16);
 
-        // Group height 1197: top at (1368 - 1197) / 2 = 85.5; both centered: x = (2560 - 990) / 2 = 785.
         Assert.Equal((new ScreenPoint(785, 85.5), new ScreenPoint(785, 85.5 + 639 + 16)), group);
     }
 

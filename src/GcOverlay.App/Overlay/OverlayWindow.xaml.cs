@@ -14,11 +14,6 @@ using GcOverlay.Presentation.Overlay;
 
 namespace GcOverlay.App.Overlay;
 
-/// <summary>
-/// The overlay window (design 6.4): borderless, transparent, always on top, never takes focus, and click-through except
-/// while <see cref="OverlayViewModel.Clickable"/>. Keys are polled about 30 times a second with GetAsyncKeyState, so
-/// Dota and Steam still get every key. It renders <see cref="OverlayViewModel"/> and feeds input back to it.
-/// </summary>
 public partial class OverlayWindow : Window
 {
     private readonly OverlayViewModel _vm;
@@ -29,7 +24,6 @@ public partial class OverlayWindow : Window
     private const int RightButton = 0x02;
     private bool _leftWasDown;
 
-    /// <summary>True while Options records a new key: that press must not also toggle the overlay. Set by the app.</summary>
     public Func<bool> RecordingKey { get; set; } = () => false;
     private IntPtr _hwnd;
 
@@ -65,7 +59,6 @@ public partial class OverlayWindow : Window
         settings.Changed += OnSettingsChanged;
         Panel.MouseLeftButtonDown += OnPanelDrag;
 
-        // While the details list is open it stays in front of the overlay and never takes focus (owner, 2026-12-20).
         DetailsPopup.Opened += (_, _) =>
         {
             if (DetailsHandle() is var popup && popup != IntPtr.Zero)
@@ -88,11 +81,6 @@ public partial class OverlayWindow : Window
 
     public event Action<string>? OpenUrl;
 
-    /// <summary>Moves <paramref name="other"/> next to the overlay so both stay visible (used while Options is open).</summary>
-    /// <summary>
-    /// First open of Options (no saved spots): this overlay above <paramref name="other"/>, the pair centered on the
-    /// screen. The overlay's new spot waits for Save or Cancel like a drag. False when the pair does not fit.
-    /// </summary>
     public bool PlaceAsGroupWith(Window other)
     {
         var otherHwnd = new WindowInteropHelper(other).Handle;
@@ -177,14 +165,8 @@ public partial class OverlayWindow : Window
         WatchClicksElsewhere(cursor, over);
     }
 
-    /// <summary>
-    /// While a list opened by a click is showing, a left click anywhere else closes it: outside the overlay and the
-    /// list, or on the overlay while it lets clicks through to the game. Clicks the overlay takes are OnPanelDrag's.
-    /// Reads the button state by polling, like the keys (no hooks).
-    /// </summary>
     private void WatchClicksElsewhere(NativeMethods.Point cursor, bool overOverlay)
     {
-        // GetAsyncKeyState reads physical buttons; with swapped buttons the main click is the physical right one.
         var mainButton = NativeMethods.GetSystemMetrics(NativeMethods.SmSwapButton) != 0 ? RightButton : LeftButton;
         var down = (NativeMethods.GetAsyncKeyState(mainButton) & 0x8000) != 0;
         var pressed = down && !_leftWasDown;
@@ -204,7 +186,6 @@ public partial class OverlayWindow : Window
     private static bool Contains(NativeMethods.Rect rect, NativeMethods.Point point) =>
         point.X >= rect.Left && point.X < rect.Right && point.Y >= rect.Top && point.Y < rect.Bottom;
 
-    /// <summary>The player row under a screen point (physical pixels), found by hit-testing the window's visuals.</summary>
     private PlayerRowViewModel? RowAt(NativeMethods.Point cursor)
     {
         var point = PointFromScreen(new Point(cursor.X, cursor.Y));
@@ -259,12 +240,10 @@ public partial class OverlayWindow : Window
         DetailsPopup.IsOpen = true;
     }
 
-    /// <summary>The open details list, for Debug renderings (null when closed).</summary>
     public FrameworkElement? OpenDetails => DetailsPopup.IsOpen ? DetailsContent : null;
 
     private IntPtr DetailsHandle() => (PresentationSource.FromVisual(DetailsContent) as HwndSource)?.Handle ?? IntPtr.Zero;
 
-    /// <summary>Puts the details list back on top of the overlay (both are topmost; the last one raised wins).</summary>
     private void RaiseDetails()
     {
         if (DetailsPopup.IsOpen && DetailsHandle() is var popup && popup != IntPtr.Zero)
@@ -277,11 +256,6 @@ public partial class OverlayWindow : Window
     private FrameworkElement? ContainerOf(PlayerRowViewModel row) =>
         (LeftList.ItemContainerGenerator.ContainerFromItem(row) ?? RightList.ItemContainerGenerator.ContainerFromItem(row)) as FrameworkElement;
 
-    /// <summary>
-    /// On Dota's monitor: the saved spot if the user dragged the overlay, otherwise centered at 13% from the top. As wide
-    /// as the options window times the size option. Works in physical pixels, then converts the width for WPF.
-    /// </summary>
-    /// <summary>Cancel in Options (or a hand-edited file) can move the overlay back: follow the saved spot.</summary>
     private void OnSettingsChanged(AppSettings old, AppSettings next)
     {
         if (old.OverlayLeft != next.OverlayLeft || old.OverlayTop != next.OverlayTop)
@@ -313,10 +287,6 @@ public partial class OverlayWindow : Window
         RaiseDetails();
     }
 
-    /// <summary>
-    /// A press on the panel (not on an icon or link). With a details list open it is a click: it opens, switches or
-    /// closes the list. Otherwise it may drag the overlay; if the overlay did not move, it counts as a click too.
-    /// </summary>
     private void OnPanelDrag(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is not Visual source || FindParent<System.Windows.Controls.Primitives.ButtonBase>(source) is not null)
@@ -326,7 +296,6 @@ public partial class OverlayWindow : Window
 
         var clicked = FindParent<FrameworkElement>(source, element => element is { Tag: "Row", DataContext: PlayerRowViewModel })?.DataContext as PlayerRowViewModel;
 
-        // No drag while a list is open: a drag would bring the overlay in front of it.
         if (DetailsPopup.IsOpen || e.LeftButton != MouseButtonState.Pressed || Mouse.LeftButton != MouseButtonState.Pressed)
         {
             _vm.OnRowClicked(clicked);
@@ -362,46 +331,31 @@ public partial class OverlayWindow : Window
     }
 }
 
-/// <summary>Switches for trying the app on the desktop. Only Debug builds read them.</summary>
 public static class DebugSwitches
 {
 #if DEBUG
-    /// <summary>GCO_SAMPLE=1: show sample players and accept the show hotkey without Dota in front.</summary>
     public static bool Sample { get; } = Environment.GetEnvironmentVariable("GCO_SAMPLE") == "1";
 
-    /// <summary>GCO_SAMPLE_DETAILS=n: keep the details list of row n open, as if the details key were held over it.</summary>
     public static int? SampleDetailsRow { get; } =
         int.TryParse(Environment.GetEnvironmentVariable("GCO_SAMPLE_DETAILS"), out var n) ? n : null;
 
-    /// <summary>GCO_OPTIONS_SECTION=n: open Options on section n (0 General … 3 Update).</summary>
     public static int? OptionsSection { get; } =
         int.TryParse(Environment.GetEnvironmentVariable("GCO_OPTIONS_SECTION"), out var s) ? s : null;
 
-    /// <summary>GCO_RENDER_OPTIONS=file.png: after Options first renders, save the window's own pixels (not the screen).</summary>
     public static string? RenderOptionsTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_OPTIONS");
 
-    /// <summary>GCO_RENDER_FIRSTRUN=file.png: the same for the first-run window.</summary>
     public static string? RenderFirstRunTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_FIRSTRUN");
 
-    /// <summary>GCO_RENDER_OVERLAY=file.png: the same for the overlay while it previews next to Options.</summary>
     public static string? RenderOverlayTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_OVERLAY");
 
-    /// <summary>GCO_DATA_DIR=folder: settings and logs go there instead of %AppData% / %LocalAppData%, so test runs never touch the user's own.</summary>
     public static string? DataFolder { get; } = Environment.GetEnvironmentVariable("GCO_DATA_DIR") is { Length: > 0 } d ? d : null;
 
-    /// <summary>GCO_SAMPLE_CHECKS=1: Options shows sample Check results (works, rejected, no connection).</summary>
     public static bool SampleChecks { get; } = Environment.GetEnvironmentVariable("GCO_SAMPLE_CHECKS") == "1";
 
-    /// <summary>GCO_RENDER_LANGUAGE_LIST=file.png: with GCO_RENDER_OPTIONS, also open the language list and save it.</summary>
     public static string? RenderLanguageListTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_LANGUAGE_LIST");
 
-    /// <summary>GCO_LANG=ru: start in that language, to check every window in every language.</summary>
     public static string? Language { get; } = Environment.GetEnvironmentVariable("GCO_LANG") is { Length: > 0 } lang ? lang : null;
 
-    /// <summary>
-    /// GCO_UPDATE_URL=http://localhost:port/latest: read a local fake release instead of GitHub's (end-to-end update
-    /// check); installers must then come from that host too. Only a loopback address is accepted.
-    /// </summary>
     public static string? UpdateUrl { get; } =
         Uri.TryCreate(Environment.GetEnvironmentVariable("GCO_UPDATE_URL"), UriKind.Absolute, out var update) && update.IsLoopback ? update.ToString() : null;
 #else
@@ -428,7 +382,6 @@ public static class DebugSwitches
     public static string? RenderLanguageListTo => null;
 #endif
 
-    /// <summary>Saves a window's own rendering to a PNG (Debug checks only; never reads the screen).</summary>
     public static void SaveRendering(FrameworkElement window, string path)
     {
         var dpi = VisualTreeHelper.GetDpi(window);

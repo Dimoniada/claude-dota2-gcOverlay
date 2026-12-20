@@ -13,17 +13,13 @@ public enum KeyService
 
 public enum KeyCheckResult
 {
-    /// <summary>Nothing to check; no request was made.</summary>
     Empty,
     Works,
 
-    /// <summary>The service refused the key (Steam and STRATZ 401/403, OpenDota 400/401/403).</summary>
     Rejected,
 
-    /// <summary>The service's limit was reached (429).</summary>
     Limited,
 
-    /// <summary>No answer that says anything about the key: network down, timeout, or a server error.</summary>
     Unreachable,
 }
 
@@ -32,14 +28,8 @@ public interface IKeyChecker
     Task<KeyCheckResult> CheckAsync(KeyService service, string key, CancellationToken ct);
 }
 
-/// <summary>
-/// The Check buttons in Options (owner, 2026-12-20): one small request per check, with the key as typed, sent only to
-/// its own service. How each answers a wrong key was checked against the live services on 2026-12-20: Steam 403,
-/// STRATZ 403, OpenDota 400 ("API key invalid" / "Invalid API key format"). Never logs the key.
-/// </summary>
 public sealed class KeyChecker(HttpClient http) : IKeyChecker
 {
-    /// <summary>A long-standing public Steam profile, so a working key always gets a 200.</summary>
     private const string PublicSteamId = "76561197960287930";
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);

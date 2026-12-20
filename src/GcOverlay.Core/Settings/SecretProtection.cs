@@ -3,16 +3,13 @@ using System.Text;
 
 namespace GcOverlay.Core.Settings;
 
-/// <summary>Encrypts keys for the settings file.</summary>
 public interface ISecretProtector
 {
     string Protect(string plain);
 
-    /// <summary>The plain text, or null when the text can't be decrypted (e.g. it was saved by another Windows user).</summary>
     string? Unprotect(string protectedText);
 }
 
-/// <summary>Windows DPAPI for the current user: only this Windows account can read the keys back.</summary>
 public sealed class DpapiSecretProtector : ISecretProtector
 {
     private static readonly byte[] Entropy = "GcOverlay.v1"u8.ToArray();

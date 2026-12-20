@@ -29,7 +29,6 @@ public class ScoreWeightsTests
     [Fact]
     public void Misspelled_signal_falls_back_to_its_default_and_keeps_the_rest()
     {
-        // The owner edits this file by hand; a typo in one signal name must not stop all scoring.
         using var temp = new TempDirectory();
         var path = Path.Combine(temp.Path, "score-weights.json");
         File.WriteAllText(path, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "score-weights.json"))

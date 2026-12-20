@@ -2,13 +2,10 @@ using System.Globalization;
 
 namespace GcOverlay.Core.Updates;
 
-/// <summary>A two-number version, <c>major.minor</c> (design 7). Compared as numbers, so 1.10 is newer than 1.9.</summary>
 public readonly record struct AppVersion(int Major, int Minor) : IComparable<AppVersion>
 {
-    /// <summary>This build's version, from its informational version.</summary>
     public static AppVersion Current => TryParse(AppInfo.Version, out var v) ? v : default;
 
-    /// <summary>Accepts "1.0", tags like "v1.10", and four-part file versions like "1.0.0.0" (first two parts).</summary>
     public static bool TryParse(string? text, out AppVersion version)
     {
         version = default;

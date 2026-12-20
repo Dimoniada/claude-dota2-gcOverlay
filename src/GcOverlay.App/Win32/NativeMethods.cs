@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace GcOverlay.App.Win32;
 
-/// <summary>The few Win32 calls the overlay needs. None of them touches Dota's process; they read global state only.</summary>
 internal static class NativeMethods
 {
     public const int GwlExStyle = -20;
@@ -56,7 +55,6 @@ internal static class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetCursorPos(out Point point);
 
-    /// <summary>SM_SWAPBUTTON: non-zero when the left and right mouse buttons are swapped (left-handed setup).</summary>
     public const int SmSwapButton = 23;
 
     [DllImport("user32.dll")]

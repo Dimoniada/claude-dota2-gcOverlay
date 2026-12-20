@@ -6,8 +6,6 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
-  <!-- The app's version, set only here (design 7): two numbers wherever a person sees it,
-       padded to four only in Windows' file-version fields. -->
   <PropertyGroup>
     <AppVersion>1.2</AppVersion>
     <Version>$(AppVersion)</Version>

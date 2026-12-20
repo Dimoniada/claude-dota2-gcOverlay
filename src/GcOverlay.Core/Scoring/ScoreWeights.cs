@@ -2,10 +2,6 @@ using System.Text.Json;
 
 namespace GcOverlay.Core.Scoring;
 
-/// <summary>
-/// One signal's settings. <see cref="Weight"/> is the most the signal can add on its own (0–1); strength ramps
-/// from <see cref="From"/> over <see cref="Span"/>. The other fields are thresholds some signals use.
-/// </summary>
 public sealed record Signal(
     double Weight,
     double From = 0,
@@ -18,10 +14,8 @@ public sealed record Signal(
     double MinWinRate = 0,
     int FullAtGames = 0)
 {
-    /// <summary>Strength for "higher is more suspicious": clamp((x − From) / Span).</summary>
     public double Up(double x) => Clamp((x - From) / Span);
 
-    /// <summary>Strength for "lower is more suspicious": clamp((From − x) / Span).</summary>
     public double Down(double x) => Clamp((From - x) / Span);
 
     public static double Clamp(double v) => double.IsNaN(v) ? 0 : Math.Clamp(v, 0, 1);
@@ -44,10 +38,6 @@ public sealed record BoosterSignals(
 
 public sealed record CarriedSignals(Signal QueuesWithBooster, Signal WinsWithPartner, Signal PerformanceLow);
 
-/// <summary>
-/// Score weights, read from <c>score-weights.json</c> next to the app so they can be tuned without rebuilding.
-/// A missing or broken file gives <see cref="Default"/>, which equals the shipped file.
-/// </summary>
 public sealed record ScoreWeights(int MinGames, double StratzImpScale, BoosterSignals Booster, CarriedSignals Carried)
 {
     public const string FileName = "score-weights.json";
@@ -90,10 +80,6 @@ public sealed record ScoreWeights(int MinGames, double StratzImpScale, BoosterSi
         }
     }
 
-    /// <summary>
-    /// The file is edited by hand: a missing or misspelled part (JSON gives null) falls back to its default, and
-    /// values that would break the scorers are raised to the smallest that works.
-    /// </summary>
     private ScoreWeights Repaired()
     {
         var d = Default;

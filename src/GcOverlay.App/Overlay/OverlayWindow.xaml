@@ -8,7 +8,6 @@
         FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
 
-        <!-- One round site icon; a small lock sits on its bottom-right corner when the profile is hidden there. -->
         <DataTemplate x:Key="SiteIconTemplate" DataType="{x:Type vm:SiteLinkViewModel}">
             <Button Style="{StaticResource BareButton}" Width="18" Height="18" Margin="3,0,0,0"
                     Command="{StaticResource Open}" CommandParameter="{Binding Url}" ToolTip="{Binding Site}">
@@ -27,7 +26,6 @@
             </Button>
         </DataTemplate>
 
-        <!-- A booster or carried badge: spinner while loading, then the percentage in grey, amber or red. -->
         <DataTemplate x:Key="BadgeTemplate" DataType="{x:Type vm:BadgeViewModel}">
             <Border CornerRadius="9" Padding="7,1" MinWidth="44" Height="18" HorizontalAlignment="Right"
                     Background="{Binding Level, Converter={StaticResource BadgeBrushConverter}}">
@@ -53,7 +51,6 @@
             </Border>
         </DataTemplate>
 
-        <!-- One player row -->
         <DataTemplate x:Key="RowTemplate" DataType="{x:Type vm:PlayerRowViewModel}">
             <Border Tag="Row" Background="{StaticResource RowBrush}" CornerRadius="5" Margin="0,0,0,4" Padding="8,5">
                 <Grid>
@@ -137,7 +134,6 @@
             </Border>
         </DataTemplate>
 
-        <!-- One analyzed game in the details list -->
         <DataTemplate x:Key="GameLineTemplate" DataType="{x:Type vm:GameLineViewModel}">
             <Grid Height="22">
                 <Grid.ColumnDefinitions>
@@ -150,7 +146,6 @@
                     <ColumnDefinition SharedSizeGroup="Party" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <!-- Every cell starts at its column's left edge, like the header (owner, 2026-12-20): the trophy follows the time -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,10,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding When}" Foreground="{StaticResource MutedBrush}" />
                     <Path Data="{StaticResource TrophyGeometry}" Fill="{StaticResource GoldBrush}" Width="10" Height="10" Margin="5,0,0,0" VerticalAlignment="Center"
@@ -165,7 +160,6 @@
                 </Grid>
                 <TextBlock Grid.Column="3" Text="{Binding Kda}" Foreground="{StaticResource TextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="4" Text="{Binding Gpm}" Foreground="{StaticResource TextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                <!-- The percentage sits in white inside a bigger bar; the bar starts under the header (owner, 2026-12-20) -->
                 <Grid Grid.Column="5" Width="110" Height="16" Margin="0,0,10,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                     <Border Background="{StaticResource TrackBrush}" CornerRadius="3" />
                     <Border HorizontalAlignment="Left" CornerRadius="3"
@@ -183,9 +177,7 @@
             </Grid>
         </DataTemplate>
 
-        <!-- The details list that opens under a row while the details key is held -->
         <DataTemplate x:Key="DetailsTemplate" DataType="{x:Type vm:PlayerRowViewModel}">
-            <!-- As wide as its table plus its scroll bar (no empty space, nothing covered); long reasons text wraps at 616 wide (owner, 2026-12-20/21) -->
             <Border HorizontalAlignment="Left" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,10"
                     Background="{StaticResource PanelBrush}" TextElement.FontSize="12">
                 <StackPanel>
@@ -222,7 +214,6 @@
                         <TextBlock Text="{Binding [row.loadingGames], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" Margin="6,0,0,0" />
                     </StackPanel>
 
-                    <!-- Hidden profile: the investigation table -->
                     <StackPanel Margin="0,8,0,0" Visibility="{Binding ShowInvestigation, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="{Binding [investigation.title], Source={StaticResource L}}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Margin="0,0,0,4" />
                         <ItemsControl ItemsSource="{Binding Investigation}">
@@ -241,7 +232,6 @@
                         </ItemsControl>
                     </StackPanel>
 
-                    <!-- Public profile: one line per analyzed game; more than 10 scroll -->
                     <StackPanel Margin="0,8,0,0" Grid.IsSharedSizeScope="True"
                                 Visibility="{Binding ShowInvestigation, Converter={StaticResource VisibleWhen}, ConverterParameter=Invert}">
                         <Grid Height="20" Visibility="{Binding Games, Converter={StaticResource VisibleWhen}}">
@@ -282,7 +272,6 @@
     </Window.Resources>
 
     <Grid>
-        <!-- Opacity fades the whole overlay, text and badges too (owner, 2026-12-20) -->
         <Border x:Name="Panel" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10,8,10,6"
                 Background="{StaticResource PanelBrush}" Opacity="{Binding OverlayOpacity}">
             <Border.LayoutTransform>
@@ -303,7 +292,6 @@
                     <TextBlock Grid.Column="1" Text="{Binding Notice}" Foreground="{StaticResource WarnBrush}" FontSize="11" Margin="12,0,8,0"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Notice}"
                                Visibility="{Binding Notice, Converter={StaticResource VisibleWhen}}" />
-                    <!-- Sample players (options preview without a match): say plainly that this is only an example -->
                     <TextBlock Grid.Column="1" Text="{Binding [overlay.sampleBanner], Source={StaticResource L}}" Foreground="{StaticResource LossBrush}"
                                FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0"
                                Visibility="{Binding ShowingSample, Converter={StaticResource BoolToVisibility}}" />

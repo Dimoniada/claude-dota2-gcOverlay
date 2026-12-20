@@ -3,13 +3,10 @@ using GcOverlay.Core.Stats;
 
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>A scripted history client: per-player answers (or errors), or a whole-batch failure.</summary>
 public sealed class FakeHistoryClient(HistoryProvider provider) : IHistoryClient
 {
-    /// <summary>Answer per account; a missing account gets an empty public history.</summary>
     public Dictionary<uint, Func<HistoryResult>> Answers { get; } = [];
 
-    /// <summary>When set, enumerating throws this before yielding anything.</summary>
     public Exception? ThrowWholeBatch { get; set; }
 
     private readonly Lock _gate = new();

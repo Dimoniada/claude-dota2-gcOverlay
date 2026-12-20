@@ -108,7 +108,6 @@ public class UpdateDownloaderTests : IDisposable
     [Fact(Timeout = 10_000)]
     public async Task Stalled_download_fails_and_leaves_no_partial_file()
     {
-        // A connection that sends some bytes and then nothing: HttpClient's own timeout doesn't cover reading the body.
         var handler = new RoutingHttpHandler().On(_ => true, _ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StreamContent(new StallingStream(Payload[..50_000])),
@@ -132,7 +131,6 @@ public class UpdateDownloaderTests : IDisposable
         Assert.Empty(Files());
     }
 
-    /// <summary>Serves the first bytes, then waits for data that never comes (until the read is cancelled).</summary>
     private sealed class StallingStream(byte[] first) : Stream
     {
         private bool _sent;
@@ -172,7 +170,6 @@ public class UpdateDownloaderTests : IDisposable
         public void Report(int value) => values.Add(value);
     }
 
-    /// <summary>Serves the first bytes, then fails like a dropped connection.</summary>
     private sealed class BreakingStream(byte[] data, int breakAfter) : Stream
     {
         private int _position;

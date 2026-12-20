@@ -2,20 +2,16 @@ using GcOverlay.Core.Steam;
 
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>A scripted Steam Web API: queued live-match answers, per-player profile facts, and call counters.</summary>
 public sealed class FakeSteamWebApi : ISteamWebApi
 {
     public bool HasKey { get; set; } = true;
 
-    /// <summary>Answers for GetRealtimeStatsAsync, in order. A null function result means "no match"; a throwing function fails the call.</summary>
     public Queue<Func<RealtimeMatch?>> Realtime { get; } = new();
 
-    /// <summary>Answer used when <see cref="Realtime"/> is empty.</summary>
     public Func<RealtimeMatch?> DefaultRealtime { get; set; } = () => null;
 
     public List<ulong> RealtimeCalls { get; } = [];
 
-    /// <summary>When true, GetRealtimeStatsAsync completes later on a thread-pool thread, like a real network call.</summary>
     public bool CompleteOnThreadPool { get; set; }
 
     public Dictionary<ulong, PlayerSummary> Summaries { get; } = [];
@@ -33,13 +29,10 @@ public sealed class FakeSteamWebApi : ISteamWebApi
 
     public int FactCalls => _factCalls;
 
-    /// <summary>When true, GetPlayerSummariesAsync fails like a bad key or a Steam outage.</summary>
     public bool FailSummaries { get; set; }
 
-    /// <summary>The HTTP status of that failure: 403 is a rejected key, 429 the limit.</summary>
     public int SummariesFailureStatus { get; set; } = 403;
 
-    /// <summary>When true, the level, games and friends calls fail.</summary>
     public bool FailFacts { get; set; }
 
     public Task<IReadOnlyList<PlayerSummary>> GetPlayerSummariesAsync(IReadOnlyCollection<ulong> steamIds, CancellationToken ct)

@@ -3,10 +3,6 @@ using System.Text.Json;
 
 namespace GcOverlay.Core.Gsi;
 
-/// <summary>
-/// Lenient reader for Dota GSI payloads. Unknown or missing parts become null or empty; it never throws
-/// for an unexpected shape, only reports false for text that isn't JSON.
-/// </summary>
 public static class GsiParser
 {
     private const string TeamPrefix = "team";

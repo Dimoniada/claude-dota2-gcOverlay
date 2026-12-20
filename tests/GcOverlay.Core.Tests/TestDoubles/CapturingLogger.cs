@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>Keeps every log entry so tests can check what the user would see.</summary>
 public sealed class CapturingLogger<T> : ILogger<T>
 {
     private readonly Lock _gate = new();

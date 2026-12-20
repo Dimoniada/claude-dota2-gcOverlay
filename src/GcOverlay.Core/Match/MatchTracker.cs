@@ -4,13 +4,6 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Match;
 
-/// <summary>
-/// Turns GSI payloads, the own match's server ID and live-match answers into a roster and match phases.
-/// Spectating: the roster comes from GSI alone. Own match: Steam's live-match data is polled every 3 s until the
-/// players appear, every 10 s until their heroes appear, then not at all (design 6.1).
-/// Not thread-safe: call it from one thread (the UI thread). Its events are raised on that thread, also after an
-/// awaited Steam call, because the overlay binds the roster to WPF collections.
-/// </summary>
 public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<MatchTracker> logger)
 {
     private static readonly TimeSpan PlayersInterval = TimeSpan.FromSeconds(3);
@@ -44,7 +37,6 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
         var phase = MatchPhases.FromGsi(snapshot.GameState);
         if (phase == MatchPhase.None && _matchId is not null && snapshot.MatchId == _matchId)
         {
-            // A loading or unknown state inside the same match (e.g. a reconnect) changes nothing.
             return;
         }
 
@@ -104,7 +96,6 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
         }
     }
 
-    /// <summary>The latest known server of the own match (from the reconnect file or console.log), or null.</summary>
     public void OnServerId(ulong? serverId)
     {
         if (serverId == _serverId)
@@ -117,7 +108,6 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
         _pollingDone = false;
     }
 
-    /// <summary>Called about once a second; polls Steam when a poll is due.</summary>
     public async Task TickAsync(CancellationToken ct)
     {
         if (_matchId is null || _spectating || _pollingDone)
@@ -147,7 +137,6 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
         RealtimeMatch? live;
         try
         {
-            // No ConfigureAwait(false): continue on the caller's thread (see the class summary).
             live = await steam.GetRealtimeStatsAsync(server, ct);
         }
         catch (SteamApiException e)
@@ -166,13 +155,11 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
             return;
         }
 
-        // Steam answered, so it accepts the key again, even if it lists no players yet.
         if (Status is TrackerStatus.SteamKeyRejected or TrackerStatus.SteamLimited)
         {
             SetStatus(TrackerStatus.WaitingForPlayers);
         }
 
-        // The match or its server may have changed while waiting for Steam.
         if (_matchId is null || _spectating || _serverId != server)
         {
             return;
@@ -225,7 +212,6 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
         RosterChanged?.Invoke(roster);
     }
 
-    /// <summary>"Waiting for players", unless a Steam problem the user must see is still unresolved.</summary>
     private void WaitForPlayers()
     {
         if (Status is not (TrackerStatus.SteamKeyRejected or TrackerStatus.SteamLimited))

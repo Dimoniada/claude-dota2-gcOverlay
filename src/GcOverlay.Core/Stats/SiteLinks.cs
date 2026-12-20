@@ -2,7 +2,6 @@ using System.Globalization;
 
 namespace GcOverlay.Core.Stats;
 
-/// <summary>Profile and match links (design 6.2). Brand names stay as they are; they aren't translated.</summary>
 public static class SiteLinks
 {
     public static string SteamProfile(ulong steamId64) => $"https://steamcommunity.com/profiles/{Number(steamId64)}";

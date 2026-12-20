@@ -2,7 +2,6 @@ using System.Text;
 
 namespace GcOverlay.Core.Gsi;
 
-/// <summary>Writes and removes the Dota 2 Game State Integration config file.</summary>
 public static class GsiConfigWriter
 {
     public const string FileName = "gamestate_integration_gcoverlay.cfg";
@@ -39,7 +38,6 @@ public static class GsiConfigWriter
         return string.Join("\r\n", lines);
     }
 
-    /// <summary>Writes the config into Dota's gamestate_integration folder (created if missing). Returns the file path.</summary>
     public static string Install(string dotaFolder, GsiConfig config)
     {
         var folder = ConfigFolder(dotaFolder);
@@ -49,10 +47,6 @@ public static class GsiConfigWriter
         return path;
     }
 
-    /// <summary>
-    /// The token of an already installed config, or null when there is none or it can't be read.
-    /// Reusing it means a Dota that is already running keeps sending payloads we accept.
-    /// </summary>
     public static string? TryReadToken(string dotaFolder)
     {
         var path = Path.Combine(ConfigFolder(dotaFolder), FileName);
@@ -77,7 +71,6 @@ public static class GsiConfigWriter
         }
     }
 
-    /// <summary>Deletes the config file. Returns false when there was none.</summary>
     public static bool Remove(string dotaFolder)
     {
         var path = Path.Combine(ConfigFolder(dotaFolder), FileName);

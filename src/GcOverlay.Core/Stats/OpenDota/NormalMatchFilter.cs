@@ -1,9 +1,5 @@
 namespace GcOverlay.Core.Stats.OpenDota;
 
-/// <summary>
-/// Which games count (design goal 2): normal ranked and unranked matches. Turbo, custom/arcade, Ability Draft
-/// and practice or league lobbies don't show skill the same way.
-/// </summary>
 public static class NormalMatchFilter
 {
     private static readonly HashSet<int> NormalLobbies = [0, 7];

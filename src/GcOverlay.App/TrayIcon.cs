@@ -5,7 +5,6 @@ using Forms = System.Windows.Forms;
 
 namespace GcOverlay.App;
 
-/// <summary>The tray icon and its menu: Show or hide overlay, Options, Check for updates..., Quit (design 6.5; owner, 2026-12-20).</summary>
 public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;

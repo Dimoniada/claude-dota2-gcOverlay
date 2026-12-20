@@ -7,7 +7,6 @@ using ZXing.QrCode;
 
 namespace GcOverlay.Core.Tests.Support;
 
-/// <summary>Keeps the ING QR image and the ING link file from drifting apart (design goal 4, support row).</summary>
 public class SupportQrTests
 {
     private static string Support(string name) => Path.Combine(AppContext.BaseDirectory, "support", name);

@@ -2,11 +2,8 @@ using GcOverlay.Core.Stats;
 
 namespace GcOverlay.Core.Scoring;
 
-/// <summary>Booster suspicion from a player's recent games and Steam account (design 6.3).</summary>
 public sealed class BoosterScorer(ScoreWeights weights, TimeProvider time)
 {
-    /// <param name="linksToPublicPlayers">Party links between this player and public players of the match.</param>
-    /// <param name="names">Nicknames by account, for reason texts.</param>
     public Score Score(
         uint accountId,
         PlayerHistory? history,
@@ -94,7 +91,6 @@ public sealed class BoosterScorer(ScoreWeights weights, TimeProvider time)
         return NoisyOr.Build(signals, limitedData: hidden || !enough);
     }
 
-    /// <summary>The largest gap between analyzed games, when the games after it are many and mostly won.</summary>
     private static (int Days, int Wins, int Losses)? ReturnAfterBreak(IReadOnlyList<GameRecord> newestFirst, Signal rule)
     {
         var bestGap = TimeSpan.Zero;

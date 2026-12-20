@@ -1,6 +1,5 @@
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>A fresh folder under %TEMP% that is deleted when the test ends.</summary>
 public sealed class TempDirectory : IDisposable
 {
     public TempDirectory()
@@ -21,7 +20,6 @@ public sealed class TempDirectory : IDisposable
         }
         catch (IOException)
         {
-            // A file may still be held open by a test's writer; leave it for the OS temp cleanup.
         }
     }
 }

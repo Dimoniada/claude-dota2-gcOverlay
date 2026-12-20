@@ -3,7 +3,6 @@ using Forms = System.Windows.Forms;
 
 namespace GcOverlay.App;
 
-/// <summary>Draws the tray menu with the same dark colors as the app's windows (Themes/Theme.xaml).</summary>
 internal sealed class DarkTrayMenuRenderer() : Forms.ToolStripProfessionalRenderer(new DarkColors())
 {
     public static readonly Color Panel = ColorTranslator.FromHtml("#161b21");
@@ -11,7 +10,6 @@ internal sealed class DarkTrayMenuRenderer() : Forms.ToolStripProfessionalRender
     public static readonly Color Line = ColorTranslator.FromHtml("#3a4654");
     public static readonly Color Text = ColorTranslator.FromHtml("#e6edf3");
 
-    /// <summary>Applies the dark look to a menu: colors, the app's font, no empty image column.</summary>
     public static void Apply(Forms.ContextMenuStrip menu)
     {
         menu.Renderer = new DarkTrayMenuRenderer();
@@ -27,7 +25,6 @@ internal sealed class DarkTrayMenuRenderer() : Forms.ToolStripProfessionalRender
         }
     }
 
-    /// <summary>Drawn by hand: the base renderer can fall back to Windows' light-blue highlight.</summary>
     protected override void OnRenderMenuItemBackground(Forms.ToolStripItemRenderEventArgs e)
     {
         using var brush = new SolidBrush(e.Item.Selected && e.Item.Enabled ? Hover : Panel);

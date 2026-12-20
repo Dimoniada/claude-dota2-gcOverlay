@@ -1,16 +1,11 @@
 namespace GcOverlay.Core.Localization;
 
-/// <summary>
-/// CLDR plural categories of whole numbers for the app's languages. A text's plural block <c>{N:p:…|…}</c> lists one
-/// form per category, in the order of <see cref="Categories"/>. Languages not listed here follow English.
-/// </summary>
 public static class PluralRules
 {
     private static readonly string[] OneOther = ["one", "other"];
     private static readonly string[] OneFewMany = ["one", "few", "many"];
     private static readonly string[] OtherOnly = ["other"];
 
-    /// <summary>The categories a plural block gives forms for, in order.</summary>
     public static IReadOnlyList<string> Categories(string language) => Family(language) switch
     {
         "ru" or "uk" => OneFewMany,
@@ -29,7 +24,6 @@ public static class PluralRules
             "ru" or "uk" when size % 10 is >= 2 and <= 4 && size % 100 is not (>= 12 and <= 14) => "few",
             "ru" or "uk" => "many",
             "zh" => "other",
-            // Brazilian Portuguese (CLDR "pt"): 0 and 1 are singular.
             "pt" => size <= 1 ? "one" : "other",
             _ => size == 1 ? "one" : "other",
         };

@@ -7,18 +7,12 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Settings;
 
-/// <summary>
-/// Reads and writes settings.json (camelCase). Keys are stored only DPAPI-protected. Reading is lenient per field:
-/// a broken or out-of-range field falls back or is clamped without losing the others; an unreadable file gives the
-/// defaults and is written fresh.
-/// </summary>
 public sealed class SettingsStore(string path, ISecretProtector protector, ILogger<SettingsStore> logger)
 {
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
     public string FilePath => path;
 
-    /// <summary>True when the file existed before the last <see cref="Load"/> (false on first run).</summary>
     public bool Existed { get; private set; }
 
     public AppSettings Load()

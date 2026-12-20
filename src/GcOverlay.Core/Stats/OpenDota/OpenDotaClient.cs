@@ -7,10 +7,6 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Stats.OpenDota;
 
-/// <summary>
-/// OpenDota client. Three calls per player (profile, win/loss, matches) plus one benchmark table per hero, cached in
-/// memory for the app's lifetime and only after it loaded. The optional key is read on every request.
-/// </summary>
 public sealed partial class OpenDotaClient(HttpClient http, Func<string?> apiKey, ILogger<OpenDotaClient> logger) : IOpenDotaApi
 {
     private const string Service = "OpenDota";
@@ -90,7 +86,6 @@ public sealed partial class OpenDotaClient(HttpClient http, Func<string?> apiKey
             HistoryProvider.OpenDota);
     }
 
-    /// <summary>Average of five benchmark percentiles, as a whole percent; null when no metric could be placed.</summary>
     private static int? Performance(OpenDotaMatchRow row, HeroBenchmarks? table)
     {
         if (table is null || row.DurationSeconds <= 0)
@@ -118,7 +113,6 @@ public sealed partial class OpenDotaClient(HttpClient http, Func<string?> apiKey
         return loaded.ToDictionary(x => x.hero, x => x.table);
     }
 
-    /// <summary>A cached table, fetched once per hero; a failed fetch is removed so the next request tries again.</summary>
     private async Task<HeroBenchmarks> GetBenchmarksAsync(int heroId, CancellationToken ct)
     {
         var entry = _benchmarks.GetOrAdd(heroId, h => new Lazy<Task<HeroBenchmarks>>(() => FetchBenchmarksAsync(h)));
@@ -155,7 +149,6 @@ public sealed partial class OpenDotaClient(HttpClient http, Func<string?> apiKey
             using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
             {
-                // OpenDota reports the calls left today with every answer; none left means only tomorrow helps.
                 var daily = response.Headers.TryGetValues("X-Rate-Limit-Remaining-Day", out var left) && left.FirstOrDefault() == "0";
                 throw new RateLimitedException(Service, RetryAfter(response), daily);
             }

@@ -6,10 +6,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GcOverlay.App;
 
-/// <summary>
-/// <c>--remove-feed</c>: removes the GSI config from Dota's folder, for the uninstaller. It never fails the uninstall,
-/// and it doesn't create a settings file when there is none.
-/// </summary>
 public static class FeedRemoval
 {
     public static int Run()
@@ -33,7 +29,6 @@ public static class FeedRemoval
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            // The uninstaller goes on either way.
         }
 
         return 0;

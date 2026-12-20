@@ -132,8 +132,6 @@ public class MatchTrackerTests
     [Fact]
     public async Task Roster_from_steam_arrives_on_the_callers_thread()
     {
-        // Real HTTP completes on a pool thread; the overlay binds the roster to WPF lists, so the tracker must
-        // raise its events on the thread that ticks it (the UI thread).
         using var ui = new SingleThreadContext();
         _steam.CompleteOnThreadPool = true;
         _steam.Realtime.Enqueue(() => Live());
@@ -255,7 +253,6 @@ public class MatchTrackerTests
         await TickSeconds(tracker, 1);
         Assert.Equal(TrackerStatus.SteamKeyRejected, tracker.Status);
 
-        // Neither GSI nor the ticks between polls hide it.
         tracker.OnGsi(Own(clock: -28));
         await TickSeconds(tracker, 1);
         Assert.Equal(TrackerStatus.SteamKeyRejected, tracker.Status);
@@ -264,7 +261,6 @@ public class MatchTrackerTests
         await TickSeconds(tracker, 2);
         Assert.Equal(TrackerStatus.SteamLimited, tracker.Status);
 
-        // Any answer means Steam accepts the key again, even before the players are listed.
         _steam.Realtime.Enqueue(() => null);
         await TickSeconds(tracker, 3);
         Assert.Equal(TrackerStatus.WaitingForPlayers, tracker.Status);
@@ -277,7 +273,6 @@ public class MatchTrackerTests
     [Fact]
     public async Task Loading_state_inside_the_same_match_changes_nothing()
     {
-        // E.g. a reconnect mid-game: Dota may report a loading state with the same match ID.
         var tracker = NewTracker();
         tracker.OnGsi(Own("DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", clock: 300));
         tracker.OnServerId(Server);

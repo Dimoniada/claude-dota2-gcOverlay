@@ -3,7 +3,6 @@ using System.Text;
 
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>Answers requests by URL rule (first match wins), for clients that send requests in parallel. Thread-safe.</summary>
 public sealed class RoutingHttpHandler : HttpMessageHandler
 {
     private readonly Lock _gate = new();
@@ -23,7 +22,6 @@ public sealed class RoutingHttpHandler : HttpMessageHandler
 
     public IReadOnlyList<string> Urls => Requests.Select(r => r.RequestUri!.ToString()).ToList();
 
-    /// <summary>Requests whose URL contains <paramref name="part"/>.</summary>
     public int Count(string part) => Urls.Count(u => u.Contains(part, StringComparison.Ordinal));
 
     public RoutingHttpHandler On(string urlPart, HttpStatusCode status, string body) =>
@@ -39,7 +37,6 @@ public sealed class RoutingHttpHandler : HttpMessageHandler
         return this;
     }
 
-    /// <summary>Replaces all routes; requests already made stay recorded.</summary>
     public void ClearRoutes()
     {
         lock (_gate)

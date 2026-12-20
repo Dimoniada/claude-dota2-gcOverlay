@@ -3,10 +3,6 @@ using System.Text;
 
 namespace GcOverlay.Core.Stats.Stratz;
 
-/// <summary>
-/// Builds one GraphQL query for all players, one alias per player (<c>p0</c>, <c>p1</c>, …). Only numbers go into the
-/// text, so nothing can be injected.
-/// </summary>
 public static class StratzQuery
 {
     public static string Build(IReadOnlyList<uint> accountIds, int games)

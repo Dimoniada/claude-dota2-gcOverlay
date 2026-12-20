@@ -2,18 +2,12 @@ using System.Text;
 
 namespace GcOverlay.Core.Dota;
 
-/// <summary>
-/// Reads new complete lines from Dota's console.log (written with the -condebug launch option).
-/// Opens the file with shared access because Dota keeps it open, and restarts from the top when
-/// the file shrinks (Dota recreates it on every start).
-/// </summary>
 public sealed class ConsoleLogTailer
 {
     private readonly string _path;
     private readonly List<byte> _pending = [];
     private long _position;
 
-    /// <param name="startAtEnd">Skip whatever the file already holds when the tailer is created.</param>
     public ConsoleLogTailer(string path, bool startAtEnd = true)
     {
         _path = path;
@@ -25,7 +19,6 @@ public sealed class ConsoleLogTailer
 
     public static string DefaultPath(string dotaFolder) => Path.Combine(dotaFolder, "game", "dota", "console.log");
 
-    /// <summary>Complete lines added since the last call (line endings removed). Empty when nothing new or no file.</summary>
     public IReadOnlyList<string> ReadNewLines()
     {
         byte[] chunk;

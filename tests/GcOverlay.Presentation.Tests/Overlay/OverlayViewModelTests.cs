@@ -14,7 +14,6 @@ public class OverlayViewModelTests
 
     public OverlayViewModelTests()
     {
-        // These tests cover automatic showing, which is off by default (owner, 2026-12-20); Auto_show_off_keeps_hidden turns it off.
         _settings.Apply(_settings.Current with { AutoShow = true });
         _vm = new OverlayViewModel(_settings, Heroes, English, new FakeTimeProvider(Now));
     }
@@ -54,7 +53,6 @@ public class OverlayViewModelTests
     [Fact]
     public void Auto_shows_as_soon_as_the_match_is_loaded()
     {
-        // Own match, hero selection: Steam doesn't list the other players yet, the overlay says they come after picks.
         _vm.OnTrackerStatus(TrackerStatus.WaitingForPlayers);
         _vm.OnPhase(MatchPhase.HeroSelection, -20);
 
@@ -78,7 +76,6 @@ public class OverlayViewModelTests
     [Fact]
     public void Closed_overlay_stays_closed_when_the_own_roster_arrives_later()
     {
-        // Real order in an own match: strategy time first, Steam's player list about 7 s later.
         _vm.OnPhase(MatchPhase.StrategyTime, -30);
         Assert.True(_vm.Visible);
         _vm.OnEsc();
@@ -180,7 +177,6 @@ public class OverlayViewModelTests
         _vm.OnDetails(true, rowUnderCursor: null, cursorOverOverlay: true);
         Assert.Same(row, _vm.DetailsRow);
 
-        // Crossing other rows on the way to the list does not switch it while the key is held.
         var other = RowOf(2004u);
         _vm.OnDetails(true, other, true);
         Assert.Same(row, _vm.DetailsRow);
@@ -422,7 +418,6 @@ public class OverlayViewModelTests
     [Fact]
     public void One_player_from_opendota_does_not_say_stratz_is_unavailable()
     {
-        // STRATZ gave nothing for one player, who then came from OpenDota; the others came from STRATZ.
         _settings.Apply(_settings.Current with { HistorySite = HistorySite.Stratz, StratzToken = "token" });
         _vm.OnRoster(SpectatorRoster());
 
@@ -472,7 +467,6 @@ public class OverlayViewModelTests
     [Fact]
     public void Sample_players_bring_no_notices_about_real_data()
     {
-        // Sample games are marked as OpenDota's; with a STRATZ token that used to claim "STRATZ unavailable".
         _settings.Apply(_settings.Current with { StratzToken = "token" });
 
         _vm.BeginOptionsPreview();

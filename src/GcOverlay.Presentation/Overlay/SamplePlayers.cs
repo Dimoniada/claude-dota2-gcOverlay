@@ -4,10 +4,6 @@ using GcOverlay.Core.Stats;
 
 namespace GcOverlay.Presentation.Overlay;
 
-/// <summary>
-/// Made-up players shown while the options window is open and no match is loaded, so size and opacity changes can be
-/// seen (design goal 4). Also used for testing the window on the desktop.
-/// </summary>
 public static class SamplePlayers
 {
     public const string MatchId = "sample";
@@ -20,7 +16,6 @@ public static class SamplePlayers
             .Select(i => new RosterPlayer((uint)(900001 + i), $"Player {i + 1}", i < 5 ? 2 : 3, i % 5, Heroes[i], false))
             .ToList());
 
-    /// <summary>Sample stats with as many games per public player as "Games to analyze" says, so the preview looks like a real match.</summary>
     public static IReadOnlyList<PlayerStats> Stats(DateTimeOffset now, int gamesPerPlayer)
     {
         var party = new PartyLink(900003u, 900004u, 6, 6);

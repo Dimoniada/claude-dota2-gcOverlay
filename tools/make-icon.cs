@@ -1,7 +1,3 @@
-// Recolors the owner's GraphCapture tray icon into the app icon. Shape, size (one 128x128 32-bit image), rim and
-// transparency stay exactly as in the source; only the blue inside (-> shaded brown) and the three green dots
-// (-> Dire red, Radiant green, gold) change.
-// Run: dotnet run tools/make-icon.cs -- <GraphCapture TrayIcon.ico> <src/GcOverlay.App/Assets/app.ico> <preview.png>
 #:property TargetFramework=net10.0-windows
 #:package System.Drawing.Common@11.0.1
 using System.Drawing;
@@ -23,17 +19,15 @@ if (BitConverter.ToInt16(bytes, off + 14) != 32)
     throw new InvalidOperationException("Expected a 32-bit image.");
 }
 
-// The source's three solid colors: yellow rim, blue inside, green dots. Every pixel is a mix of them.
 double[] rim = [204, 190, 0], body = [0, 116, 191], dot = [20, 201, 105];
 var inverse = Invert3([[rim[0], body[0], dot[0]], [rim[1], body[1], dot[1]], [rim[2], body[2], dot[2]]]);
 
-// New colors: brown shaded from top-left (lighter) to bottom-right (darker); dots by position.
 double[] brownLight = [150, 28, 24], brownDark = [58, 8, 8];
 (double X, double Y, double[] Color)[] dots =
 [
-    (35, 30, [232, 64, 52]),   // top-left: Dire red
-    (35, 92, [76, 200, 90]),   // bottom-left: Radiant green
-    (90, 62, [255, 214, 92]),  // right: gold
+    (35, 30, [232, 64, 52]),
+    (35, 92, [76, 200, 90]),
+    (90, 62, [255, 214, 92]),
 ];
 
 for (var y = 0; y < h; y++)
@@ -68,7 +62,6 @@ for (var y = 0; y < h; y++)
 
 File.WriteAllBytes(args[1], bytes);
 
-// Preview: 128 px enlarged 2x, and 48/32/16 px as Windows scales it, on dark and light.
 using var icon = new Icon(args[1], 128, 128);
 using var source = icon.ToBitmap();
 using var preview = new Bitmap(560, 280);

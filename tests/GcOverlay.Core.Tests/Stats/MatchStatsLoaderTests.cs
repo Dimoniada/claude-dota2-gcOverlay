@@ -76,7 +76,6 @@ public class MatchStatsLoaderTests
         Assert.True(condition(), "condition not reached in time");
     }
 
-    /// <summary>Waits until <paramref name="id"/> reports a retry due 30 s from the fake clock's now, then lets that time pass.</summary>
     private async Task PassOneRetry(uint id)
     {
         var due = _time.GetUtcNow().AddSeconds(30);
@@ -128,7 +127,6 @@ public class MatchStatsLoaderTests
     [Fact]
     public async Task Failed_summaries_call_leaves_steam_unknown_and_retries_next_load()
     {
-        // A mistyped key or a Steam outage must not show every profile as hidden for 30 minutes.
         _steam.FailSummaries = true;
         await Load();
         Assert.Null(_progress.Last(1002u)!.Steam);
@@ -186,7 +184,6 @@ public class MatchStatsLoaderTests
     [Fact]
     public async Task Peer_lists_are_cached_like_histories()
     {
-        // A reload (e.g. "Games to analyze" changed and then Cancel) must not ask OpenDota for every peer list again.
         _factory.OpenDota.Answers[1004u] = () => new HistoryResult(1004u, History(1004u, [], isPublic: false), null);
         _openDota.Peers[1002u] = [new Peer(1004u, 5, 4)];
 

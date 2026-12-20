@@ -2,10 +2,6 @@ using System.Globalization;
 
 namespace GcOverlay.Presentation.Overlay;
 
-/// <summary>
-/// The color of a "vs same hero" bar (owner, 2026-12-20): one solid color per bar, blended evenly between these
-/// anchors — deep red (very bad), the app's red, amber (average), green, vivid green (super good).
-/// </summary>
 public static class PerformanceScale
 {
     private static readonly (int Percent, byte R, byte G, byte B)[] Anchors =
@@ -17,7 +13,6 @@ public static class PerformanceScale
         (100, 0x1F, 0xAE, 0x4B),
     ];
 
-    /// <summary>"#RRGGBB" for a percentage (clamped to 0–100), or null when it is unknown.</summary>
     public static string? ColorOf(int? percent)
     {
         if (percent is not { } value)

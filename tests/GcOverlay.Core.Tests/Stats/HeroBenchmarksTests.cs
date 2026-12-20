@@ -10,7 +10,6 @@ public class HeroBenchmarksTests
     [Fact]
     public void Benchmarks_interpolate_between_points()
     {
-        // Hero 53 GPM: 0.5 -> 551, 0.6 -> 601.
         Assert.Equal(0.55, Hero53().PercentileOf("gold_per_min", 576)!.Value, 6);
         Assert.Equal(0.5, Hero53().PercentileOf("gold_per_min", 551)!.Value, 6);
     }

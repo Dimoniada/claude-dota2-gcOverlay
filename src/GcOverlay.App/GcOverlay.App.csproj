@@ -10,12 +10,10 @@
     <Product>Dota2 gcOverlay</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <!-- WFO0003 is for WinForms apps; this WPF app declares PerMonitorV2 in app.manifest, as WPF expects. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- WPF and WinForms share type names (Application, Button...); only WinForms' NotifyIcon is used, by full name. -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
   </ItemGroup>

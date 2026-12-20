@@ -126,8 +126,6 @@ public class OpenDotaClientTests
     {
         var history = await LoadOne(NewClient(Routes()));
 
-        // Match 8000000102, hero 53, 2375 s: GPM 1025 -> 0.99, XPM 948 -> 0.7878, kills/min 0.3284 -> 0.8225,
-        // last hits/min 16.55 -> 0.99, hero damage/min 823.3 -> 0.7205; average 0.8622.
         Assert.Equal(86, history.Games.Single(g => g.MatchId == 8000000102UL).PerformancePct);
         Assert.All(history.Games, g => Assert.NotNull(g.PerformancePct));
     }
@@ -188,7 +186,6 @@ public class OpenDotaClientTests
     [Fact]
     public async Task Daily_limit_429_is_marked_daily()
     {
-        // OpenDota sends the calls left today with every answer; 0 left means waiting won't help until tomorrow.
         var handler = new RoutingHttpHandler().On(u => u.ToString().Contains("/matches?", StringComparison.Ordinal), _ =>
         {
             var response = RoutingHttpHandler.Response(HttpStatusCode.TooManyRequests, "");

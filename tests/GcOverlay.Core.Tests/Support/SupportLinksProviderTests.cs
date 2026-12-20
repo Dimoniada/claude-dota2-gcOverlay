@@ -86,7 +86,6 @@ public class SupportLinksProviderTests : IDisposable
     [Fact]
     public async Task New_ing_link_is_used_only_with_its_new_qr()
     {
-        // ING payment requests can expire: a new link with the old QR would send people to a dead request.
         var handler = new RoutingHttpHandler()
             .On(Raw + "support-link-ing.txt", HttpStatusCode.OK, "https://www.ing.nl/payreq/m/remote")
             .On(Raw + "support-link-wise.txt", HttpStatusCode.OK, "https://wise.com/pay/me/remote")

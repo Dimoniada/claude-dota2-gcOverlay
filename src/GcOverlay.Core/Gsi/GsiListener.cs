@@ -5,10 +5,6 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Gsi;
 
-/// <summary>
-/// Receives Dota's Game State Integration POSTs on 127.0.0.1. Uses a plain TcpListener so no admin rights
-/// or URL reservation are needed. Every connection gets "200 OK"; only payloads with the right token are raised.
-/// </summary>
 public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) : IAsyncDisposable
 {
     private static readonly byte[] OkResponse =
@@ -21,10 +17,8 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
     private int _warnedUnreadable;
     private int _warnedWrongToken;
 
-    /// <summary>Raised with the raw JSON of each payload whose auth.token matches the config.</summary>
     public event Action<string>? PayloadReceived;
 
-    /// <exception cref="GsiListenerException">The port is taken by another program or reserved by Windows (access denied).</exception>
     public void Start()
     {
         var listener = new TcpListener(IPAddress.Loopback, config.Port) { ExclusiveAddressUse = true };
@@ -79,7 +73,6 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
                 var stream = client.GetStream();
                 body = await HttpRequestReader.ReadBodyAsync(stream, timeout.Token).ConfigureAwait(false);
 
-                // Judge (and warn) before replying, so the sender's reply means "this request was handled".
                 accepted = Accept(body);
                 await stream.WriteAsync(OkResponse, timeout.Token).ConfigureAwait(false);
             }
@@ -96,7 +89,6 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
         }
     }
 
-    /// <summary>True when the body is a GSI payload with our token. Warns once per kind of problem the user can act on.</summary>
     private bool Accept(string? body)
     {
         if (body is null)
@@ -120,7 +112,6 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
         }
     }
 
-    /// <summary>The value of auth.token, or null when the body isn't a JSON object carrying one.</summary>
     private string? ReadToken(string body)
     {
         try

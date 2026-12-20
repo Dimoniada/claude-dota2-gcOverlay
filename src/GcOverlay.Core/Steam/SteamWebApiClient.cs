@@ -5,10 +5,6 @@ using GcOverlay.Core.Json;
 
 namespace GcOverlay.Core.Steam;
 
-/// <summary>
-/// Steam Web API client. The key is read on every request, travels only in request URLs to api.steampowered.com,
-/// and is scrubbed from errors.
-/// </summary>
 public sealed partial class SteamWebApiClient(HttpClient http, Func<string?> apiKey) : ISteamWebApi
 {
     private const string BaseUrl = "https://api.steampowered.com";
@@ -109,7 +105,6 @@ public sealed partial class SteamWebApiClient(HttpClient http, Func<string?> api
             ? players.EnumerateArray()
             : [];
 
-    /// <summary>Summary fields are read strictly: a field of the wrong type counts as missing.</summary>
     private static PlayerSummary ToSummary(JsonElement p, ulong id) => new(
         SteamId64: id,
         CommunityVisibilityState: JsonRead.Child(p, "communityvisibilitystate") is { ValueKind: JsonValueKind.Number } vis && vis.TryGetInt32(out var v) ? v : 0,

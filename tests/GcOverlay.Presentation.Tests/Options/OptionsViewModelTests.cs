@@ -31,7 +31,6 @@ public class OptionsViewModelTests
         public void SetEnabled(bool enabled) => Enabled = enabled;
     }
 
-
     private sealed class FakeFeed : IFeedInstaller
     {
         public int Reinstalls { get; private set; }
@@ -164,7 +163,6 @@ public class OptionsViewModelTests
         vm.SizePercent = 130;
         vm.TransparencyPercent = 30;
 
-        // Transparency is shown; opacity (100 - transparency) is what the overlay and the settings file keep.
         Assert.Equal((130, 70), (_settings.Current.SizePercent, _settings.Current.OpacityPercent));
     }
 
@@ -510,7 +508,6 @@ public class OptionsViewModelTests
             ["English", "Español (Latinoamérica)", "Português (Brasil)", "Русский", "Українська", "简体中文"],
             vm.Languages.Select(x => x.Name));
         Assert.Equal("en", vm.Languages[0].Code);
-        // The language box's style shows each item as text, so an item must read as its name.
         Assert.Equal("Русский", vm.Languages[3].ToString());
     }
 

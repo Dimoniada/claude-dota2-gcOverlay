@@ -2,17 +2,11 @@ using GcOverlay.Core.Settings;
 
 namespace GcOverlay.Presentation.Input;
 
-/// <summary>Reads whether a key is down right now (GetAsyncKeyState in the app). Never takes keys away from Dota or Steam.</summary>
 public interface IKeyStateReader
 {
     bool IsDown(int virtualKey);
 }
 
-/// <summary>
-/// Turns key states polled about 30 times a second into events (design 6.4). Each press fires once, on the key-down
-/// edge. The show hotkey needs exactly its modifiers and only counts while the game is in front, because key states
-/// are global: Shift+Tab in a browser must not open the overlay.
-/// </summary>
 public sealed class HotkeyWatcher(IKeyStateReader keys, Func<bool> gameInFront)
 {
     private const int VkShift = 0x10;

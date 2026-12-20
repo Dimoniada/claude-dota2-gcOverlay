@@ -2,29 +2,15 @@ using System.Security.Cryptography;
 
 namespace GcOverlay.Core.Updates;
 
-/// <summary>Why an update could not be downloaded or verified; nothing is installed then.</summary>
 public sealed class UpdateException(string message, Exception? inner = null) : Exception(message, inner);
 
-/// <summary>Fetches and verifies a release's installer (design 6.8).</summary>
 public interface IUpdateDownloader
 {
-    /// <summary>The verified installer's path. Throws <see cref="UpdateException"/> and keeps nothing when it can't be trusted.</summary>
     Task<string> DownloadAsync(UpdateCheck check, IProgress<int>? progress, CancellationToken ct);
 
-    /// <summary>Removes downloaded installers, after an update finished or failed.</summary>
     void DeleteDownloads();
 }
 
-/// <summary>
-/// Downloads the installer to <c>&lt;folder&gt;\&lt;name&gt;.part</c>, hashing while it writes, and keeps it as
-/// <c>&lt;folder&gt;\&lt;name&gt;</c> only if the release is immutable, the address is the project's own and the SHA-256
-/// equals the digest GitHub publishes. Any failure deletes the partial file.
-/// </summary>
-/// <param name="allowedPrefix">The only addresses installers may come from, e.g. the repository's release downloads.</param>
-/// <param name="readIdleLimit">
-/// How long one read may wait for data (default 60 s). HttpClient's timeout only covers the reply's headers, so without
-/// this a connection that stalls mid-download would wait until it dies, perhaps for hours.
-/// </param>
 public sealed class UpdateDownloader(HttpClient http, string folder, string allowedPrefix, TimeSpan? readIdleLimit = null) : IUpdateDownloader
 {
     private readonly TimeSpan _idleLimit = readIdleLimit ?? TimeSpan.FromSeconds(60);
@@ -110,7 +96,6 @@ public sealed class UpdateDownloader(HttpClient http, string folder, string allo
         }
     }
 
-    /// <summary>One read that gives up when no data arrives within the idle limit.</summary>
     private async Task<int> ReadWithinLimitAsync(Stream source, byte[] buffer, CancellationToken ct)
     {
         using var idle = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -146,7 +131,6 @@ public sealed class UpdateDownloader(HttpClient http, string folder, string allo
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            // Still open or locked: the next update or start removes it.
         }
     }
 }

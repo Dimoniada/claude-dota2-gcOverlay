@@ -5,14 +5,12 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Theme.xaml" />
     </ResourceDictionary.MergedDictionaries>
-    <!-- Sizes from the approved options mockup -->
     <SolidColorBrush x:Key="ControlBrush" Color="#222a33" />
     <SolidColorBrush x:Key="ControlHoverBrush" Color="#2b3541" />
     <SolidColorBrush x:Key="AccentBrush" Color="#2f6fbf" />
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#3a7fd3" />
     <SolidColorBrush x:Key="NavSelectedBrush" Color="#26303b" />
 
-    <!-- Standard 84 x 30 button; text exactly centered -->
     <Style x:Key="StdButton" TargetType="Button">
         <Setter Property="Width" Value="84" />
         <Setter Property="Height" Value="30" />
@@ -62,14 +60,12 @@
         </Setter>
     </Style>
 
-    <!-- Section icons (16 x 16, stroked) as in the options mockup -->
     <Geometry x:Key="IconGeneral">M 3,1 V 15 M 8,1 V 15 M 13,1 V 15 M 1,5 H 5 M 6,11 H 10 M 11,4 H 15</Geometry>
     <Geometry x:Key="IconOverlay">M 1.5,1.5 H 6.5 V 6.5 H 1.5 Z M 9.5,1.5 H 14.5 V 6.5 H 9.5 Z M 1.5,9.5 H 6.5 V 14.5 H 1.5 Z M 9.5,9.5 H 14.5 V 14.5 H 9.5 Z</Geometry>
     <Geometry x:Key="IconData">M 2,3.5 A 6,2.5 0 1 0 14,3.5 A 6,2.5 0 1 0 2,3.5 Z M 2,3.5 V 12.5 A 6,2.5 0 0 0 14,12.5 V 3.5 M 2,8 A 6,2.5 0 0 0 14,8</Geometry>
     <Geometry x:Key="IconUpdate">M 13.5,6 A 6,6 0 0 0 3,4.2 M 2.5,10 A 6,6 0 0 0 13,11.8 M 2.8,1.2 V 4.5 H 6.1 M 13.2,14.8 V 11.5 H 9.9</Geometry>
     <Geometry x:Key="IconGear">M 3,8 A 5,5 0 1 0 13,8 A 5,5 0 1 0 3,8 Z M 6,8 A 2,2 0 1 0 10,8 A 2,2 0 1 0 6,8 Z M 8,0.5 V 3 M 8,13 V 15.5 M 0.5,8 H 3 M 13,8 H 15.5 M 2.7,2.7 L 4.5,4.5 M 11.5,11.5 L 13.3,13.3 M 2.7,13.3 L 4.5,11.5 M 11.5,4.5 L 13.3,2.7</Geometry>
 
-    <!-- Section buttons on the left: bordered, all the same size, icon then label, left-aligned (Tag = icon) -->
     <Style x:Key="NavButton" TargetType="RadioButton">
         <Setter Property="Height" Value="38" />
         <Setter Property="Margin" Value="0,0,0,6" />
@@ -101,7 +97,6 @@
         </Setter>
     </Style>
 
-    <!-- 18 x 18 checkbox with no outer margin, so it ends on the shared right edge -->
     <Style x:Key="Check18" TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
@@ -124,11 +119,8 @@
         </Setter>
     </Style>
 
-    <!-- Drop-down: 84 x 30, text centered on the full width, arrow drawn over the right edge.
-         The list's items are lined up with where the selected text starts (set in code when it opens). -->
     <Style x:Key="CenteredCombo" TargetType="ComboBox">
         <Setter Property="Width" Value="84" />
-        <!-- Text centered by default; a box can set Left plus a Padding inset (the language box does) -->
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Height" Value="30" />
@@ -199,7 +191,6 @@
         </Setter>
     </Style>
 
-    <!-- Key boxes: as wide as Cancel + gap + Save -->
     <Style x:Key="KeyBox" TargetType="PasswordBox">
         <Setter Property="Width" Value="176" />
         <Setter Property="Height" Value="30" />
@@ -220,7 +211,6 @@
         </Setter>
     </Style>
 
-    <!-- Dark slider -->
     <Style x:Key="SliderRepeat" TargetType="RepeatButton">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
@@ -262,7 +252,6 @@
         </Setter>
     </Style>
 
-    <!-- Row parts -->
     <Style x:Key="RowLabel" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="FontSize" Value="12.5" />
@@ -273,7 +262,6 @@
         <Setter Property="Margin" Value="0,2,0,0" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
-    <!-- Game data feed status: installed green, not installed amber, Dota not found red -->
     <Style x:Key="FeedStatusText" TargetType="TextBlock" BasedOn="{StaticResource RowHint}">
         <Style.Triggers>
             <DataTrigger Binding="{Binding FeedState}" Value="{x:Static gsi:FeedStatus.Installed}">
@@ -288,8 +276,6 @@
         </Style.Triggers>
     </Style>
 
-    <!-- A Check button's result, colored like the feed status; DataContext is a KeyCheckViewModel. The line is kept
-         even when empty, so nothing moves when a result appears (owner, 2026-12-20). -->
     <Style x:Key="KeyCheckText" TargetType="TextBlock" BasedOn="{StaticResource RowHint}">
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="MinHeight" Value="16" />

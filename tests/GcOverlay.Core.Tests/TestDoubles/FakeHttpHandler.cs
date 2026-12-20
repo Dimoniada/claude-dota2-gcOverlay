@@ -3,7 +3,6 @@ using System.Text;
 
 namespace GcOverlay.Core.Tests.TestDoubles;
 
-/// <summary>Records request URIs and answers with queued responses or errors (in order).</summary>
 public sealed class FakeHttpHandler : HttpMessageHandler
 {
     private readonly Queue<(HttpStatusCode Status, string Body, Exception? Error)> _responses = new();
@@ -16,7 +15,6 @@ public sealed class FakeHttpHandler : HttpMessageHandler
         return this;
     }
 
-    /// <summary>The next request fails with <paramref name="error"/>, like a network failure.</summary>
     public FakeHttpHandler Throw(Exception error)
     {
         _responses.Enqueue((default, "", error));

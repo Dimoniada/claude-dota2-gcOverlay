@@ -16,7 +16,6 @@ public class PerformanceScaleTests
     [Fact]
     public void Values_between_anchors_blend_evenly()
     {
-        // Halfway between 30% (#E05252) and 50% (#D4931F).
         Assert.Equal("#DA7339", PerformanceScale.ColorOf(40));
     }
 

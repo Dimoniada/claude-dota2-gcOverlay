@@ -8,33 +8,21 @@ using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.Core.Localization;
 
-/// <summary>All UI text comes through here (design 6.6).</summary>
 public interface ILocalizer
 {
-    /// <summary>The language in use, e.g. "en".</summary>
     string Language { get; }
 
-    /// <summary>The languages found among the resource files.</summary>
     IReadOnlyList<string> Languages { get; }
 
-    /// <summary>Raised after <see cref="Use"/> switched to another language, on the caller's thread.</summary>
     event Action? LanguageChanged;
 
-    /// <summary>Switches the language; an unknown one falls back to English.</summary>
     void Use(string language);
 
-    /// <summary>The language's own name from its file ("language.name"), e.g. "Русский"; the code if it has none.</summary>
     string DisplayName(string language);
 
-    /// <summary>The text for <paramref name="key"/>, formatted with <paramref name="args"/>; <see cref="TextKey"/> args are localized first.</summary>
     string Get(string key, params object[] args);
 }
 
-/// <summary>
-/// Reads flat <c>&lt;language&gt;.json</c> files (key → text with <c>{0}</c> placeholders) from one folder. A missing key
-/// falls back to English, then shows as <c>[key]</c> and is logged once. An unknown language falls back to "en".
-/// A plural block <c>{N:p:one|few|many}</c> becomes the form for argument N's number (<see cref="PluralRules"/>).
-/// </summary>
 public sealed partial class JsonLocalizer : ILocalizer
 {
     private const string Fallback = "en";
@@ -133,7 +121,6 @@ public sealed partial class JsonLocalizer : ILocalizer
         return new Current(resolved, resolved == Fallback ? _fallbackTexts : Read(resolved));
     }
 
-    /// <summary>Replaces each <c>{N:p:…}</c> with the form for argument N; too few forms or no number gives the last form.</summary>
     private static string ExpandPlurals(string text, string language, object[] args) =>
         !text.Contains(":p:", StringComparison.Ordinal) ? text : PluralBlock().Replace(text, match =>
         {
@@ -181,7 +168,6 @@ public sealed partial class JsonLocalizer : ILocalizer
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            // Unreadable file: every key falls back.
         }
 
         return texts;

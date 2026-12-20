@@ -13,11 +13,6 @@ using GcOverlay.Presentation.Options;
 
 namespace GcOverlay.App.Options;
 
-/// <summary>
-/// The options window (design goal 4). The view-model holds every rule; this class only feeds it keyboard input, key
-/// boxes and focus changes, and lines the drop-down lists up with their selected text. Closing it any way other than
-/// Save is Cancel.
-/// </summary>
 public partial class OptionsWindow : Window
 {
     private const int VkEscape = 0x1B;
@@ -45,7 +40,6 @@ public partial class OptionsWindow : Window
             Close();
         };
 
-        // Save keeps where this window is (screen pixels), so it opens there next time.
         LocationChanged += (_, _) => ReportSpot();
         ContentRendered += (_, _) => ReportSpot();
 
@@ -104,7 +98,6 @@ public partial class OptionsWindow : Window
             return;
         }
 
-        // The show hotkey toggles the overlay (read globally by the overlay); here it must not also move focus.
         var held = Keyboard.Modifiers;
         if (!IsModifier(key) && _vm.IsShowHotkey(new KeyCombo(held.HasFlag(ModifierKeys.Control), held.HasFlag(ModifierKeys.Shift), held.HasFlag(ModifierKeys.Alt), VirtualKey(key))))
         {
@@ -137,7 +130,6 @@ public partial class OptionsWindow : Window
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 
-    /// <summary>Key boxes show the saved key; typing updates the view-model; leaving the box or Enter applies it.</summary>
     private void SetUpKeyBox(PasswordBox box, Func<string> read, Action<string> write)
     {
         box.Password = read();
@@ -152,18 +144,12 @@ public partial class OptionsWindow : Window
         };
     }
 
-    /// <summary>Debug checks only: opens the language list and returns what it shows, to render it.</summary>
     public FrameworkElement? OpenLanguageListForRendering()
     {
         LanguageBox.IsDropDownOpen = true;
         return (LanguageBox.Template.FindName("PART_Popup", LanguageBox) as System.Windows.Controls.Primitives.Popup)?.Child as FrameworkElement;
     }
 
-    /// <summary>
-    /// The open list's items all start exactly where the closed box's text starts (design goal 4), whether that text is
-    /// centered or, like the language box's, left-aligned.
-    /// Measured from the template's "Selected" presenter once the list's items exist.
-    /// </summary>
     private static void AlignListWithSelection(ComboBox box) =>
         box.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
@@ -185,7 +171,6 @@ public partial class OptionsWindow : Window
     private static bool IsModifier(Key key) =>
         key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin;
 
-    /// <summary>The Windows virtual-key code; left and right modifiers both map to the generic one GetAsyncKeyState reads.</summary>
     private static int VirtualKey(Key key) => key switch
     {
         Key.LeftCtrl or Key.RightCtrl => 0x11,

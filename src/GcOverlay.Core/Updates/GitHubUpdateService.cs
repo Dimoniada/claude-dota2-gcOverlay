@@ -12,22 +12,15 @@ public enum UpdateStatus
     Failed,
 }
 
-/// <summary>The release's installer: <c>gcOverlay-Setup-&lt;version&gt;.exe</c> with the SHA-256 GitHub publishes for it (lowercase hex).</summary>
 public sealed record InstallerAsset(string Name, string Url, string Sha256, long Size);
 
-/// <summary>The result of one update check.</summary>
-/// <param name="Installer">Null when the release has no installer with a SHA-256 digest; it can't be installed then.</param>
-/// <param name="Immutable">GitHub's guarantee that the release's files and tag can't change (design 6.8).</param>
 public sealed record UpdateCheck(UpdateStatus Status, AppVersion? Latest, string? ReleaseUrl, InstallerAsset? Installer = null, bool Immutable = false);
 
-/// <summary>The update check (design 6.7, 6.8); <see cref="UpdateDownloader"/> fetches and verifies the installer.</summary>
 public interface IUpdateService
 {
     Task<UpdateCheck> CheckAsync(CancellationToken ct);
 }
 
-/// <summary>Reads the latest GitHub release of Dimoniada/claude-dota2-gcOverlay. 404 means there are no releases yet.</summary>
-/// <param name="latestUrl">The release to read; tests and the Debug end-to-end check point it elsewhere.</param>
 public sealed class GitHubUpdateService(HttpClient http, AppVersion current, string latestUrl = GitHubUpdateService.DefaultLatestUrl) : IUpdateService
 {
     public const string DefaultLatestUrl = "https://api.github.com/repos/Dimoniada/claude-dota2-gcOverlay/releases/latest";
@@ -72,7 +65,6 @@ public sealed class GitHubUpdateService(HttpClient http, AppVersion current, str
         }
     }
 
-    /// <summary>The asset named <c>gcOverlay-Setup-&lt;version&gt;.exe</c>, if GitHub gives its SHA-256 digest.</summary>
     private static InstallerAsset? Installer(JsonElement? release, AppVersion version)
     {
         var name = $"gcOverlay-Setup-{version}.exe";

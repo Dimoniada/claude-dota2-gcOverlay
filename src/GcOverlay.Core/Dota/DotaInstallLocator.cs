@@ -1,11 +1,9 @@
 namespace GcOverlay.Core.Dota;
 
-/// <summary>Finds the "dota 2 beta" folder through Steam's registry entry and libraryfolders.vdf.</summary>
 public sealed class DotaInstallLocator(IRegistryReader registry)
 {
     public const string DotaAppId = "570";
 
-    /// <summary>Full path of the Dota 2 folder, or null when it can't be found.</summary>
     public string? FindDotaFolder()
     {
         var steamPath = registry.ReadSteamPath();

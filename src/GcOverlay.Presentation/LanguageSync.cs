@@ -3,10 +3,6 @@ using GcOverlay.Core.Settings;
 
 namespace GcOverlay.Presentation;
 
-/// <summary>
-/// Keeps the texts in the language the settings name, live (design 6.8): choosing a language in Options switches at
-/// once, and Cancel, which puts the old settings back, switches back.
-/// </summary>
 public sealed class LanguageSync : IDisposable
 {
     private readonly ISettingsService _settings;
