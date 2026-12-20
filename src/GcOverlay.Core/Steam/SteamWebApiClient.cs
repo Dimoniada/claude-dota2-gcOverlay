@@ -24,15 +24,6 @@ public sealed partial class SteamWebApiClient(HttpClient http, Func<string?> api
 
     private string Key => Uri.EscapeDataString(apiKey() ?? string.Empty);
 
-    public async Task<PlayerSummary?> GetPlayerSummaryAsync(ulong steamId64, CancellationToken ct)
-    {
-        var body = await GetSummariesBodyAsync([steamId64], ct).ConfigureAwait(false);
-        using var doc = ParseOrThrow(body, "GetPlayerSummaries");
-        return SummaryElements(doc).FirstOrDefault() is { ValueKind: JsonValueKind.Object } p
-            ? ToSummary(p, steamId64, body)
-            : null;
-    }
-
     public async Task<IReadOnlyList<PlayerSummary>> GetPlayerSummariesAsync(IReadOnlyCollection<ulong> steamIds, CancellationToken ct)
     {
         var result = new List<PlayerSummary>();
@@ -44,7 +35,7 @@ public sealed partial class SteamWebApiClient(HttpClient http, Func<string?> api
             {
                 if (ParseIdString(p, "steamid") is { } id)
                 {
-                    result.Add(ToSummary(p, id, p.GetRawText()));
+                    result.Add(ToSummary(p, id));
                 }
             }
         }
@@ -104,7 +95,7 @@ public sealed partial class SteamWebApiClient(HttpClient http, Func<string?> api
         return JsonRead.Array(JsonRead.Object(doc.RootElement, "friendslist"), "friends")?.GetArrayLength();
     }
 
-    public Task<string> GetRealtimeStatsRawAsync(ulong serverSteamId, CancellationToken ct) =>
+    private Task<string> GetRealtimeStatsRawAsync(ulong serverSteamId, CancellationToken ct) =>
         GetAsync($"/IDOTA2MatchStats_570/GetRealtimeStats/v1/?key={Key}&server_steam_id={Id(serverSteamId)}", "GetRealtimeStats", ct);
 
     public async Task<RealtimeMatch?> GetRealtimeStatsAsync(ulong serverSteamId, CancellationToken ct) =>
@@ -119,14 +110,10 @@ public sealed partial class SteamWebApiClient(HttpClient http, Func<string?> api
             : [];
 
     /// <summary>Summary fields are read strictly: a field of the wrong type counts as missing.</summary>
-    private static PlayerSummary ToSummary(JsonElement p, ulong fallbackId, string raw) => new(
-        SteamId64: ParseIdString(p, "steamid") ?? fallbackId,
-        PersonaName: JsonRead.String(p, "personaname") ?? string.Empty,
+    private static PlayerSummary ToSummary(JsonElement p, ulong id) => new(
+        SteamId64: id,
         CommunityVisibilityState: JsonRead.Child(p, "communityvisibilitystate") is { ValueKind: JsonValueKind.Number } vis && vis.TryGetInt32(out var v) ? v : 0,
-        TimeCreated: JsonRead.Child(p, "timecreated") is { ValueKind: JsonValueKind.Number } created && created.TryGetInt64(out var t) ? t : null,
-        GameId: JsonRead.String(p, "gameid"),
-        GameServerSteamId: ParseIdString(p, "gameserversteamid"),
-        RawJson: raw);
+        TimeCreated: JsonRead.Child(p, "timecreated") is { ValueKind: JsonValueKind.Number } created && created.TryGetInt64(out var t) ? t : null);
 
     private static ulong? ParseIdString(JsonElement element, string name) =>
         ulong.TryParse(JsonRead.String(element, name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n != 0 ? n : null;

@@ -117,7 +117,7 @@ public class MatchStatsLoaderTests
     [Fact]
     public async Task One_summaries_call_for_all_players()
     {
-        _steam.Summaries[SteamIds.FromAccountId(1002u)] = new PlayerSummary(SteamIds.FromAccountId(1002u), "P", 1, null, null, null, "{}");
+        _steam.Summaries[SteamIds.FromAccountId(1002u)] = new PlayerSummary(SteamIds.FromAccountId(1002u), 1, null);
 
         await Load();
 
@@ -135,7 +135,7 @@ public class MatchStatsLoaderTests
         Assert.Equal(0, _steam.FactCalls);
 
         _steam.FailSummaries = false;
-        _steam.Summaries[SteamIds.FromAccountId(1002u)] = new PlayerSummary(SteamIds.FromAccountId(1002u), "P", 3, null, null, null, "{}");
+        _steam.Summaries[SteamIds.FromAccountId(1002u)] = new PlayerSummary(SteamIds.FromAccountId(1002u), 3, null);
         await Load();
 
         Assert.Equal(2, _steam.SummariesCalls);

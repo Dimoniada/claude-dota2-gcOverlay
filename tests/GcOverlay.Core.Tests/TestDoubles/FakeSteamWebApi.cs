@@ -42,9 +42,6 @@ public sealed class FakeSteamWebApi : ISteamWebApi
     /// <summary>When true, the level, games and friends calls fail.</summary>
     public bool FailFacts { get; set; }
 
-    public Task<PlayerSummary?> GetPlayerSummaryAsync(ulong steamId64, CancellationToken ct) =>
-        Task.FromResult(Summaries.GetValueOrDefault(steamId64));
-
     public Task<IReadOnlyList<PlayerSummary>> GetPlayerSummariesAsync(IReadOnlyCollection<ulong> steamIds, CancellationToken ct)
     {
         Interlocked.Increment(ref _summariesCalls);
@@ -79,9 +76,6 @@ public sealed class FakeSteamWebApi : ISteamWebApi
         Interlocked.Increment(ref _factCalls);
         return Task.FromResult(Friends.GetValueOrDefault(steamId64));
     }
-
-    public Task<string> GetRealtimeStatsRawAsync(ulong serverSteamId, CancellationToken ct) =>
-        throw new NotSupportedException();
 
     public Task<RealtimeMatch?> GetRealtimeStatsAsync(ulong serverSteamId, CancellationToken ct)
     {

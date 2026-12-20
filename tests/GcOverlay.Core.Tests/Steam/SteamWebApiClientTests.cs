@@ -19,23 +19,23 @@ public class SteamWebApiClientTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    private static async Task<PlayerSummary?> One(SteamWebApiClient client, ulong steamId64) =>
+        (await client.GetPlayerSummariesAsync([steamId64], Ct)).SingleOrDefault();
+
     [Fact]
     public async Task GetPlayerSummary_calls_exact_url_and_parses_fields()
     {
         var (client, handler) = NewClient(HttpStatusCode.OK, Fixture("player-summary-in-game.json"));
 
-        var summary = await client.GetPlayerSummaryAsync(76561197960287930UL, Ct);
+        var summary = await One(client, 76561197960287930UL);
 
         Assert.Equal(
             "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=K-SECRET&steamids=76561197960287930",
             handler.Requests.Single().ToString());
         Assert.NotNull(summary);
         Assert.Equal(76561197960287930UL, summary.SteamId64);
-        Assert.Equal("You", summary.PersonaName);
         Assert.Equal(3, summary.CommunityVisibilityState);
         Assert.Equal(1300000000L, summary.TimeCreated);
-        Assert.Equal("570", summary.GameId);
-        Assert.Equal(90071996842377339UL, summary.GameServerSteamId);
     }
 
     [Fact]
@@ -45,12 +45,11 @@ public class SteamWebApiClientTests
             "{\"response\":{\"players\":[{\"steamid\":\"76561197960287930\",\"personaname\":\"You\","
             + "\"communityvisibilitystate\":\"3\",\"timecreated\":null,\"gameserversteamid\":123}]}}");
 
-        var summary = await client.GetPlayerSummaryAsync(76561197960287930UL, Ct);
+        var summary = await One(client, 76561197960287930UL);
 
         Assert.NotNull(summary);
         Assert.Equal(0, summary.CommunityVisibilityState);
         Assert.Null(summary.TimeCreated);
-        Assert.Null(summary.GameServerSteamId);
     }
 
     [Theory]
@@ -61,7 +60,7 @@ public class SteamWebApiClientTests
     {
         var (client, _) = NewClient(HttpStatusCode.OK, body);
 
-        Assert.Null(await client.GetPlayerSummaryAsync(1UL, Ct));
+        Assert.Null(await One(client, 1UL));
     }
 
     [Fact]
@@ -71,7 +70,7 @@ public class SteamWebApiClientTests
             "Request to https://api.steampowered.com/x?key=K-SECRET&steamids=1 failed (K-SECRET)"));
         var client = new SteamWebApiClient(new HttpClient(handler), Key);
 
-        var error = await Assert.ThrowsAsync<SteamApiException>(() => client.GetPlayerSummaryAsync(1UL, Ct));
+        var error = await Assert.ThrowsAsync<SteamApiException>(() => One(client, 1UL));
 
         Assert.Null(error.StatusCode);
         Assert.DoesNotContain(Key, error.Message);
@@ -82,29 +81,28 @@ public class SteamWebApiClientTests
     {
         var (client, _) = NewClient(HttpStatusCode.OK, "{\"response\":{\"players\":[]}}");
 
-        Assert.Null(await client.GetPlayerSummaryAsync(76561197960287930UL, Ct));
+        Assert.Null(await One(client, 76561197960287930UL));
     }
 
     [Fact]
-    public async Task GetRealtimeStatsRaw_calls_exact_url_and_returns_body()
+    public async Task GetRealtimeStats_calls_exact_url()
     {
         const string body = "{\"match\":{\"server_steam_id\":\"90071996842377339\"},\"teams\":[]}";
         var (client, handler) = NewClient(HttpStatusCode.OK, body);
 
-        var raw = await client.GetRealtimeStatsRawAsync(90071996842377339UL, Ct);
+        await client.GetRealtimeStatsAsync(90071996842377339UL, Ct);
 
         Assert.Equal(
             "https://api.steampowered.com/IDOTA2MatchStats_570/GetRealtimeStats/v1/?key=K-SECRET&server_steam_id=90071996842377339",
             handler.Requests.Single().ToString());
-        Assert.Equal(body, raw);
     }
 
     [Fact]
-    public async Task GetRealtimeStatsRaw_returns_empty_object_text_as_is()
+    public async Task GetRealtimeStats_empty_answer_is_no_match()
     {
         var (client, _) = NewClient(HttpStatusCode.OK, "{}");
 
-        Assert.Equal("{}", await client.GetRealtimeStatsRawAsync(90071996842377339UL, Ct));
+        Assert.Null(await client.GetRealtimeStatsAsync(90071996842377339UL, Ct));
     }
 
     [Fact]
@@ -112,7 +110,7 @@ public class SteamWebApiClientTests
     {
         var (client, _) = NewClient(HttpStatusCode.Forbidden, "<html>Forbidden</html>");
 
-        var error = await Assert.ThrowsAsync<SteamApiException>(() => client.GetPlayerSummaryAsync(1UL, Ct));
+        var error = await Assert.ThrowsAsync<SteamApiException>(() => One(client, 1UL));
 
         Assert.Equal(403, error.StatusCode);
         Assert.DoesNotContain(Key, error.Message);
@@ -123,7 +121,7 @@ public class SteamWebApiClientTests
     {
         var (client, _) = NewClient(HttpStatusCode.TooManyRequests, "");
 
-        var error = await Assert.ThrowsAsync<SteamApiException>(() => client.GetRealtimeStatsRawAsync(1UL, Ct));
+        var error = await Assert.ThrowsAsync<SteamApiException>(() => client.GetRealtimeStatsAsync(1UL, Ct));
 
         Assert.Equal(429, error.StatusCode);
     }
@@ -142,7 +140,6 @@ public class SteamWebApiClientTests
         Assert.StartsWith("https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=K-SECRET&steamids=", url);
         Assert.Equal(10, url[(url.IndexOf("steamids=", StringComparison.Ordinal) + 9)..].Split(',').Length);
         Assert.Equal(2, summaries.Count);
-        Assert.Equal("Player 1", summaries[0].PersonaName);
         Assert.Equal(3, summaries[0].CommunityVisibilityState);
         Assert.Equal(1500000000L, summaries[0].TimeCreated);
         Assert.Equal(1, summaries[1].CommunityVisibilityState);
