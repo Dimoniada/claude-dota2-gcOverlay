@@ -86,12 +86,12 @@ public class SettingsStoreTests : IDisposable
     [Fact]
     public void Out_of_range_values_are_clamped()
     {
-        Write("{\"gamesToAnalyze\":0,\"opacityPercent\":20,\"sizePercent\":500,\"gsiPort\":5,\"overlayLeft\":3.5}");
+        Write("{\"gamesToAnalyze\":0,\"opacityPercent\":5,\"sizePercent\":500,\"gsiPort\":5,\"overlayLeft\":3.5}");
         var low = NewStore().Load();
         Write("{\"gamesToAnalyze\":99, \"sizePercent\":10}");
         var high = NewStore().Load();
 
-        Assert.Equal((1, 50, 150), (low.GamesToAnalyze, low.OpacityPercent, low.SizePercent));
+        Assert.Equal((1, 20, 150), (low.GamesToAnalyze, low.OpacityPercent, low.SizePercent));
         Assert.Equal(52790, low.GsiPort);
         Assert.Equal(1.0, low.OverlayLeft);
         Assert.Equal(50, high.GamesToAnalyze);

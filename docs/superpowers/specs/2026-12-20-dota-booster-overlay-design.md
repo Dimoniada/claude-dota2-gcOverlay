@@ -43,11 +43,10 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
    - The list stays open while the key is held, also while the mouse moves into it. Releasing the key closes it.
 4. **Options window (owner)**, opened from the tray icon. Sections:
    - **General:** "Start with Windows" checkbox; **Language** drop-down showing only **"en"** in v1.0.
-   - **Overlay:** show hotkey (default Shift+Tab), details key (default Ctrl), "Show automatically after picks, hide at 0:00", **games to analyze** (default 10, 1–50), size (70–150%, owner 2026-12-20), opacity (50–100%).
-     - **Opacity (Claude's call)** applies only to the dark background of the overlay panel and the details list. Range 50–100%, default 92%.
-       - At 100% the background is fully solid and the game doesn't show through it.
-       - At 50% the background is half see-through.
-       - Text, badges, win/loss squares and icons always stay fully visible.
+   - **Overlay:** show hotkey (default Shift+Tab), details key (default Ctrl), "Show automatically after picks, hide at 0:00", **games to analyze** (default 10, 1–50), size (70–150%, owner 2026-12-20), opacity (20–100%).
+     - **Opacity (owner, 2026-12-20)** fades the whole overlay panel and the details list, text, badges and icons included. Range 20–100%, default 92%.
+       - At 100% the whole overlay is solid and the game doesn't show through it.
+       - At 20% the overlay, text included, is faint, so the game shows clearly through it.
        - Opacity never changes whether clicks pass through to the game. That depends only on the show hotkey and the details key (6.4).
      - **Live changes, Save and Cancel, for every option (owner):**
        - Every option takes effect as soon as it is changed, not on Save:

@@ -387,7 +387,7 @@ public class OverlayViewModelTests
         _settings.Apply(_settings.Current with { SizePercent = 125, OpacityPercent = 60 });
 
         Assert.Equal(1.25, _vm.Scale);
-        Assert.Equal(0.6, _vm.BackgroundOpacity);
+        Assert.Equal(0.6, _vm.OverlayOpacity);
     }
 
     [Fact]

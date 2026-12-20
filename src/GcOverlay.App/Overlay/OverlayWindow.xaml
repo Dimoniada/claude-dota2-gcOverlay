@@ -280,10 +280,9 @@
     </Window.Resources>
 
     <Grid>
-        <Border x:Name="Panel" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10,8,10,6">
-            <Border.Background>
-                <SolidColorBrush Color="{StaticResource PanelColor}" Opacity="{Binding BackgroundOpacity}" />
-            </Border.Background>
+        <!-- Opacity fades the whole overlay, text and badges too (owner, 2026-12-20) -->
+        <Border x:Name="Panel" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10,8,10,6"
+                Background="{StaticResource PanelBrush}" Opacity="{Binding OverlayOpacity}">
             <Border.LayoutTransform>
                 <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}" />
             </Border.LayoutTransform>
@@ -330,7 +329,7 @@
         </Border>
 
         <Popup x:Name="DetailsPopup" AllowsTransparency="True" Placement="Bottom" StaysOpen="True" PopupAnimation="None" VerticalOffset="2">
-            <ContentPresenter x:Name="DetailsContent" ContentTemplate="{StaticResource DetailsTemplate}">
+            <ContentPresenter x:Name="DetailsContent" ContentTemplate="{StaticResource DetailsTemplate}" Opacity="{Binding Opacity, ElementName=Panel}">
                 <ContentPresenter.LayoutTransform>
                     <ScaleTransform x:Name="DetailsScale" />
                 </ContentPresenter.LayoutTransform>

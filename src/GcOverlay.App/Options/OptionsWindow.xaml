@@ -191,7 +191,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource RowLabel}" VerticalAlignment="Center" Text="{Binding [options.opacity], Source={StaticResource L}}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Slider Style="{StaticResource DarkSlider}" Width="130" Minimum="50" Maximum="100" SmallChange="1" LargeChange="5"
+                            <Slider Style="{StaticResource DarkSlider}" Width="130" Minimum="20" Maximum="100" SmallChange="1" LargeChange="5"
                                     TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding OpacityPercent}" />
                             <TextBlock Width="46" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" FontSize="12"
                                        Text="{Binding OpacityPercent, StringFormat={}{0}%}" />

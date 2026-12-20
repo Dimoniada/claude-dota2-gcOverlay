@@ -68,7 +68,7 @@ public sealed record AppSettings
         DetailsKey = DetailsKey is > 0 and < 255 ? DetailsKey : DefaultDetailsKey,
         GamesToAnalyze = Math.Clamp(GamesToAnalyze, 1, 50),
         SizePercent = Math.Clamp(SizePercent, 70, 150),
-        OpacityPercent = Math.Clamp(OpacityPercent, 50, 100),
+        OpacityPercent = Math.Clamp(OpacityPercent, 20, 100),
         SteamApiKey = SteamApiKey?.Trim() ?? string.Empty,
         StratzToken = StratzToken?.Trim() ?? string.Empty,
         OpenDotaKey = OpenDotaKey?.Trim() ?? string.Empty,

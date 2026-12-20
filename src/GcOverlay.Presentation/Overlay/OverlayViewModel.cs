@@ -81,7 +81,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     public partial double Scale { get; set; }
 
     [ObservableProperty]
-    public partial double BackgroundOpacity { get; set; }
+    public partial double OverlayOpacity { get; set; }
 
     public void OnShowHotkey()
     {
@@ -407,7 +407,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     private void ApplySettings(AppSettings settings)
     {
         Scale = settings.SizePercent / 100.0;
-        BackgroundOpacity = settings.OpacityPercent / 100.0;
+        OverlayOpacity = settings.OpacityPercent / 100.0;
     }
 
     private Dictionary<uint, string> Names() => _rows.Values.ToDictionary(r => r.AccountId, r => r.Nickname);
