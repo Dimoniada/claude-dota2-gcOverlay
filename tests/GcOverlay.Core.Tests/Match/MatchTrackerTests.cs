@@ -245,6 +245,25 @@ public class MatchTrackerTests
     }
 
     [Fact]
+    public async Task Loading_state_inside_the_same_match_changes_nothing()
+    {
+        // E.g. a reconnect mid-game: Dota may report a loading state with the same match ID.
+        var tracker = NewTracker();
+        tracker.OnGsi(Own("DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", clock: 300));
+        tracker.OnServerId(Server);
+        _steam.Realtime.Enqueue(() => Live(heroes: true));
+        await TickSeconds(tracker, 1);
+        var phases = _phases.Count;
+
+        tracker.OnGsi(Own("DOTA_GAMERULES_STATE_WAIT_FOR_MAP_TO_LOAD", clock: null));
+
+        Assert.Equal(0, _ended);
+        Assert.Single(_rosters);
+        Assert.Equal(phases, _phases.Count);
+        Assert.Equal(TrackerStatus.Ready, tracker.Status);
+    }
+
+    [Fact]
     public void Leaving_the_match_raises_match_ended()
     {
         var tracker = NewTracker();

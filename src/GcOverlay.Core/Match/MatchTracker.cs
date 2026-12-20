@@ -42,6 +42,12 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
     public void OnGsi(GsiSnapshot snapshot)
     {
         var phase = MatchPhases.FromGsi(snapshot.GameState);
+        if (phase == MatchPhase.None && _matchId is not null && snapshot.MatchId == _matchId)
+        {
+            // A loading or unknown state inside the same match (e.g. a reconnect) changes nothing.
+            return;
+        }
+
         var inMatch = phase != MatchPhase.None && snapshot.MatchId is not null;
         if (_matchId is not null && (!inMatch || snapshot.MatchId != _matchId))
         {
