@@ -62,7 +62,8 @@ Set Dota to **Borderless window** (Settings → Video → Display mode). Restart
 ## 6. Tray
 
 - [ ] The tray icon is the brown GraphCapture-style icon.
-- [ ] Its menu has **Show or hide overlay**, **Options** and **Quit**, in that order, and each works.
+- [ ] Its menu has **Show or hide overlay**, **Options**, **Check for updates...** and **Quit**, in that order, and each works.
+- [ ] **Check for updates...** opens Options on the Update section and starts the check at once; with Options already open, it switches to Update and checks.
 
 ## 7. Uninstall
 

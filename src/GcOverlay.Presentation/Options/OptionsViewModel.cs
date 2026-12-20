@@ -336,6 +336,13 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         FeedStatusText = FeedText(FeedState);
     }
 
+    /// <summary>Tray "Check for updates...": show the Update section and press its button, unless a check is already running.</summary>
+    public Task ShowUpdateAndCheckAsync()
+    {
+        Section = OptionsSection.Update;
+        return CheckUpdatesCommand.IsRunning ? Task.CompletedTask : CheckUpdatesCommand.ExecuteAsync(null);
+    }
+
     [RelayCommand]
     private async Task CheckUpdatesAsync()
     {

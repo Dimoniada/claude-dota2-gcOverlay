@@ -35,7 +35,13 @@ public class OptionsViewModelTests
     {
         public UpdateCheck Result { get; set; } = new(UpdateStatus.NoReleases, null, null);
 
-        public Task<UpdateCheck> CheckAsync(CancellationToken ct) => Task.FromResult(Result);
+        public int Checks { get; private set; }
+
+        public Task<UpdateCheck> CheckAsync(CancellationToken ct)
+        {
+            Checks++;
+            return Task.FromResult(Result);
+        }
     }
 
     private sealed class FakeFeed : IFeedInstaller
@@ -419,6 +425,20 @@ public class OptionsViewModelTests
         vm.StratzTokenText = "t";
         vm.CommitKeysCommand.Execute(null);
         Assert.False(vm.StratzWarningVisible);
+    }
+
+    [Fact]
+    public async Task Check_from_the_tray_opens_the_update_section_and_checks_once()
+    {
+        _updates.Result = new UpdateCheck(UpdateStatus.UpToDate, new AppVersion(1, 1), null);
+        using var vm = NewVm();
+        vm.Section = OptionsSection.General;
+
+        await vm.ShowUpdateAndCheckAsync();
+
+        Assert.Equal(OptionsSection.Update, vm.Section);
+        Assert.Equal(1, _updates.Checks);
+        Assert.Equal("You have the latest version", vm.UpdateHint);
     }
 
     [Theory]

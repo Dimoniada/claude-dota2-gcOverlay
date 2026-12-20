@@ -58,6 +58,7 @@ public sealed class AppRuntime(
     private TrayIcon? _tray;
     private OverlayWindow? _overlayWindow;
     private OptionsWindow? _optionsWindow;
+    private OptionsViewModel? _optionsVm;
     private FirstRunWindow? _firstRunWindow;
     private CancellationTokenSource? _loadCts;
     private MatchRoster? _loadedRoster;
@@ -84,7 +85,7 @@ public sealed class AppRuntime(
         }
 
         _languageSync = new LanguageSync(settings, l);
-        _tray = new TrayIcon(l, ShowOptions, overlay.OnShowHotkey, Quit);
+        _tray = new TrayIcon(l, ShowOptions, overlay.OnShowHotkey, ShowUpdates, Quit);
         if (updated)
         {
             _tray.ShowBalloon(l.Get(StringKeys.TrayUpdated, AppVersion.Current.ToString()));
@@ -148,6 +149,13 @@ public sealed class AppRuntime(
         logger.LogInformation("Dota2 gcOverlay {Version} started", AppVersion.Current);
     }
 
+    /// <summary>Tray "Check for updates...": Options on its Update section, with the check already started.</summary>
+    private void ShowUpdates()
+    {
+        ShowOptions();
+        _ = _optionsVm?.ShowUpdateAndCheckAsync();
+    }
+
     public void ShowOptions()
     {
         if (_optionsWindow is not null)
@@ -171,6 +179,7 @@ public sealed class AppRuntime(
         {
             vm.Section = (OptionsSection)section;
         }
+        _optionsVm = vm;
         _optionsWindow = new OptionsWindow(vm, l);
         _optionsWindow.Closed += (_, _) =>
         {
@@ -182,6 +191,7 @@ public sealed class AppRuntime(
 
             vm.Dispose();
             _optionsWindow = null;
+            _optionsVm = null;
         };
         if (DebugSwitches.RenderOptionsTo is { } renderPath)
         {
