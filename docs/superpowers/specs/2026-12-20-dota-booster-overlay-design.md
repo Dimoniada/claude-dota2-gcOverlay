@@ -274,7 +274,12 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - No service and no NSSM.
   - No bundled Java. The app is published **self-contained for win-x64**, so users install nothing else.
   - `ArchitecturesAllowed=x64compatible`, `ArchitecturesInstallIn64BitMode=x64compatible`, `MinVersion=10.0`.
-  - Inno Setup 7's built-in wizard styles can replace the VCL Styles DLL (builder may choose).
+  - **Theme: the installer matches the app's dark look (owner asked; Claude's pick).**
+    - Use Inno Setup 7's built-in forced dark mode with the Polar style: `WizardStyle=modern dark polar`.
+    - Set `WizardBackColor=#161b21`, the options window's background, so installer and app share one color.
+    - No `VclStylesInno.dll`. That 2013 add-on is what the example uses, but Inno Setup 7 now has dark mode and VCL style files built in, so the extra DLL and its unload code in `[Code]` go away.
+    - Dark only, not `dynamic`, because the app itself is dark only.
+  - **Fallback if the built-in look doesn't match closely enough** when the installer is first built in Plan 2: load a dark `.vsf` file through `WizardStyleFile`, e.g. "Charcoal Dark Slate" from the VCL Styles collection. This needs a style whose license allows bundling it.
 - **Tasks:** start with Windows (the same Run entry as the options checkbox), desktop shortcut, launch after install.
 - **Uninstall:** close the running app, remove the Run entry, and remove the GSI config file from the Dota folder. Ask whether to delete settings and logs.
 - **Version (owner): two numbers only, `major.minor`, e.g. `1.0`.** It is the same for app and installer and is set in one place at build time. The update check compares against it.
