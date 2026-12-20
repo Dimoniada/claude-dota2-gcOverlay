@@ -50,6 +50,39 @@ public class HttpRequestReaderTests
         Assert.Null(await Read(Request("{}", declaredLength: HttpRequestReader.MaxBodyBytes + 1)));
     }
 
+    private static Stream Chunked(params string[] chunks)
+    {
+        var sb = new StringBuilder("POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nTransfer-Encoding: chunked\r\n\r\n");
+        foreach (var chunk in chunks)
+        {
+            sb.Append($"{Encoding.UTF8.GetByteCount(chunk):x}\r\n{chunk}\r\n");
+        }
+
+        sb.Append("0\r\n\r\n");
+        return new MemoryStream(Encoding.UTF8.GetBytes(sb.ToString()));
+    }
+
+    [Fact]
+    public async Task Reads_chunked_body()
+    {
+        Assert.Equal("{\"map\":{\"clock_time\":-38}}", await Read(Chunked("{\"map\":", "{\"clock_time\":-38}}")));
+    }
+
+    [Fact]
+    public async Task Reads_chunked_body_delivered_one_byte_at_a_time()
+    {
+        Assert.Equal("{\"a\":1}", await Read(new TrickleStream(Chunked("{\"a\"", ":1}"))));
+    }
+
+    [Fact]
+    public async Task Returns_null_for_cut_off_chunked_body()
+    {
+        var stream = new MemoryStream(Encoding.ASCII.GetBytes(
+            "POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n10\r\n{\"short\""));
+
+        Assert.Null(await Read(stream));
+    }
+
     [Fact]
     public async Task Returns_null_when_stream_ends_early()
     {

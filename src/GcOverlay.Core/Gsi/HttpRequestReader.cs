@@ -3,74 +3,151 @@ using System.Text;
 
 namespace GcOverlay.Core.Gsi;
 
-/// <summary>Reads the body of one HTTP/1.1 request that carries a Content-Length header.</summary>
+/// <summary>Reads the body of one HTTP/1.1 request sent either with Content-Length or with chunked transfer encoding.</summary>
 internal static class HttpRequestReader
 {
     public const int MaxBodyBytes = 1_048_576;
     private const int MaxHeaderBytes = 16_384;
+    private const int MaxChunkLineBytes = 256;
     private static readonly byte[] HeaderEnd = "\r\n\r\n"u8.ToArray();
+    private static readonly byte[] LineEnd = "\r\n"u8.ToArray();
 
     /// <summary>The UTF-8 body, or null when the request is malformed, too large or cut short.</summary>
     public static async Task<string?> ReadBodyAsync(Stream stream, CancellationToken ct)
     {
-        var buffer = new byte[4096];
-        var received = new MemoryStream();
-        int headerEnd;
-        while ((headerEnd = received.GetBuffer().AsSpan(0, (int)received.Length).IndexOf(HeaderEnd)) < 0)
-        {
-            if (received.Length > MaxHeaderBytes)
-            {
-                return null;
-            }
-
-            var read = await stream.ReadAsync(buffer, ct).ConfigureAwait(false);
-            if (read == 0)
-            {
-                return null;
-            }
-
-            received.Write(buffer, 0, read);
-        }
-
-        var headers = Encoding.ASCII.GetString(received.GetBuffer(), 0, headerEnd);
-        var contentLength = FindContentLength(headers);
-        if (contentLength is null or < 0 or > MaxBodyBytes)
+        var source = new BufferedSource(stream);
+        var headerBytes = await source.ReadUntilAsync(HeaderEnd, MaxHeaderBytes, ct).ConfigureAwait(false);
+        if (headerBytes is null)
         {
             return null;
         }
 
-        var bodyStart = headerEnd + HeaderEnd.Length;
-        var body = new byte[contentLength.Value];
-        var have = (int)Math.Min(received.Length - bodyStart, body.Length);
-        Array.Copy(received.GetBuffer(), bodyStart, body, 0, have);
-        while (have < body.Length)
+        var headers = Encoding.ASCII.GetString(headerBytes);
+        byte[]? body;
+        if (Header(headers, "Transfer-Encoding")?.Contains("chunked", StringComparison.OrdinalIgnoreCase) == true)
         {
-            var read = await stream.ReadAsync(body.AsMemory(have), ct).ConfigureAwait(false);
-            if (read == 0)
+            body = await ReadChunkedAsync(source, ct).ConfigureAwait(false);
+        }
+        else if (int.TryParse(Header(headers, "Content-Length"), NumberStyles.None, CultureInfo.InvariantCulture, out var length)
+                 && length <= MaxBodyBytes)
+        {
+            body = await source.ReadExactlyAsync(length, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            body = null;
+        }
+
+        return body is null ? null : Encoding.UTF8.GetString(body);
+    }
+
+    private static async Task<byte[]?> ReadChunkedAsync(BufferedSource source, CancellationToken ct)
+    {
+        using var body = new MemoryStream();
+        while (true)
+        {
+            var sizeLine = await source.ReadUntilAsync(LineEnd, MaxChunkLineBytes, ct).ConfigureAwait(false);
+            if (sizeLine is null)
             {
                 return null;
             }
 
-            have += read;
-        }
+            var sizeText = Encoding.ASCII.GetString(sizeLine).Split(';')[0].Trim();
+            if (!int.TryParse(sizeText, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var size) || size < 0)
+            {
+                return null;
+            }
 
-        return Encoding.UTF8.GetString(body);
+            if (size == 0)
+            {
+                return body.ToArray(); // trailers, if any, are ignored
+            }
+
+            if (body.Length + size > MaxBodyBytes)
+            {
+                return null;
+            }
+
+            var chunk = await source.ReadExactlyAsync(size, ct).ConfigureAwait(false);
+            var chunkEnd = await source.ReadExactlyAsync(LineEnd.Length, ct).ConfigureAwait(false);
+            if (chunk is null || chunkEnd is null || !chunkEnd.AsSpan().SequenceEqual(LineEnd))
+            {
+                return null;
+            }
+
+            body.Write(chunk);
+        }
     }
 
-    private static int? FindContentLength(string headers)
+    private static string? Header(string headers, string name)
     {
         foreach (var line in headers.Split("\r\n"))
         {
             var colon = line.IndexOf(':');
-            if (colon > 0
-                && line.AsSpan(0, colon).Trim().Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
+            if (colon > 0 && line.AsSpan(0, colon).Trim().Equals(name, StringComparison.OrdinalIgnoreCase))
             {
-                return int.TryParse(line.AsSpan(colon + 1).Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var length)
-                    ? length
-                    : null;
+                return line[(colon + 1)..].Trim();
             }
         }
 
         return null;
+    }
+
+    /// <summary>Reads from a stream through a small buffer so header, chunk-size lines and bodies can be split at any byte.</summary>
+    private sealed class BufferedSource(Stream stream)
+    {
+        private readonly List<byte> _buffered = [];
+        private readonly byte[] _readBuffer = new byte[4096];
+
+        /// <summary>Bytes before <paramref name="delimiter"/> (the delimiter is consumed), or null at end of stream or past <paramref name="maxBytes"/>.</summary>
+        public async Task<byte[]?> ReadUntilAsync(byte[] delimiter, int maxBytes, CancellationToken ct)
+        {
+            while (true)
+            {
+                var at = IndexOf(delimiter);
+                if (at >= 0)
+                {
+                    var result = _buffered.GetRange(0, at).ToArray();
+                    _buffered.RemoveRange(0, at + delimiter.Length);
+                    return result;
+                }
+
+                if (_buffered.Count > maxBytes || !await FillAsync(ct).ConfigureAwait(false))
+                {
+                    return null;
+                }
+            }
+        }
+
+        /// <summary>Exactly <paramref name="count"/> bytes, or null when the stream ends first.</summary>
+        public async Task<byte[]?> ReadExactlyAsync(int count, CancellationToken ct)
+        {
+            while (_buffered.Count < count)
+            {
+                if (!await FillAsync(ct).ConfigureAwait(false))
+                {
+                    return null;
+                }
+            }
+
+            var result = _buffered.GetRange(0, count).ToArray();
+            _buffered.RemoveRange(0, count);
+            return result;
+        }
+
+        private async Task<bool> FillAsync(CancellationToken ct)
+        {
+            var read = await stream.ReadAsync(_readBuffer, ct).ConfigureAwait(false);
+            if (read == 0)
+            {
+                return false;
+            }
+
+            _buffered.AddRange(_readBuffer.AsSpan(0, read));
+            return true;
+        }
+
+        private int IndexOf(byte[] delimiter) =>
+            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_buffered).IndexOf(delimiter);
     }
 }

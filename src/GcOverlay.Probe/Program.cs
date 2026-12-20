@@ -27,7 +27,8 @@ using var loggerFactory = LoggerFactory.Create(builder => builder
     .AddSimpleConsole(o => o.SingleLine = true)
     .SetMinimumLevel(LogLevel.Warning));
 
-var config = GsiConfig.CreateNew(options.Port);
+var existingToken = GsiConfigWriter.TryReadToken(dota);
+var config = existingToken is null ? GsiConfig.CreateNew(options.Port) : new GsiConfig(options.Port, existingToken);
 Console.WriteLine($"Dota 2 found:        {dota}");
 Console.WriteLine($"Game data feed file: {GsiConfigWriter.Install(dota, config)}");
 
@@ -54,7 +55,9 @@ catch (GsiListenerException e)
 }
 
 Console.WriteLine();
-Console.WriteLine("Restart Dota 2 now if it is running.");
+Console.WriteLine(existingToken is null
+    ? "Restart Dota 2 now if it is running."
+    : "Using the existing game data feed file. Restart Dota 2 only if it was already running before the first probe run.");
 Console.WriteLine("Optional: add -condebug to Dota's launch options.");
 if (steam is null)
 {

@@ -81,6 +81,33 @@ public class GsiConfigWriterTests
     }
 
     [Fact]
+    public void TryReadToken_returns_token_of_installed_config()
+    {
+        using var temp = new TempDirectory();
+        GsiConfigWriter.Install(temp.Path, new GsiConfig(52790, "0123456789abcdef0123456789abcdef"));
+
+        Assert.Equal("0123456789abcdef0123456789abcdef", GsiConfigWriter.TryReadToken(temp.Path));
+    }
+
+    [Fact]
+    public void TryReadToken_returns_null_when_absent()
+    {
+        using var temp = new TempDirectory();
+
+        Assert.Null(GsiConfigWriter.TryReadToken(temp.Path));
+    }
+
+    [Fact]
+    public void TryReadToken_returns_null_for_garbled_file()
+    {
+        using var temp = new TempDirectory();
+        Directory.CreateDirectory(ConfigFolder(temp.Path));
+        File.WriteAllText(Path.Combine(ConfigFolder(temp.Path), GsiConfigWriter.FileName), "\"gcOverlay\" { \"auth\" {");
+
+        Assert.Null(GsiConfigWriter.TryReadToken(temp.Path));
+    }
+
+    [Fact]
     public void CreateNew_makes_32_hex_token_that_differs_each_call()
     {
         var first = GsiConfig.CreateNew();

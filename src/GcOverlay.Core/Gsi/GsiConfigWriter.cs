@@ -49,6 +49,34 @@ public static class GsiConfigWriter
         return path;
     }
 
+    /// <summary>
+    /// The token of an already installed config, or null when there is none or it can't be read.
+    /// Reusing it means a Dota that is already running keeps sending payloads we accept.
+    /// </summary>
+    public static string? TryReadToken(string dotaFolder)
+    {
+        var path = Path.Combine(ConfigFolder(dotaFolder), FileName);
+        try
+        {
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            var root = Dota.VdfParser.Parse(File.ReadAllText(path));
+            return root.Children.TryGetValue("gcOverlay", out var config)
+                   && config.Children.TryGetValue("auth", out var auth)
+                   && auth.Children.TryGetValue("token", out var token)
+                   && !string.IsNullOrWhiteSpace(token.Value)
+                ? token.Value
+                : null;
+        }
+        catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Deletes the config file. Returns false when there was none.</summary>
     public static bool Remove(string dotaFolder)
     {

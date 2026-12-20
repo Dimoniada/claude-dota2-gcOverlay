@@ -18,6 +18,8 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
     private TcpListener? _listener;
     private CancellationTokenSource? _stop;
     private Task? _acceptLoop;
+    private int _warnedUnreadable;
+    private int _warnedWrongToken;
 
     /// <summary>Raised with the raw JSON of each payload whose auth.token matches the config.</summary>
     public event Action<string>? PayloadReceived;
@@ -83,10 +85,28 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
                 return;
             }
 
-            if (body is not null && HasValidToken(body))
+            if (body is null)
+            {
+                WarnOnce(ref _warnedUnreadable,
+                    "A GSI request could not be read (no Content-Length or chunked body). Payloads in this format are ignored.");
+            }
+            else if (HasValidToken(body))
             {
                 Raise(body);
             }
+            else
+            {
+                WarnOnce(ref _warnedWrongToken,
+                    "GSI payloads are being ignored because their token doesn't match. Restart Dota 2 so it reads the current config.");
+            }
+        }
+    }
+
+    private void WarnOnce(ref int flag, string message)
+    {
+        if (Interlocked.Exchange(ref flag, 1) == 0)
+        {
+            logger.LogWarning("{Message}", message);
         }
     }
 

@@ -29,7 +29,8 @@ This makes Dota write its console to a file, which may contain the game server's
 
 3. If Windows SmartScreen warns about an unknown app, choose **More info**, then **Run anyway**. The probe isn't signed yet.
 4. The probe finds Dota and writes a small "game data feed" file into Dota's folder. Then it says `Recording to ...`. Leave the window open.
-5. If Dota is already running, **restart it**, because Dota only reads the feed file when it starts.
+5. If Dota is already running, **restart it**, because Dota only reads the feed file when it starts. This is needed only once. If you close and start the probe again later, it reuses the same file, so Dota doesn't need another restart.
+6. If the probe window shows a warning that payloads are being ignored, restart Dota 2.
 
 ## 4. Session A: spectate a live game
 
