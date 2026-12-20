@@ -52,26 +52,25 @@ public class OverlayViewModelTests
     }
 
     [Fact]
-    public void Auto_shows_at_strategy_time()
+    public void Auto_shows_as_soon_as_the_match_is_loaded()
     {
-        _vm.OnRoster(OwnRoster());
+        // Own match, hero selection: Steam doesn't list the other players yet, the overlay says they come after picks.
+        _vm.OnTrackerStatus(TrackerStatus.WaitingForPlayers);
         _vm.OnPhase(MatchPhase.HeroSelection, -20);
-        Assert.False(_vm.Visible);
-
-        _vm.OnPhase(MatchPhase.StrategyTime, -30);
 
         Assert.True(_vm.Visible);
         Assert.False(_vm.Clickable);
+        Assert.Equal("Players appear right after picks", _vm.Notice);
     }
 
     [Fact]
     public void Auto_show_happens_once_per_match()
     {
-        _vm.OnRoster(OwnRoster());
-        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+        _vm.OnPhase(MatchPhase.HeroSelection, -20);
         _vm.OnEsc();
 
-        _vm.OnPhase(MatchPhase.StrategyTime, -29);
+        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+        _vm.OnRoster(OwnRoster());
 
         Assert.False(_vm.Visible);
     }
@@ -108,6 +107,7 @@ public class OverlayViewModelTests
     {
         _settings.Apply(_settings.Current with { AutoShow = false });
 
+        _vm.OnPhase(MatchPhase.HeroSelection, -20);
         _vm.OnRoster(OwnRoster());
         _vm.OnPhase(MatchPhase.StrategyTime, -30);
         _vm.OnRoster(SpectatorRoster());
@@ -116,18 +116,33 @@ public class OverlayViewModelTests
     }
 
     [Fact]
-    public void Auto_hides_at_game_start_only_if_auto_shown()
+    public void Auto_shown_overlay_stays_open_after_the_horn()
     {
+        _vm.OnPhase(MatchPhase.HeroSelection, -20);
         _vm.OnRoster(OwnRoster());
-        _vm.OnPhase(MatchPhase.StrategyTime, -30);
-        _vm.OnPhase(MatchPhase.PreGame, -1);
-        Assert.True(_vm.Visible);
-        _vm.OnPhase(MatchPhase.PreGame, 0);
-        Assert.False(_vm.Visible);
 
-        _vm.OnShowHotkey();
+        _vm.OnPhase(MatchPhase.PreGame, 0);
         _vm.OnPhase(MatchPhase.InProgress, 5);
+
         Assert.True(_vm.Visible);
+    }
+
+    [Fact]
+    public void Spectating_a_game_already_past_the_horn_auto_shows_and_stays()
+    {
+        _vm.OnPhase(MatchPhase.InProgress, 1200);
+        _vm.OnRoster(SpectatorRoster());
+        _vm.OnPhase(MatchPhase.InProgress, 1201);
+
+        Assert.True(_vm.Visible);
+    }
+
+    [Fact]
+    public void Joining_after_the_game_ended_does_not_auto_show()
+    {
+        _vm.OnPhase(MatchPhase.PostGame, 2400);
+
+        Assert.False(_vm.Visible);
     }
 
     [Fact]

@@ -162,18 +162,16 @@ public sealed partial class OverlayViewModel : ObservableObject
     /// <summary>The held details key wins while it is down; otherwise the clicked row, if any.</summary>
     private void UpdateDetails() => DetailsRow = Visible ? _heldRow ?? _clickedRow : null;
 
+    /// <summary>
+    /// "Show automatically in loaded match": opens once the match is loaded (hero selection or later, own or spectated)
+    /// and stays open until the user closes it or the match ends. In an own match the rows come after picks; until
+    /// then the overlay says so, then shows each player's loading progress.
+    /// </summary>
     public void OnPhase(MatchPhase phase, int? clock)
     {
-        var ownMatch = _roster is null || !_roster.IsSpectating;
-        if (phase == MatchPhase.StrategyTime && ownMatch)
+        if (phase is MatchPhase.HeroSelection or MatchPhase.StrategyTime or MatchPhase.PreGame or MatchPhase.InProgress)
         {
             AutoShow();
-        }
-
-        var gameStarted = phase == MatchPhase.InProgress || (phase is MatchPhase.PreGame && clock >= 0);
-        if (gameStarted && _autoShown && Visible && !_previewing)
-        {
-            Hide();
         }
     }
 

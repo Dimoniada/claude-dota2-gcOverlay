@@ -45,14 +45,14 @@ Set Dota to **Borderless window** (Settings → Video → Display mode). Restart
 - [ ] Open the overlay with Shift+Tab and click a player: their list opens. Click the same player: it closes. Click one player, then another: the list switches. With a list open, click an empty part of the overlay, then (with a list open again) click in Dota: each closes it. Clicking a link inside the list keeps it open.
 - [ ] With the list open, click the overlay itself: the list stays in front, and Dota stays the active window.
 - [ ] While holding Ctrl, click a match link and a Steam / Dotabuff / OpenDota icon: each opens in your browser.
-- [ ] "Show automatically in loaded match" is off after a fresh install. Turn it on: in your own match the overlay opens by itself after picks, clicks pass through to the game, and Dota never loses focus.
+- [ ] "Show automatically in loaded match" is off after a fresh install. Turn it on: in your own match the overlay opens by itself as soon as the match is loaded (hero selection) and says "Players appear right after picks"; after picks it shows each player loading. Clicks pass through to the game, and Dota never loses focus.
 - [ ] The overlay is as wide as the Options window and has the same rounded corners.
 
 ## 4. Your own match
 
-- [ ] With `-condebug` in Dota's launch options: the overlay opens at strategy time with all 10 players; other players' heroes show at about 0:30.
+- [ ] With `-condebug` in Dota's launch options: the overlay shows all 10 players about 7 s into strategy time; other players' heroes show at about 0:30.
 - [ ] **Without** `-condebug` (remove it, restart Dota): the same happens. This confirms the reconnect-file route.
-- [ ] The overlay hides at 0:00.
+- [ ] With "Show automatically in loaded match" on, the overlay stays open after 0:00; it hides when you leave the match. Spectating a game already past 0:00 also opens it, and it stays.
 
 ## 5. STRATZ (optional)
 
