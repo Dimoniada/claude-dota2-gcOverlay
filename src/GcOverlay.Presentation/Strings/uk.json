@@ -128,7 +128,7 @@
   "options.games": "Скільки ігор аналізувати",
   "options.gamesRange": "від 1 до 50",
   "options.size": "Розмір",
-  "options.opacity": "Непрозорість",
+  "options.transparency": "Прозорість",
   "options.steamKey": "Ключ Steam Web API",
   "options.steamKeyHint": "Отримати або відкликати ключ",
   "options.stratzToken": "Токен STRATZ (якщо є)",

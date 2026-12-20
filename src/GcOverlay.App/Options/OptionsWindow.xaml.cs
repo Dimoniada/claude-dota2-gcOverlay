@@ -152,9 +152,17 @@ public partial class OptionsWindow : Window
         };
     }
 
+    /// <summary>Debug checks only: opens the language list and returns what it shows, to render it.</summary>
+    public FrameworkElement? OpenLanguageListForRendering()
+    {
+        LanguageBox.IsDropDownOpen = true;
+        return (LanguageBox.Template.FindName("PART_Popup", LanguageBox) as System.Windows.Controls.Primitives.Popup)?.Child as FrameworkElement;
+    }
+
     /// <summary>
-    /// The closed box centers its text; the open list's items all start exactly where that selected text starts
-    /// (design goal 4). Measured from the template's "Selected" presenter once the list's items exist.
+    /// The open list's items all start exactly where the closed box's text starts (design goal 4), whether that text is
+    /// centered or, like the language box's, left-aligned.
+    /// Measured from the template's "Selected" presenter once the list's items exist.
     /// </summary>
     private static void AlignListWithSelection(ComboBox box) =>
         box.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>

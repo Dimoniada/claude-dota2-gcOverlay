@@ -100,7 +100,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         Language = current.Language;
         AutoShow = current.AutoShow;
         SizePercent = current.SizePercent;
-        OpacityPercent = current.OpacityPercent;
+        TransparencyPercent = 100 - current.OpacityPercent;
         HistorySite = current.HistorySite;
         Autoupdate = current.Autoupdate;
         GamesText = current.GamesToAnalyze.ToString(CultureInfo.InvariantCulture);
@@ -160,8 +160,12 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial int SizePercent { get; set; }
 
+    /// <summary>
+    /// The overlay's transparency, 0 to 80 % (owner, 2026-12-20: "Transparency" is the common word in other languages).
+    /// The settings keep its opposite, the opacity (100 - transparency), so saved settings carry over unchanged.
+    /// </summary>
     [ObservableProperty]
-    public partial int OpacityPercent { get; set; }
+    public partial int TransparencyPercent { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StratzWarningVisible))]
@@ -484,7 +488,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     partial void OnSizePercentChanged(int value) => Apply(s => s with { SizePercent = value });
 
-    partial void OnOpacityPercentChanged(int value) => Apply(s => s with { OpacityPercent = value });
+    partial void OnTransparencyPercentChanged(int value) => Apply(s => s with { OpacityPercent = 100 - value });
 
     partial void OnAutoupdateChanged(bool value) => Apply(s => s with { Autoupdate = value });
 

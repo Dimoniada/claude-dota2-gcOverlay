@@ -60,7 +60,7 @@ Keys are stored encrypted on your PC and sent only to their own service. Paste t
 - **Show or hide overlay:** Shift+Tab, the same keys as the Steam overlay. Works in game or while Options is open.
 - **Details key:** Ctrl.
 - **Show automatically in loaded match:** off by default. When on, the overlay opens by itself as soon as you've loaded into a match, your own or one you spectate, and stays open until you close it or leave the match. In your own match the other players appear right after picks (Valve hides them during picks), then each one shows its loading progress.
-- **Games to analyze** (1–50), **Size** and **Opacity**.
+- **Games to analyze** (1–50), **Size** and **Transparency** (0–80%).
 
 ![Overlay options](docs/images/options-overlay.png)
 

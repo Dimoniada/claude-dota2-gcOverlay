@@ -128,7 +128,7 @@
   "options.games": "Partidas a analisar",
   "options.gamesRange": "de 1 a 50",
   "options.size": "Tamanho",
-  "options.opacity": "Opacidade",
+  "options.transparency": "Transparência",
   "options.steamKey": "Chave da Steam Web API",
   "options.steamKeyHint": "Obter ou revogar uma chave",
   "options.stratzToken": "Token do STRATZ (opcional)",

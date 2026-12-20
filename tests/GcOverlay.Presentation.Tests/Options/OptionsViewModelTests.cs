@@ -162,13 +162,15 @@ public class OptionsViewModelTests
     }
 
     [Fact]
-    public void Size_and_opacity_apply_immediately()
+    public void Size_and_transparency_apply_immediately()
     {
         var vm = NewVm();
+        Assert.Equal(8, vm.TransparencyPercent);
 
         vm.SizePercent = 130;
-        vm.OpacityPercent = 70;
+        vm.TransparencyPercent = 30;
 
+        // Transparency is shown; opacity (100 - transparency) is what the overlay and the settings file keep.
         Assert.Equal((130, 70), (_settings.Current.SizePercent, _settings.Current.OpacityPercent));
     }
 
@@ -328,7 +330,7 @@ public class OptionsViewModelTests
         var vm = NewVm();
 
         vm.SizePercent = 140;
-        vm.OpacityPercent = 55;
+        vm.TransparencyPercent = 45;
         vm.AutoShow = false;
         vm.StartWithWindows = true;
         vm.Language = "en";

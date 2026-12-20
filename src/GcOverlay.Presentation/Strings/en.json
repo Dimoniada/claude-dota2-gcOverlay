@@ -128,7 +128,7 @@
   "options.games": "Games to analyze",
   "options.gamesRange": "1 to 50",
   "options.size": "Size",
-  "options.opacity": "Opacity",
+  "options.transparency": "Transparency",
   "options.steamKey": "Steam Web API key",
   "options.steamKeyHint": "Get or revoke a key",
   "options.stratzToken": "STRATZ token (optional)",

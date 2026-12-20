@@ -128,6 +128,9 @@
          The list's items are lined up with where the selected text starts (set in code when it opens). -->
     <Style x:Key="CenteredCombo" TargetType="ComboBox">
         <Setter Property="Width" Value="84" />
+        <!-- Text centered by default; a box can set Left plus a Padding inset (the language box does) -->
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="0" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="Background" Value="{StaticResource ControlBrush}" />
@@ -152,13 +155,14 @@
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <ContentPresenter x:Name="Selected" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        <ContentPresenter x:Name="Selected" IsHitTestVisible="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
                                           Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
                         <Path IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,1,6,0"
                               Data="M 0,0 L 3,3 L 6,0" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.3" />
                         <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" VerticalOffset="2"
                                AllowsTransparency="True" Focusable="False" PopupAnimation="None">
-                            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="{StaticResource PanelBrush}"
+                            <Border Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="{StaticResource PanelBrush}"
                                     BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="0,3">
                                 <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
                             </Border>

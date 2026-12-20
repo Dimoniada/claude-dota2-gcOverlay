@@ -128,7 +128,7 @@
   "options.games": "分析的比赛数",
   "options.gamesRange": "1 到 50",
   "options.size": "大小",
-  "options.opacity": "不透明度",
+  "options.transparency": "透明度",
   "options.steamKey": "Steam Web API 密钥",
   "options.steamKeyHint": "获取或撤销密钥",
   "options.stratzToken": "STRATZ 令牌（可选）",

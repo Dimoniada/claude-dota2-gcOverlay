@@ -43,14 +43,14 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
    - The list stays open while the key is held, also while the mouse moves into it. Releasing the key closes it.
 4. **Options window (owner)**, opened from the tray icon. Sections:
    - **General:** "Start with Windows" checkbox; **Language** drop-down showing only **"en"** in v1.0.
-   - **Overlay:** show hotkey (default Shift+Tab), details key (default Ctrl), "Show automatically in loaded match" (off by default; when on, the overlay opens as soon as a match is loaded and stays open until closed or the match ends; owner, 2026-12-20), **games to analyze** (default 10, 1–50), size (70–150%), opacity (20–100%), both in 1% steps (owner, 2026-12-20).
-     - **Opacity (owner, 2026-12-20)** fades the whole overlay panel and the details list, text, badges and icons included. Range 20–100%, default 92%.
+   - **Overlay:** show hotkey (default Shift+Tab), details key (default Ctrl), "Show automatically in loaded match" (off by default; when on, the overlay opens as soon as a match is loaded and stays open until closed or the match ends; owner, 2026-12-20), **games to analyze** (default 10, 1–50), size (70–150%), transparency (0–80%), both in 1% steps (owner, 2026-12-20).
+     - **Transparency (owner, 2026-12-20; called Opacity until v1.1, "Transparency" is the common word in other languages)** fades the whole overlay panel and the details list, text, badges and icons included. Range 0–80%, default 8%. The settings file keeps the opposite, opacity (100% − transparency, so 20–100%, default 92%), so settings carry over unchanged.
        - At 100% the whole overlay is solid and the game doesn't show through it.
        - At 20% the overlay, text included, is faint, so the game shows clearly through it.
-       - Opacity never changes whether clicks pass through to the game. That depends only on the show hotkey and the details key (6.4).
+       - Transparency never changes whether clicks pass through to the game. That depends only on the show hotkey and the details key (6.4).
      - **Live changes, Save and Cancel, for every option (owner):**
        - Every option takes effect as soon as it is changed, not on Save:
-         - Size and Opacity change the overlay while you drag.
+         - Size and Transparency change the overlay while you drag.
          - A new show hotkey or details key works right away.
          - Checkboxes act at once. "Start with Windows" adds or removes the startup entry.
          - A new "Games to analyze" value or data source reloads the overlay's stats.
@@ -71,6 +71,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
          - fast changes to "Games to analyze" cause only one reload.
    - **Data sources**, in this order (owner):
      - **Check buttons (owner, 2026-12-20):** each key row has a standard 84 x 30 Check button left of its key box (176 wide, right edge on Save's). It checks the key as typed, also before Save, with one small request to that service only: Steam GetPlayerSummaries for a public profile, STRATZ a tiny GraphQL query, OpenDota /heroes. Steam and STRATZ answer a wrong key with 403, OpenDota with 400 (checked live). The result shows on a third line under the label, always reserved so nothing moves: green "✓ Works", red "✗ {service} rejected this key/token", amber "! Limit reached, try again later" or "! Couldn't reach {service}", gray "Enter a key first" or "Checking...". Editing the key clears it; a result for a key edited meanwhile is dropped. The key is never logged.
+       - Label and link sit centered opposite the Check button and key box; the Check result has its own line below them (owner, 2026-12-20).
      1. Steam Web API key. It is used for:
         - finding the players in the owner's own matches (6.1, both Steam calls need it);
         - the hidden-profile check: account age, level, games, Dota hours, friends;
@@ -358,6 +359,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 **Languages**
 - Russian (`ru`), Ukrainian (`uk`), Spanish for Latin America (`es`), Portuguese for Brazil (`pt-BR`) and Chinese Simplified (`zh-CN`), next to English. Hero names stay English, as most of the community uses them.
 - The picker shows native names, sorted alphabetically: English, Español (Latinoamérica), Português (Brasil), Русский, Українська, 简体中文 (owner).
+- The language box's text is left-aligned with a 10 px inset, and its open list is exactly as wide as the box, items starting at the same inset (owner, 2026-12-20). Other drop-downs keep centered text; every list is as wide as its box.
 - The language switches live, like every option; Cancel brings the old one back everywhere (overlay, Options, tray).
 - On first run the language follows Windows' display language when it's one of these, else English.
 - Plural forms come from the text files (`{N:p:one|few|many}`), so "1 game / 2 games" and Russian "1 игра / 2 игры / 5 игр" are right.

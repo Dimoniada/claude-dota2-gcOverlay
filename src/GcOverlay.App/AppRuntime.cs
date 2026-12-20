@@ -197,6 +197,11 @@ public sealed class AppRuntime(
                         DebugSwitches.SaveRendering(details, overlayPath.Replace(".png", "-details.png", StringComparison.Ordinal));
                     }
                 }
+
+                if (DebugSwitches.RenderLanguageListTo is { } listPath && window.OpenLanguageListForRendering() is { } list)
+                {
+                    _ui.BeginInvoke(DispatcherPriority.ApplicationIdle, () => DebugSwitches.SaveRendering(list, listPath));
+                }
             });
         }
 

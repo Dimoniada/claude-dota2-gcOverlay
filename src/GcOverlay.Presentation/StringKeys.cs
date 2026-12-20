@@ -114,7 +114,7 @@ public static class StringKeys
     public const string OptionsGames = "options.games";
     public const string OptionsGamesRange = "options.gamesRange";
     public const string OptionsSize = "options.size";
-    public const string OptionsOpacity = "options.opacity";
+    public const string OptionsTransparency = "options.transparency";
     public const string OptionsSteamKey = "options.steamKey";
     public const string OptionsSteamKeyHint = "options.steamKeyHint";
     public const string OptionsStratzToken = "options.stratzToken";

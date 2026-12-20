@@ -71,7 +71,7 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.language], Source={StaticResource L}}" />
                         </StackPanel>
-                        <ComboBox x:Name="LanguageBox" Grid.Column="1" Style="{StaticResource CenteredCombo}" Width="176" VerticalAlignment="Center"
+                        <ComboBox x:Name="LanguageBox" Grid.Column="1" Style="{StaticResource CenteredCombo}" Width="176" HorizontalContentAlignment="Left" Padding="10,0,0,0" VerticalAlignment="Center"
                                   ItemsSource="{Binding Languages}" SelectedValuePath="Code" SelectedValue="{Binding Language}" />
                     </Grid>
                 </StackPanel>
@@ -191,12 +191,12 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource RowLabel}" VerticalAlignment="Center" Text="{Binding [options.opacity], Source={StaticResource L}}" />
+                        <TextBlock Style="{StaticResource RowLabel}" VerticalAlignment="Center" Text="{Binding [options.transparency], Source={StaticResource L}}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Slider Style="{StaticResource DarkSlider}" Width="130" Minimum="20" Maximum="100" SmallChange="1" LargeChange="5"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding OpacityPercent}" />
+                            <Slider Style="{StaticResource DarkSlider}" Width="130" Minimum="0" Maximum="80" SmallChange="1" LargeChange="5"
+                                    TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding TransparencyPercent}" />
                             <TextBlock Width="46" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" FontSize="12"
-                                       Text="{Binding OpacityPercent, StringFormat={}{0}%}" />
+                                       Text="{Binding TransparencyPercent, StringFormat={}{0}%}" />
                         </StackPanel>
                     </Grid>
                 </StackPanel>
@@ -208,57 +208,70 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center" Margin="0,5">
+                        <!-- Label and link sit opposite the Check button and key box; the check result goes under them -->
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,5,0,0">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.steamKey], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
                                 <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://steamcommunity.com/dev/apikey">
                                     <Run Text="{Binding [options.steamKeyHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>
-                            <TextBlock Style="{StaticResource KeyCheckText}" DataContext="{Binding SteamCheck}" Text="{Binding Text}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,0">
                             <Button Style="{StaticResource StdButton}" Margin="0,0,8,0" Content="{Binding [options.check], Source={StaticResource L}}" Command="{Binding CheckSteamKeyCommand}" />
                             <PasswordBox x:Name="SteamKeyBox" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
                         </StackPanel>
+                        <TextBlock Grid.Row="1" Style="{StaticResource KeyCheckText}" Margin="0,2,0,5" DataContext="{Binding SteamCheck}" Text="{Binding Text}" />
                     </Grid>
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center" Margin="0,5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,5,0,0">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.stratzToken], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
                                 <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://stratz.com/api">
                                     <Run Text="{Binding [options.stratzTokenHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>
-                            <TextBlock Style="{StaticResource KeyCheckText}" DataContext="{Binding StratzCheck}" Text="{Binding Text}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,0">
                             <Button Style="{StaticResource StdButton}" Margin="0,0,8,0" Content="{Binding [options.check], Source={StaticResource L}}" Command="{Binding CheckStratzTokenCommand}" />
                             <PasswordBox x:Name="StratzTokenBox" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
                         </StackPanel>
+                        <TextBlock Grid.Row="1" Style="{StaticResource KeyCheckText}" Margin="0,2,0,5" DataContext="{Binding StratzCheck}" Text="{Binding Text}" />
                     </Grid>
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center" Margin="0,5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,5,0,0">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.openDotaKey], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
                                 <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://www.opendota.com/api-keys">
                                     <Run Text="{Binding [options.openDotaKeyHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>
-                            <TextBlock Style="{StaticResource KeyCheckText}" DataContext="{Binding OpenDotaCheck}" Text="{Binding Text}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,0">
                             <Button Style="{StaticResource StdButton}" Margin="0,0,8,0" Content="{Binding [options.check], Source={StaticResource L}}" Command="{Binding CheckOpenDotaKeyCommand}" />
                             <PasswordBox x:Name="OpenDotaKeyBox" Style="{StaticResource KeyBox}" VerticalAlignment="Center" />
                         </StackPanel>
+                        <TextBlock Grid.Row="1" Style="{StaticResource KeyCheckText}" Margin="0,2,0,5" DataContext="{Binding OpenDotaCheck}" Text="{Binding Text}" />
                     </Grid>
                     <Grid Style="{StaticResource OptionRow}">
                         <Grid.ColumnDefinitions>
