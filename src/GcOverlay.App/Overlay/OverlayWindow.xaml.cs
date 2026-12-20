@@ -58,6 +58,23 @@ public partial class OverlayWindow : Window
         settings.Changed += OnSettingsChanged;
         Panel.MouseLeftButtonDown += OnPanelDrag;
 
+        // While the details list is open it stays in front of the overlay and never takes focus (owner, 2026-12-20).
+        DetailsPopup.Opened += (_, _) =>
+        {
+            if (DetailsHandle() is var popup && popup != IntPtr.Zero)
+            {
+                WindowStyles.MakeNoActivate(popup);
+                RaiseDetails();
+            }
+        };
+        PreviewMouseDown += (_, _) =>
+        {
+            if (DetailsPopup.IsOpen)
+            {
+                Dispatcher.BeginInvoke(RaiseDetails, DispatcherPriority.Input);
+            }
+        };
+
         _poll = new DispatcherTimer(TimeSpan.FromMilliseconds(33), DispatcherPriority.Input, (_, _) => Poll(), Dispatcher);
         _poll.Start();
     }
@@ -92,6 +109,7 @@ public partial class OverlayWindow : Window
         var (top, bottom) = group;
 
         NativeMethods.SetWindowPos(_hwnd, NativeMethods.HwndTopmost, (int)top.X, (int)top.Y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoActivate);
+        RaiseDetails();
         NativeMethods.SetWindowPos(otherHwnd, IntPtr.Zero, (int)bottom.X, (int)bottom.Y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoZOrder);
         var (left, topShare) = OverlayPlacement.ToSaved(workArea, new ScreenPoint((int)top.X, (int)top.Y));
         _vm.OnDragged(left, topShare);
@@ -205,6 +223,18 @@ public partial class OverlayWindow : Window
         DetailsPopup.IsOpen = true;
     }
 
+    private IntPtr DetailsHandle() => (PresentationSource.FromVisual(DetailsContent) as HwndSource)?.Handle ?? IntPtr.Zero;
+
+    /// <summary>Puts the details list back on top of the overlay (both are topmost; the last one raised wins).</summary>
+    private void RaiseDetails()
+    {
+        if (DetailsPopup.IsOpen && DetailsHandle() is var popup && popup != IntPtr.Zero)
+        {
+            NativeMethods.SetWindowPos(popup, NativeMethods.HwndTopmost, 0, 0, 0, 0,
+                NativeMethods.SwpNoSize | NativeMethods.SwpNoMove | NativeMethods.SwpNoActivate);
+        }
+    }
+
     private FrameworkElement? ContainerOf(PlayerRowViewModel row) =>
         (LeftList.ItemContainerGenerator.ContainerFromItem(row) ?? RightList.ItemContainerGenerator.ContainerFromItem(row)) as FrameworkElement;
 
@@ -249,6 +279,12 @@ public partial class OverlayWindow : Window
     /// </summary>
     private void OnPanelDrag(object sender, MouseButtonEventArgs e)
     {
+        // A drag would bring the overlay in front of the open details list.
+        if (DetailsPopup.IsOpen)
+        {
+            return;
+        }
+
         if (e.OriginalSource is not Visual source || FindParent<System.Windows.Controls.Primitives.ButtonBase>(source) is not null)
         {
             return;

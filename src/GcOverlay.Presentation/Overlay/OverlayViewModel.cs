@@ -108,7 +108,11 @@ public sealed partial class OverlayViewModel : ObservableObject
     [RelayCommand]
     private void Close() => Hide();
 
-    /// <summary>Details key state and what the cursor is over, about 30 times a second.</summary>
+    /// <summary>
+    /// Details key state and what the cursor is over, about 30 times a second. The list opens for the first row the
+    /// cursor is on while the key is held and stays with that row until the key is released, so the mouse can cross
+    /// other rows to reach the list (owner, 2026-12-20).
+    /// </summary>
     public void OnDetails(bool held, PlayerRowViewModel? rowUnderCursor, bool cursorOverOverlay)
     {
         _detailsHeld = held;
@@ -117,7 +121,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         {
             DetailsRow = null;
         }
-        else if (rowUnderCursor is not null)
+        else if (DetailsRow is null && rowUnderCursor is not null)
         {
             DetailsRow = rowUnderCursor;
         }

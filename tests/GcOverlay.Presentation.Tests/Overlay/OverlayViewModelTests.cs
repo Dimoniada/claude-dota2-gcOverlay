@@ -160,9 +160,35 @@ public class OverlayViewModelTests
         _vm.OnDetails(true, rowUnderCursor: null, cursorOverOverlay: true);
         Assert.Same(row, _vm.DetailsRow);
 
+        // Crossing other rows on the way to the list does not switch it while the key is held.
         var other = RowOf(2004u);
         _vm.OnDetails(true, other, true);
-        Assert.Same(other, _vm.DetailsRow);
+        Assert.Same(row, _vm.DetailsRow);
+    }
+
+    [Fact]
+    public void Releasing_the_key_unlocks_the_list_for_the_next_row()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        _vm.OnDetails(true, RowOf(2003u), true);
+        _vm.OnDetails(false, RowOf(2004u), true);
+
+        _vm.OnDetails(true, RowOf(2004u), true);
+
+        Assert.Same(RowOf(2004u), _vm.DetailsRow);
+    }
+
+    [Fact]
+    public void Key_pressed_beside_the_rows_opens_the_first_row_reached()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        _vm.OnDetails(true, null, true);
+        Assert.Null(_vm.DetailsRow);
+
+        _vm.OnDetails(true, RowOf(2005u), true);
+        _vm.OnDetails(true, RowOf(2006u), true);
+
+        Assert.Same(RowOf(2005u), _vm.DetailsRow);
     }
 
     [Fact]

@@ -17,6 +17,10 @@ internal static class WindowStyles
     public static void MakeOverlay(IntPtr hwnd) =>
         Update(hwnd, style => style | NativeMethods.WsExNoActivate | NativeMethods.WsExToolWindow | NativeMethods.WsExLayered);
 
+    /// <summary>A window that takes clicks but never focus (the details list): Dota stays the active window.</summary>
+    public static void MakeNoActivate(IntPtr hwnd) =>
+        Update(hwnd, style => style | NativeMethods.WsExNoActivate | NativeMethods.WsExToolWindow);
+
     /// <summary>While click-through, mouse clicks go to the window below (the game).</summary>
     public static void SetClickThrough(IntPtr hwnd, bool clickThrough) =>
         Update(hwnd, style => clickThrough ? style | NativeMethods.WsExTransparent : style & ~NativeMethods.WsExTransparent);

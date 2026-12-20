@@ -13,6 +13,7 @@ internal static class NativeMethods
     public const uint MonitorDefaultToPrimary = 1;
     public const uint MonitorDefaultToNearest = 2;
     public const uint SwpNoSize = 0x0001;
+    public const uint SwpNoMove = 0x0002;
     public const uint SwpNoZOrder = 0x0004;
     public const uint SwpNoActivate = 0x0010;
     public static readonly IntPtr HwndTopmost = new(-1);
