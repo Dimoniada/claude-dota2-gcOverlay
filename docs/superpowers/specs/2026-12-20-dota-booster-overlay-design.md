@@ -165,6 +165,12 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 - **Not a Windows service (owner agreed).** Services run in a hidden session ("session 0") and cannot show windows on the user's desktop. The app is a normal per-user tray app.
 - **Start with Windows:** a per-user `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` entry. The installer task and the options checkbox control the same entry.
 - **No admin rights** are needed to install or run the app.
+- **No paid subscription (owner):** the app must not need Dota Plus or any other paid service. Every source it uses is free:
+  - Game State Integration and Dota's reconnect file work for every player;
+  - `GetRealtimeStats` and the other Steam Web API calls need only a free key (Steam gives keys to accounts that have spent at least $5 in the store);
+  - OpenDota needs no account;
+  - the STRATZ token is free and optional;
+  - spectating live games is free in Dota.
 - **Free-tier rate limits:**
   - OpenDota has per-minute and per-day limits on free use.
   - STRATZ's default token was 2,000 calls per hour and 10,000 per day when last published.
