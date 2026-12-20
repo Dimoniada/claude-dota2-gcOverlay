@@ -1,0 +1,17 @@
+{
+  "response": {
+    "players": [
+      {
+        "steamid": "76561197960287930",
+        "communityvisibilitystate": 3,
+        "profilestate": 1,
+        "personaname": "You",
+        "profileurl": "https://steamcommunity.com/profiles/76561197960287930/",
+        "timecreated": 1300000000,
+        "gameid": "570",
+        "gameextrainfo": "Dota 2",
+        "gameserversteamid": "90071996842377339"
+      }
+    ]
+  }
+}
