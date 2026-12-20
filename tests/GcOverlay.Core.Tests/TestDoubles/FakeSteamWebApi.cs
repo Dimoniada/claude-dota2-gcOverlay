@@ -1,0 +1,67 @@
+using GcOverlay.Core.Steam;
+
+namespace GcOverlay.Core.Tests.TestDoubles;
+
+/// <summary>A scripted Steam Web API: queued live-match answers, per-player profile facts, and call counters.</summary>
+public sealed class FakeSteamWebApi : ISteamWebApi
+{
+    public bool HasKey { get; set; } = true;
+
+    /// <summary>Answers for GetRealtimeStatsAsync, in order. A null function result means "no match"; a throwing function fails the call.</summary>
+    public Queue<Func<RealtimeMatch?>> Realtime { get; } = new();
+
+    /// <summary>Answer used when <see cref="Realtime"/> is empty.</summary>
+    public Func<RealtimeMatch?> DefaultRealtime { get; set; } = () => null;
+
+    public List<ulong> RealtimeCalls { get; } = [];
+
+    public Dictionary<ulong, PlayerSummary> Summaries { get; } = [];
+
+    public int SummariesCalls { get; private set; }
+
+    public Dictionary<ulong, int?> Levels { get; } = [];
+
+    public Dictionary<ulong, OwnedGames?> Games { get; } = [];
+
+    public Dictionary<ulong, int?> Friends { get; } = [];
+
+    public int FactCalls { get; private set; }
+
+    public Task<PlayerSummary?> GetPlayerSummaryAsync(ulong steamId64, CancellationToken ct) =>
+        Task.FromResult(Summaries.GetValueOrDefault(steamId64));
+
+    public Task<IReadOnlyList<PlayerSummary>> GetPlayerSummariesAsync(IReadOnlyCollection<ulong> steamIds, CancellationToken ct)
+    {
+        SummariesCalls++;
+        IReadOnlyList<PlayerSummary> found = steamIds.Where(Summaries.ContainsKey).Select(id => Summaries[id]).ToList();
+        return Task.FromResult(found);
+    }
+
+    public Task<int?> GetSteamLevelAsync(ulong steamId64, CancellationToken ct)
+    {
+        FactCalls++;
+        return Task.FromResult(Levels.GetValueOrDefault(steamId64));
+    }
+
+    public Task<OwnedGames?> GetOwnedGamesAsync(ulong steamId64, CancellationToken ct)
+    {
+        FactCalls++;
+        return Task.FromResult(Games.GetValueOrDefault(steamId64));
+    }
+
+    public Task<int?> GetFriendCountAsync(ulong steamId64, CancellationToken ct)
+    {
+        FactCalls++;
+        return Task.FromResult(Friends.GetValueOrDefault(steamId64));
+    }
+
+    public Task<string> GetRealtimeStatsRawAsync(ulong serverSteamId, CancellationToken ct) =>
+        throw new NotSupportedException();
+
+    public Task<RealtimeMatch?> GetRealtimeStatsAsync(ulong serverSteamId, CancellationToken ct)
+    {
+        RealtimeCalls.Add(serverSteamId);
+        var answer = Realtime.Count > 0 ? Realtime.Dequeue() : DefaultRealtime;
+        return Task.FromResult(answer());
+    }
+}
