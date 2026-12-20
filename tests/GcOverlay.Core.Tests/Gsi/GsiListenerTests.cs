@@ -123,7 +123,7 @@ public class GsiListenerTests
 
             var error = Assert.Throws<GsiListenerException>(listener.Start);
 
-            Assert.Contains("already in use", error.Message);
+            Assert.Contains("can't be used", error.Message);
         }
         finally
         {

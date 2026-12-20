@@ -87,7 +87,7 @@ The installer is written to `artifacts\installer`. See [docs/releasing.md](docs/
 
 ## How it was made
 
-gcOverlay was built mainly by AI ([Claude Code](https://claude.com/claude-code)) in one evening, with a human deciding what to build, reviewing every screen and testing it in real Dota matches.
+gcOverlay was built mainly by AI ([Claude Code](https://claude.com/claude-code)) in one evening, with a human deciding what to build, reviewing every screen and testing it in real Dota 2 matches.
 
 ## Support the project
 

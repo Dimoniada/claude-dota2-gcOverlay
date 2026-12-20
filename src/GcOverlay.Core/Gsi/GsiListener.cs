@@ -24,7 +24,7 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
     /// <summary>Raised with the raw JSON of each payload whose auth.token matches the config.</summary>
     public event Action<string>? PayloadReceived;
 
-    /// <exception cref="GsiListenerException">The port is already taken.</exception>
+    /// <exception cref="GsiListenerException">The port is taken by another program or reserved by Windows (access denied).</exception>
     public void Start()
     {
         var listener = new TcpListener(IPAddress.Loopback, config.Port) { ExclusiveAddressUse = true };
@@ -35,7 +35,7 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
         catch (SocketException e) when (e.SocketErrorCode is SocketError.AddressAlreadyInUse or SocketError.AccessDenied)
         {
             throw new GsiListenerException(
-                $"Port {config.Port} is already in use. Close the other program or choose another port.");
+                $"Port {config.Port} can't be used: another program has it, or Windows reserved it.");
         }
 
         _listener = listener;

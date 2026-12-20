@@ -435,6 +435,9 @@ public sealed partial class OverlayViewModel : ObservableObject
         var steamIssue = _stats.Values.Select(s => s.SteamIssue).FirstOrDefault(i => i != SteamIssue.None);
         var daily = _stats.Values.FirstOrDefault(s => s.ErrorKey == StringKeys.ErrorDailyLimit);
         var fellBack = _stats.Values.Where(s => s.History?.Provider == HistoryProvider.OpenDota).Select(s => s.History!).ToList();
+        // A STRATZ outage fails the whole batch, so every player comes from OpenDota. One player alone from OpenDota
+        // (STRATZ gave nothing for them) doesn't mean STRATZ is down; a limit is still worth saying.
+        var stratzDown = fellBack.Count > 0 && fellBack.Count == _stats.Values.Count(s => s.History is not null);
 
         // Most important first: what blocks everything, then what the user can fix, then passing states.
         Notice = _status switch
@@ -446,8 +449,8 @@ public sealed partial class OverlayViewModel : ObservableObject
             TrackerStatus.SteamLimited => _l.Get(StringKeys.NoticeSteamLimited),
             _ when steamIssue == SteamIssue.Limited => _l.Get(StringKeys.NoticeSteamLimited),
             _ when daily is not null => _l.Get(StringKeys.NoticeDailyLimit, daily.ErrorSource ?? string.Empty),
-            _ when stratzExpected && fellBack.Count > 0 => _l.Get(
-                fellBack.Any(h => h.FallbackAfterLimit) ? StringKeys.NoticeStratzLimited : StringKeys.NoticeStratzFallback),
+            _ when stratzExpected && fellBack.Any(h => h.FallbackAfterLimit) => _l.Get(StringKeys.NoticeStratzLimited),
+            _ when stratzExpected && stratzDown => _l.Get(StringKeys.NoticeStratzFallback),
             TrackerStatus.WaitingForPlayers when _rows.Count == 0 => _l.Get(StringKeys.NoticeWaitingForPlayers),
             _ => null,
         };

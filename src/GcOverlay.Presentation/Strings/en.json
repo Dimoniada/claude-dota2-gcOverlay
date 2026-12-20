@@ -93,7 +93,7 @@
   "notice.steamKeyRejected": "Steam rejected the Steam Web API key: check it in Options",
   "notice.steamLimited": "Steam limit reached for this key, retrying",
   "notice.dailyLimit": "{0} daily limit reached: add an {0} key in Options, or try again tomorrow",
-  "notice.feedPortTaken": "Port {0} is used by another program: close it and restart gcOverlay",
+  "notice.feedPortTaken": "Port {0} is blocked by another program or by Windows: close that program and restart gcOverlay, or restart Windows",
   "notice.waitingForPlayers": "Players appear right after picks",
 
   "overlay.close": "Close",

@@ -159,7 +159,7 @@ public class OptionsViewModelTests
 
         vm.FeedPortTaken = 52790;
 
-        Assert.Equal("Port 52790 is used by another program: close it and restart gcOverlay", vm.FeedProblemText);
+        Assert.Equal("Port 52790 is blocked by another program or by Windows: close that program and restart gcOverlay, or restart Windows", vm.FeedProblemText);
     }
 
     [Fact]

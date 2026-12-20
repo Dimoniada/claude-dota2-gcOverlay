@@ -393,16 +393,28 @@ public class OverlayViewModelTests
     }
 
     [Fact]
-    public void Stratz_fallback_notice_when_history_came_from_opendota()
+    public void Stratz_fallback_notice_when_every_history_came_from_opendota()
     {
         _settings.Apply(_settings.Current with { HistorySite = HistorySite.Stratz, StratzToken = "token" });
         _vm.OnRoster(SpectatorRoster());
 
-        _vm.OnStats(Stats(2002u, history: History(2002u, [], provider: HistoryProvider.Stratz)));
-        Assert.Null(_vm.Notice);
-
+        _vm.OnStats(Stats(2002u, history: History(2002u, [], provider: HistoryProvider.OpenDota)));
         _vm.OnStats(Stats(2003u, history: History(2003u, [], provider: HistoryProvider.OpenDota)));
+
         Assert.Equal("STRATZ unavailable, using OpenDota", _vm.Notice);
+    }
+
+    [Fact]
+    public void One_player_from_opendota_does_not_say_stratz_is_unavailable()
+    {
+        // STRATZ gave nothing for one player, who then came from OpenDota; the others came from STRATZ.
+        _settings.Apply(_settings.Current with { HistorySite = HistorySite.Stratz, StratzToken = "token" });
+        _vm.OnRoster(SpectatorRoster());
+
+        _vm.OnStats(Stats(2002u, history: History(2002u, [], provider: HistoryProvider.Stratz)));
+        _vm.OnStats(Stats(2003u, history: History(2003u, [], provider: HistoryProvider.OpenDota)));
+
+        Assert.Null(_vm.Notice);
     }
 
     [Fact]
@@ -439,7 +451,7 @@ public class OverlayViewModelTests
 
         _vm.OnFeedPortTaken(52790);
 
-        Assert.Equal("Port 52790 is used by another program: close it and restart gcOverlay", _vm.Notice);
+        Assert.Equal("Port 52790 is blocked by another program or by Windows: close that program and restart gcOverlay, or restart Windows", _vm.Notice);
     }
 
     [Fact]

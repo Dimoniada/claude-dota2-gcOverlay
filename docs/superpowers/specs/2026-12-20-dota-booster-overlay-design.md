@@ -246,7 +246,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 - **Without a STRATZ token, the app still works.** The performance column falls back to OpenDota's benchmark percentile, which compares against everyone on that hero, not just the same rank. The column header then changes to "vs same hero".
   - **How (Claude's call, changed while writing Plan 2):** the app asks OpenDota for each hero's benchmark table (`/benchmarks?hero_id=…`) once and keeps it in memory while the app runs. Each game's GPM, XPM, kills, last hits and hero damage per minute are placed in that table, and the five percentiles are averaged.
   - An earlier draft asked for one call per match. That is about 90 calls for 9 players, far over the call budget, which is why it was limited to the 10 most recent games. Benchmark tables cost one call per distinct hero, and every analyzed game gets a value. A game shows "—" only if its hero's table can't be loaded.
-- **If STRATZ fails (Claude's call):** if STRATZ refuses or errors, the app gets the games from OpenDota instead. The overlay then shows "STRATZ unavailable, using OpenDota", and the header reads "vs same hero". STRATZ blocks requests without a token, so its fields can only be checked with the owner's token during the manual tests.
+- **If STRATZ fails (Claude's call):** if STRATZ refuses or errors, the app gets the games from OpenDota instead. The overlay then shows "STRATZ unavailable, using OpenDota", and the header reads "vs same hero". That notice appears only when every loaded player came from OpenDota, since a STRATZ outage fails the whole request. When STRATZ gives nothing for one player, only that player is retried, 30 s later, from OpenDota, and no notice appears. A STRATZ limit is always named ("STRATZ limit reached, using OpenDota"). STRATZ blocks requests without a token, so its fields can only be checked with the owner's token during the manual tests.
 - **Detecting hidden match data (Claude's call):** OpenDota marks it with `profile.fh_unavailable`, and STRATZ with `steamAccount.isAnonymous`.
 - **Lock rules (Claude's call):**
   - The Steam icon is locked when the Steam profile is not public.
@@ -334,7 +334,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - Tells the user to switch Dota to Borderless Window.
   - Explains where to get each key.
   - Has a button that installs the GSI config file. It finds Dota through Steam's registry entry and `libraryfolders.vdf`. If Dota is missing it shows an error, and the user can choose the folder by hand.
-- **GSI:** the app receives GSI messages on `127.0.0.1` with a fixed port (configurable). It checks the auth token from its config file. Receiving must not need admin rights.
+- **GSI:** the app receives GSI messages on `127.0.0.1` with a fixed port (configurable). It checks the auth token from its config file. Receiving must not need admin rights. If the port can't be used, because another program has it or Windows reserved it (Hyper-V, WSL2 and Docker reserve blocks of ports above 49152), the overlay's first notice and a red line under "Dota 2 game data feed" in Options say "Port 52790 is blocked by another program or by Windows: close that program and restart gcOverlay, or restart Windows".
 
 ### 6.6 Language system (prepared in v1.0, more languages in v1.1)
 
