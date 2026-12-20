@@ -170,7 +170,7 @@
                     <Border Background="{StaticResource TrackBrush}" CornerRadius="3" />
                     <Border HorizontalAlignment="Left" CornerRadius="3"
                             Width="{Binding PerformancePct, Converter={StaticResource PercentToWidth}, ConverterParameter=110}"
-                            Background="{Binding PerformanceGood, Converter={StaticResource WinBrushConverter}}" />
+                            Background="{Binding PerformanceColor}" />
                     <TextBlock Text="{Binding Performance}" Foreground="White" FontSize="11" FontWeight="SemiBold"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>

@@ -138,14 +138,14 @@ public class PlayerRowViewModelTests
     }
 
     [Fact]
-    public void Performance_good_at_50_and_above()
+    public void Each_bar_takes_the_color_of_its_value()
     {
         var row = Row();
 
-        row.Update(Stats(1002u, history: History(1002u, [Game(100, won: true, perf: 50), Game(101, won: true, perf: 49)])), HistorySite.Dotabuff, Names);
+        row.Update(Stats(1002u, history: History(1002u, [Game(100, won: true, perf: 100), Game(101, won: true, perf: 0)])), HistorySite.Dotabuff, Names);
 
-        Assert.True(row.Games[0].PerformanceGood);
-        Assert.False(row.Games[1].PerformanceGood);
+        Assert.Equal("#1FAE4B", row.Games[0].PerformanceColor);
+        Assert.Equal("#B02A20", row.Games[1].PerformanceColor);
     }
 
     [Fact]

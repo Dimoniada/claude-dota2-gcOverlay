@@ -191,7 +191,7 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         Gpm: g.Gpm.ToString(CultureInfo.InvariantCulture),
         PerformancePct: g.PerformancePct,
         Performance: g.PerformancePct is { } p ? string.Create(CultureInfo.InvariantCulture, $"{p}%") : "—",
-        PerformanceGood: g.PerformancePct >= 50,
+        PerformanceColor: PerformanceScale.ColorOf(g.PerformancePct),
         Party: _l.Get(g.PartyId is not null || g.PartySize > 1 ? StringKeys.DetailsInParty : StringKeys.DetailsSolo),
         LinkText: SiteLinks.SiteName(site),
         LinkUrl: SiteLinks.Match(site, g.MatchId));

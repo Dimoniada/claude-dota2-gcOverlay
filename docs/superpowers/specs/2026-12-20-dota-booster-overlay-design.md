@@ -37,7 +37,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
    - Header: hero, nickname, the three icons, both badges, and a short "why" text for the scores.
    - For a public profile, one line per analyzed game: when (ranked games marked with a trophy), hero, result, K/D/A, GPM, performance compared with players on the same hero at the same rank, party (solo / with whom), and a match link. More than 10 lines scroll inside the list.
      - **Performance column (owner):** the percentage first, then its bar ("19% ▬▬"), with no "better than" text. The column header ("vs same hero and rank") explains the number.
-     - **Bar colors (owner):** two colors split at 50%. Green (the win-square green) means 50% and above, and red (the loss-square red) means below 50%. Exactly 50% counts as green.
+     - **Bar colors (owner, 2026-12-20):** one solid color per bar, blended evenly by its value between these anchors: 0% deep red #B02A20, 30% red #E05252, 50% amber #D4931F, 70% green #6FBF4A, 100% vivid green #1FAE4B (`PerformanceScale`).
      - **Match link (owner):** it opens the match on the site chosen in options under "Game history data source" (Dotabuff, OpenDota or STRATZ; default Dotabuff). The link text is that site's name.
    - For a hidden profile, an "investigation" table instead of games (see 6.3).
    - The list stays open while the key is held, also while the mouse moves into it. Releasing the key closes it.

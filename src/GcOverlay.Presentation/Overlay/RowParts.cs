@@ -54,7 +54,7 @@ public sealed record SiteLinkViewModel(string Site, string Url, bool Locked);
 
 /// <summary>One analyzed game in the details list.</summary>
 /// <param name="Performance">"19%", or "—" when unknown.</param>
-/// <param name="PerformanceGood">True at 50% and above (green bar), false below (red bar).</param>
+/// <param name="PerformanceColor">The bar's color, "#RRGGBB" from <see cref="PerformanceScale"/>; null when unknown.</param>
 public sealed record GameLineViewModel(
     string When,
     bool IsRanked,
@@ -64,7 +64,7 @@ public sealed record GameLineViewModel(
     string Gpm,
     int? PerformancePct,
     string Performance,
-    bool PerformanceGood,
+    string? PerformanceColor,
     string Party,
     string LinkText,
     string LinkUrl);
