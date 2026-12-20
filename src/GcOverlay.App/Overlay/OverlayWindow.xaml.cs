@@ -27,6 +27,9 @@ public partial class OverlayWindow : Window
     private readonly DispatcherTimer _poll;
     private const int LeftButton = 0x01;
     private bool _leftWasDown;
+
+    /// <summary>True while Options records a new key: that press must not also toggle the overlay. Set by the app.</summary>
+    public Func<bool> RecordingKey { get; set; } = () => false;
     private IntPtr _hwnd;
 
     public OverlayWindow(OverlayViewModel vm, ISettingsService settings, ILocalizer l)
@@ -44,7 +47,8 @@ public partial class OverlayWindow : Window
         _settings = settings;
         DataContext = vm;
 
-        _keys = new HotkeyWatcher(new AsyncKeyStateReader(), () => DebugSwitches.Sample || DotaWindow.IsForeground());
+        _keys = new HotkeyWatcher(new AsyncKeyStateReader(), () => DebugSwitches.Sample
+            || HotkeyGate.Allows(DotaWindow.IsForeground(), DotaWindow.OwnWindowIsForeground(), RecordingKey()));
         _keys.ShowPressed += vm.OnShowHotkey;
         _keys.EscPressed += vm.OnEsc;
 

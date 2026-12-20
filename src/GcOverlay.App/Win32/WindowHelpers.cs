@@ -43,6 +43,13 @@ internal static class DotaWindow
     private static uint _lastPid;
     private static bool _lastPidIsDota;
 
+    /// <summary>True when the foreground window is one of gcOverlay's own (the Options window).</summary>
+    public static bool OwnWindowIsForeground()
+    {
+        NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out var pid);
+        return pid == (uint)Environment.ProcessId;
+    }
+
     /// <summary>True when the foreground window belongs to dota2.exe (cheap enough for 30 calls a second).</summary>
     public static bool IsForeground()
     {

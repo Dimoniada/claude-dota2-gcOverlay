@@ -66,6 +66,18 @@ public class OptionsViewModelTests
     }
 
     [Fact]
+    public void Knows_the_show_hotkey_so_options_can_skip_its_focus_move()
+    {
+        var vm = NewVm();
+
+        Assert.True(vm.IsShowHotkey(new KeyCombo(false, true, false, 0x09)));
+        Assert.False(vm.IsShowHotkey(new KeyCombo(false, false, false, 0x09)));
+
+        _settings.Apply(_settings.Current with { ShowHotkey = new KeyCombo(true, false, false, 0x4F) });
+        Assert.True(vm.IsShowHotkey(new KeyCombo(true, false, false, 0x4F)));
+    }
+
+    [Fact]
     public void Size_and_opacity_apply_immediately()
     {
         var vm = NewVm();

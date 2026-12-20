@@ -96,6 +96,14 @@ public partial class OptionsWindow : Window
             return;
         }
 
+        // The show hotkey toggles the overlay (read globally by the overlay); here it must not also move focus.
+        var held = Keyboard.Modifiers;
+        if (!IsModifier(key) && _vm.IsShowHotkey(new KeyCombo(held.HasFlag(ModifierKeys.Control), held.HasFlag(ModifierKeys.Shift), held.HasFlag(ModifierKeys.Alt), VirtualKey(key))))
+        {
+            e.Handled = true;
+            return;
+        }
+
         base.OnPreviewKeyDown(e);
     }
 

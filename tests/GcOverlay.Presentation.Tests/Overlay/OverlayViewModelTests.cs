@@ -437,6 +437,46 @@ public class OverlayViewModelTests
     }
 
     [Fact]
+    public void Hotkey_hides_and_shows_the_preview_while_options_are_open()
+    {
+        _vm.BeginOptionsPreview();
+
+        _vm.OnShowHotkey();
+        Assert.False(_vm.Visible);
+
+        _vm.OnShowHotkey();
+        Assert.True(_vm.Visible);
+        Assert.True(_vm.Clickable);
+    }
+
+    [Fact]
+    public void Closing_options_puts_the_overlay_back_as_it_was_before()
+    {
+        _vm.BeginOptionsPreview();
+        _vm.OnShowHotkey();
+
+        _vm.EndOptionsPreview();
+
+        Assert.False(_vm.Visible);
+    }
+
+    [Fact]
+    public void Overlay_that_let_clicks_through_does_so_again_after_options()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        Assert.True(_vm.Visible);
+        Assert.False(_vm.Clickable);
+
+        _vm.BeginOptionsPreview();
+        _vm.OnShowHotkey();
+        _vm.OnShowHotkey();
+        _vm.EndOptionsPreview();
+
+        Assert.True(_vm.Visible);
+        Assert.False(_vm.Clickable);
+    }
+
+    [Fact]
     public void Options_preview_keeps_real_roster()
     {
         _vm.OnRoster(SpectatorRoster());

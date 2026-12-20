@@ -111,6 +111,9 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(DetailsKeyText))]
     public partial bool CapturingDetailsKey { get; set; }
 
+    /// <summary>True for the current show hotkey: Options lets the overlay toggle and skips its own focus move (Shift+Tab).</summary>
+    public bool IsShowHotkey(KeyCombo pressed) => pressed == _settings.Current.ShowHotkey;
+
     public string ShowHotkeyText => CapturingShowHotkey ? _l.Get(StringKeys.OptionsPressKeys) : KeyNames.Format(_settings.Current.ShowHotkey);
 
     public string DetailsKeyText => CapturingDetailsKey ? _l.Get(StringKeys.OptionsPressKeys) : KeyNames.Key(_settings.Current.DetailsKey);

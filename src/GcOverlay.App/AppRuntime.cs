@@ -130,6 +130,11 @@ public sealed class AppRuntime(
         _optionsWindow.Closed += (_, _) =>
         {
             overlay.EndOptionsPreview();
+            if (_overlayWindow is { } overlayWindow)
+            {
+                overlayWindow.RecordingKey = () => false;
+            }
+
             vm.Dispose();
             _optionsWindow = null;
         };
@@ -148,6 +153,11 @@ public sealed class AppRuntime(
                     }
                 }
             });
+        }
+
+        if (_overlayWindow is { } overlayWindow)
+        {
+            overlayWindow.RecordingKey = () => vm.CapturingShowHotkey || vm.CapturingDetailsKey;
         }
 
         overlay.BeginOptionsPreview();

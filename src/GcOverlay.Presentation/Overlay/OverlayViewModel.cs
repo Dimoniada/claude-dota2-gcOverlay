@@ -32,6 +32,8 @@ public sealed partial class OverlayViewModel : ObservableObject
     private PlayerRowViewModel? _clickedRow;
     private bool _previewing;
     private bool _visibleBeforePreview;
+    private bool _openedByHotkeyBeforePreview;
+    private bool _autoShownBeforePreview;
 
     public OverlayViewModel(ISettingsService settings, HeroCatalog heroes, ILocalizer l, TimeProvider time)
     {
@@ -85,9 +87,13 @@ public sealed partial class OverlayViewModel : ObservableObject
     [ObservableProperty]
     public partial double OverlayOpacity { get; set; }
 
+    /// <summary>
+    /// Shows or hides the overlay. While Options is open it hides and shows the preview too; closing Options then puts
+    /// the overlay back as it was before (owner, 2026-12-20).
+    /// </summary>
     public void OnShowHotkey()
     {
-        if (Visible && !_previewing)
+        if (Visible)
         {
             Hide();
         }
@@ -262,6 +268,8 @@ public sealed partial class OverlayViewModel : ObservableObject
 
         _previewing = true;
         _visibleBeforePreview = Visible;
+        _openedByHotkeyBeforePreview = _openedByHotkey;
+        _autoShownBeforePreview = _autoShown;
         if (_roster is null)
         {
             ShowSamples();
@@ -286,6 +294,8 @@ public sealed partial class OverlayViewModel : ObservableObject
         }
 
         Visible = _visibleBeforePreview;
+        _openedByHotkey = _openedByHotkeyBeforePreview;
+        _autoShown = _autoShownBeforePreview;
         UpdateClickable();
     }
 
