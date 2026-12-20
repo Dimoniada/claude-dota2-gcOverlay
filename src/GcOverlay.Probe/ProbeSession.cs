@@ -27,6 +27,7 @@ public sealed partial class ProbeSession(
     private readonly HashSet<ulong> _consoleServers = [];
     private ulong? _ownSteamId;
     private ulong? _serverId;
+    private bool _serverFromSummary;
     private DateTimeOffset _nextSummary = DateTimeOffset.MinValue;
     private DateTimeOffset _nextRealtime = DateTimeOffset.MinValue;
     private string? _lastGameState;
@@ -91,7 +92,7 @@ public sealed partial class ProbeSession(
             {
                 if (SteamIds.TryParseBracketed(match.Value, out var serverId) && _consoleServers.Add(serverId))
                 {
-                    SetServer(serverId);
+                    SetServer(serverId, fromSummary: false);
                 }
             }
         }
@@ -117,11 +118,11 @@ public sealed partial class ProbeSession(
             Record("steam.summary", summary?.RawJson ?? "null");
             if (summary?.GameServerSteamId is { } serverId)
             {
-                SetServer(serverId);
+                SetServer(serverId, fromSummary: true);
             }
             else if (summary is not null)
             {
-                ClearServer(); // Steam says the match is over: stop asking about that server
+                ClearSummaryServer();
             }
         }
         catch (Exception e) when (e is SteamApiException or HttpRequestException)
@@ -154,7 +155,7 @@ public sealed partial class ProbeSession(
         }
     }
 
-    private void SetServer(ulong serverId)
+    private void SetServer(ulong serverId, bool fromSummary)
     {
         lock (_gate)
         {
@@ -163,15 +164,24 @@ public sealed partial class ProbeSession(
                 _serverId = serverId;
                 _nextRealtime = DateTimeOffset.MinValue;
             }
+
+            _serverFromSummary = fromSummary;
         }
     }
 
-    private void ClearServer()
+    /// <summary>
+    /// Steam's summary no longer shows a game server, so the match it reported is over: stop asking about it.
+    /// A server found in console.log is kept, because the summary may never show one (that is why the console is read).
+    /// </summary>
+    private void ClearSummaryServer()
     {
         lock (_gate)
         {
-            _serverId = null;
-            _consoleServers.Clear();
+            if (_serverFromSummary)
+            {
+                _serverId = null;
+                _serverFromSummary = false;
+            }
         }
     }
 

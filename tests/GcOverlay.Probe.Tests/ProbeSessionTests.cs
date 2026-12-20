@@ -153,6 +153,39 @@ public class ProbeSessionTests
         Assert.Equal([ServerId], steam.RealtimeCalls);
     }
 
+    [Fact]
+    public async Task Console_server_keeps_being_polled_when_summary_shows_no_server()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "gco-probe-console-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var path = Path.Combine(dir, "console.log");
+            File.WriteAllText(path, "");
+            var steam = new FakeSteam();
+            for (var i = 0; i < 5; i++)
+            {
+                steam.Summaries.Enqueue(() => FakeSteam.InGame() with { GameServerSteamId = null });
+            }
+
+            var session = NewSession(steam, new ConsoleLogTailer(path));
+            session.OnGsiPayload(OwnPlayerGsi);
+            File.AppendAllText(path, "Connecting to [A:1:123:1]\n");
+
+            for (var second = 1; second <= 21; second++)
+            {
+                await TickAfter(session, 1);
+            }
+
+            Assert.Equal(5, steam.SummaryCalls);
+            Assert.Equal([ServerId, ServerId, ServerId], steam.RealtimeCalls);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
     private static string Gsi(string matchId, string state, int clock) =>
         $"{{\"map\":{{\"matchid\":\"{matchId}\",\"game_state\":\"{state}\",\"clock_time\":{clock}}},"
         + "\"player\":{\"steamid\":\"76561197960287930\"}}";
