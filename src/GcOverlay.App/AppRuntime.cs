@@ -1,0 +1,286 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using GcOverlay.App.FirstRun;
+using GcOverlay.App.Options;
+using GcOverlay.App.Overlay;
+using GcOverlay.Core.Dota;
+using GcOverlay.Core.Gsi;
+using GcOverlay.Core.Localization;
+using GcOverlay.Core.Match;
+using GcOverlay.Core.Settings;
+using GcOverlay.Core.Stats;
+using GcOverlay.Core.Stats.OpenDota;
+using GcOverlay.Core.Steam;
+using GcOverlay.Core.Support;
+using GcOverlay.Core.Updates;
+using GcOverlay.Presentation;
+using GcOverlay.Presentation.FirstRun;
+using GcOverlay.Presentation.Options;
+using GcOverlay.Presentation.Overlay;
+using Microsoft.Extensions.Logging;
+
+namespace GcOverlay.App;
+
+/// <summary>
+/// Wires the running app together; holds no rules of its own. Everything that touches view-models runs on the UI
+/// thread: GSI payloads are marshalled there, and the 1-second tick runs there.
+/// </summary>
+public sealed class AppRuntime(
+    SettingsService settings,
+    IStartupRegistration startup,
+    ILocalizer l,
+    IRegistryReader registry,
+    FeedInstaller feed,
+    GsiListener listener,
+    MatchTracker tracker,
+    MatchStatsLoader loader,
+    IOpenDotaApi openDota,
+    HeroCatalog heroes,
+    IUpdateService updates,
+    SupportLinksProvider supportProvider,
+    OverlayViewModel overlay,
+    SessionState session,
+    TimeProvider time,
+    ILogger<AppRuntime> logger) : IDisposable
+{
+    private readonly Dispatcher _ui = Application.Current.Dispatcher;
+    private readonly CancellationTokenSource _stopping = new();
+    private DispatcherTimer? _timer;
+    private TrayIcon? _tray;
+    private OverlayWindow? _overlayWindow;
+    private OptionsWindow? _optionsWindow;
+    private CancellationTokenSource? _loadCts;
+    private MatchRoster? _loadedRoster;
+    private ServerIdWatcher? _watcher;
+    private (uint Account, string Steam)? _watcherKey;
+    private SupportLinks _support = supportProvider.LoadBundled();
+    private bool _ticking;
+
+    public void Start(bool showOptions)
+    {
+        _tray = new TrayIcon(l, ShowOptions, overlay.OnShowHotkey, Quit);
+        _overlayWindow = new OverlayWindow(overlay, settings, l);
+        _overlayWindow.OpenUrl += Browser.Open;
+
+        tracker.RosterChanged += OnRoster;
+        tracker.PhaseChanged += overlay.OnPhase;
+        tracker.StatusChanged += overlay.OnTrackerStatus;
+        tracker.MatchEnded += OnMatchEnded;
+        settings.Changed += OnSettingsChanged;
+        listener.PayloadReceived += payload =>
+        {
+            if (GsiParser.TryParse(payload, out var snapshot))
+            {
+                _ui.BeginInvoke(() => OnGsi(snapshot));
+            }
+        };
+
+        try
+        {
+            listener.Start();
+        }
+        catch (GsiListenerException e)
+        {
+            logger.LogError("Game data feed can't start: {Message}", e.Message);
+        }
+
+        _timer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, async (_, _) => await TickAsync(), _ui);
+        _timer.Start();
+        _ = RefreshAtStartAsync();
+
+        if (settings.IsFirstRun)
+        {
+            ShowFirstRun();
+        }
+        else if (showOptions)
+        {
+            ShowOptions();
+        }
+
+        logger.LogInformation("Dota2 gcOverlay {Version} started", AppVersion.Current);
+    }
+
+    public void ShowOptions()
+    {
+        if (_optionsWindow is not null)
+        {
+            _optionsWindow.Activate();
+            return;
+        }
+
+        var vm = new OptionsViewModel(settings, startup, updates, feed, _support, l, time, action => _ui.Invoke(action));
+        vm.OpenUrl += Browser.Open;
+        _optionsWindow = new OptionsWindow(vm, l);
+        _optionsWindow.Closed += (_, _) =>
+        {
+            overlay.EndOptionsPreview();
+            vm.Dispose();
+            _optionsWindow = null;
+        };
+        overlay.BeginOptionsPreview();
+        _optionsWindow.Show();
+        _optionsWindow.Activate();
+    }
+
+    public void Dispose()
+    {
+        _stopping.Cancel();
+        _timer?.Stop();
+        _loadCts?.Cancel();
+        listener.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(2));
+        _tray?.Dispose();
+        _overlayWindow?.Close();
+    }
+
+    private void ShowFirstRun()
+    {
+        var vm = new FirstRunViewModel(feed, l);
+        vm.OpenUrl += Browser.Open;
+        var window = new FirstRunWindow(vm, l);
+        window.Closed += (_, _) => ShowOptions();
+        window.Show();
+        window.Activate();
+    }
+
+    private void Quit() => Application.Current.Shutdown();
+
+    private void OnGsi(GsiSnapshot snapshot)
+    {
+        if (snapshot.OwnSteamId64 is { } own)
+        {
+            session.OwnAccountId = SteamIds.ToAccountId(own);
+        }
+
+        tracker.OnGsi(snapshot);
+    }
+
+    private async Task TickAsync()
+    {
+        if (_ticking)
+        {
+            return;
+        }
+
+        _ticking = true;
+        try
+        {
+            tracker.OnServerId(Watcher()?.Poll());
+            await tracker.TickAsync(_stopping.Token);
+            overlay.Tick();
+        }
+        catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
+        {
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Tick failed");
+        }
+        finally
+        {
+            _ticking = false;
+        }
+    }
+
+    /// <summary>Created once the own account and Steam's folder are known; recreated if the account changes.</summary>
+    private ServerIdWatcher? Watcher()
+    {
+        var account = session.OwnAccountId ?? registry.ReadActiveUserAccountId();
+        var steam = registry.ReadSteamPath();
+        if (account is not { } acc || steam is null)
+        {
+            return null;
+        }
+
+        steam = Path.GetFullPath(steam);
+        if (_watcherKey != (acc, steam))
+        {
+            var dota = feed.DotaFolder();
+            var console = dota is null ? null : new ConsoleLogTailer(ConsoleLogTailer.DefaultPath(dota));
+            _watcher = new ServerIdWatcher(ReconnectFile.PathFor(steam, acc), console, time);
+            _watcherKey = (acc, steam);
+        }
+
+        return _watcher;
+    }
+
+    private void OnRoster(MatchRoster roster)
+    {
+        overlay.OnRoster(roster);
+        var sameLoad = _loadedRoster is not null
+            && _loadedRoster.MatchId == roster.MatchId
+            && _loadedRoster.Players.Select(p => p.AccountId).Order().SequenceEqual(roster.Players.Select(p => p.AccountId).Order());
+        if (!sameLoad)
+        {
+            StartLoad(roster);
+        }
+    }
+
+    private void OnMatchEnded()
+    {
+        _loadCts?.Cancel();
+        _loadedRoster = null;
+        overlay.OnMatchEnded();
+    }
+
+    private void StartLoad(MatchRoster roster)
+    {
+        _loadCts?.Cancel();
+        var cts = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
+        _loadCts = cts;
+        _loadedRoster = roster;
+        var current = settings.Current;
+        var request = new LoadRequest(roster, current.GamesToAnalyze, current.HistorySite, current.StratzToken.Length > 0);
+        var progress = new Progress<PlayerStats>(overlay.OnStats);
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await loader.LoadAsync(request, progress, cts.Token);
+            }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested)
+            {
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, "Loading player stats failed");
+            }
+        });
+    }
+
+    private void OnSettingsChanged(AppSettings old, AppSettings next)
+    {
+        var reload = old.GamesToAnalyze != next.GamesToAnalyze
+            || old.HistorySite != next.HistorySite
+            || old.SteamApiKey != next.SteamApiKey
+            || old.StratzToken != next.StratzToken
+            || old.OpenDotaKey != next.OpenDotaKey;
+        if (reload && _loadedRoster is { } roster)
+        {
+            StartLoad(roster);
+        }
+    }
+
+    private async Task RefreshAtStartAsync()
+    {
+        try
+        {
+            heroes.Replace(await openDota.GetHeroNamesAsync(_stopping.Token));
+        }
+        catch (StatsApiException e)
+        {
+            logger.LogInformation("Hero names not refreshed: {Message}", e.Message);
+        }
+
+        _support = await supportProvider.RefreshAsync(_support, _stopping.Token);
+
+        if (settings.Current.Autoupdate)
+        {
+            var check = await updates.CheckAsync(_stopping.Token);
+            if (check is { Status: UpdateStatus.Available, Latest: { } latest })
+            {
+                _tray?.ShowBalloon(l.Get(StringKeys.TrayUpdateAvailable, latest.ToString()));
+            }
+        }
+    }
+}

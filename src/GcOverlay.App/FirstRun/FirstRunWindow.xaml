@@ -1,0 +1,9 @@
+<Window x:Class="GcOverlay.App.FirstRun.FirstRunWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="560" SizeToContent="Height" WindowStartupLocation="CenterScreen" Background="#161b21">
+    <StackPanel Margin="16">
+        <TextBlock Text="{Binding BorderlessText}" Foreground="White" TextWrapping="Wrap" />
+        <Button x:Name="DoneButton" Width="84" Height="30" HorizontalAlignment="Right" Margin="0,16,0,0" Command="{Binding DoneCommand}" />
+    </StackPanel>
+</Window>

@@ -1,0 +1,88 @@
+using GcOverlay.Core.Gsi;
+using GcOverlay.Presentation.FirstRun;
+using static GcOverlay.Presentation.Tests.TestData;
+
+namespace GcOverlay.Presentation.Tests.FirstRun;
+
+public class FirstRunViewModelTests
+{
+    private sealed class FakeFeed(FeedStatus status) : IFeedInstaller
+    {
+        public FeedStatus Current { get; private set; } = status;
+
+        public string? InstalledTo { get; private set; }
+
+        public FeedStatus Status() => Current;
+
+        public FeedStatus Reinstall() => Current = Current == FeedStatus.DotaNotFound ? FeedStatus.DotaNotFound : FeedStatus.Installed;
+
+        public FeedStatus InstallTo(string dotaFolder)
+        {
+            InstalledTo = dotaFolder;
+            return Current = FeedStatus.Installed;
+        }
+
+        public bool? CondebugActive() => null;
+    }
+
+    [Fact]
+    public void Texts_explain_borderless_and_keys()
+    {
+        var vm = new FirstRunViewModel(new FakeFeed(FeedStatus.NotInstalled), English);
+
+        Assert.Equal("Set Dota 2 to Borderless Window: Settings → Video → Display mode", vm.BorderlessText);
+        Assert.Contains("Steam Web API key", vm.KeysText);
+    }
+
+    [Fact]
+    public void Install_feed_updates_status()
+    {
+        var vm = new FirstRunViewModel(new FakeFeed(FeedStatus.NotInstalled), English);
+        Assert.Equal("Not installed", vm.FeedStatusText);
+        Assert.False(vm.RestartDotaVisible);
+
+        vm.InstallFeedCommand.Execute(null);
+
+        Assert.Equal("Installed", vm.FeedStatusText);
+        Assert.True(vm.RestartDotaVisible);
+    }
+
+    [Fact]
+    public void Dota_not_found_offers_choose_folder()
+    {
+        var vm = new FirstRunViewModel(new FakeFeed(FeedStatus.DotaNotFound), English);
+
+        Assert.True(vm.DotaNotFound);
+        Assert.Equal("Dota 2 not found", vm.FeedStatusText);
+    }
+
+    [Fact]
+    public void Choose_folder_installs_there()
+    {
+        var feed = new FakeFeed(FeedStatus.DotaNotFound);
+        var vm = new FirstRunViewModel(feed, English);
+
+        vm.ChooseFolderCommand.Execute(@"E:\Games\dota 2 beta");
+
+        Assert.Equal(@"E:\Games\dota 2 beta", feed.InstalledTo);
+        Assert.False(vm.DotaNotFound);
+        Assert.Equal("Installed", vm.FeedStatusText);
+    }
+
+    [Fact]
+    public void Links_are_the_documented_urls()
+    {
+        var vm = new FirstRunViewModel(new FakeFeed(FeedStatus.Installed), English);
+        var opened = new List<string>();
+        var closed = 0;
+        vm.OpenUrl += opened.Add;
+        vm.RequestClose += () => closed++;
+
+        vm.OpenSteamKeyPageCommand.Execute(null);
+        vm.OpenStratzPageCommand.Execute(null);
+        vm.DoneCommand.Execute(null);
+
+        Assert.Equal(["https://steamcommunity.com/dev/apikey", "https://stratz.com/api"], opened);
+        Assert.Equal(1, closed);
+    }
+}
