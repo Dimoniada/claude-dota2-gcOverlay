@@ -9,8 +9,9 @@ obj/
 artifacts/
 TestResults/
 
-# Probe recordings (contain other players' public IDs)
+# Probe recordings (contain other players' public IDs) — never commit
 *.jsonl
+recordings/
 
 # Plan-execution scratch space
 .superpowers/
