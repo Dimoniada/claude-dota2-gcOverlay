@@ -62,7 +62,7 @@ Set Dota to **Borderless window** (Settings → Video → Display mode). Restart
 ## 6. Tray
 
 - [ ] The tray icon is the brown GraphCapture-style icon.
-- [ ] Its menu has **Options**, **Show or hide overlay** and **Quit**, and each works.
+- [ ] Its menu has **Show or hide overlay**, **Options** and **Quit**, in that order, and each works.
 
 ## 7. Uninstall
 

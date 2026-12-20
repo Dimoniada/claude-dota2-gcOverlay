@@ -5,7 +5,7 @@ using Forms = System.Windows.Forms;
 
 namespace GcOverlay.App;
 
-/// <summary>The tray icon and its menu: Options, Show or hide overlay, Quit (design 6.5).</summary>
+/// <summary>The tray icon and its menu: Show or hide overlay, Options, Quit (design 6.5; owner, 2026-12-20).</summary>
 public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
@@ -20,8 +20,8 @@ public sealed class TrayIcon : IDisposable
         _l = l;
         _appName = l.Get(StringKeys.AppName);
         var menu = new Forms.ContextMenuStrip();
-        _options = menu.Items.Add(l.Get(StringKeys.TrayOptions), null, (_, _) => showOptions());
         _toggle = menu.Items.Add(l.Get(StringKeys.TrayToggle), null, (_, _) => toggleOverlay());
+        _options = menu.Items.Add(l.Get(StringKeys.TrayOptions), null, (_, _) => showOptions());
         menu.Items.Add(new Forms.ToolStripSeparator());
         _quit = menu.Items.Add(l.Get(StringKeys.TrayQuit), null, (_, _) => quit());
         DarkTrayMenuRenderer.Apply(menu);
