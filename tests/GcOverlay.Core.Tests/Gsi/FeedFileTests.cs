@@ -1,7 +1,6 @@
 using GcOverlay.Core.Gsi;
-using GcOverlay.Probe;
 
-namespace GcOverlay.Probe.Tests;
+namespace GcOverlay.Core.Tests.Gsi;
 
 public class FeedFileTests : IDisposable
 {

@@ -43,6 +43,17 @@ internal static class JsonRead
     public static int? Int(JsonElement? element, string name) =>
         Long(element, name) is { } v and >= int.MinValue and <= int.MaxValue ? (int)v : null;
 
+    public static bool? Bool(JsonElement? element, string name) =>
+        Child(element, name)?.ValueKind switch
+        {
+            JsonValueKind.True => true,
+            JsonValueKind.False => false,
+            _ => null,
+        };
+
+    public static double? Double(JsonElement? element, string name) =>
+        Child(element, name) is { ValueKind: JsonValueKind.Number } n && n.TryGetDouble(out var v) && double.IsFinite(v) ? v : null;
+
     /// <summary>Parses <paramref name="json"/>; null when it isn't valid JSON.</summary>
     public static JsonDocument? TryParse(string json)
     {

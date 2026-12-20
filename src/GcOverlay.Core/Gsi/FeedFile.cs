@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
-using GcOverlay.Core.Gsi;
 
-namespace GcOverlay.Probe;
+namespace GcOverlay.Core.Gsi;
 
 /// <summary>Installs the GSI config ("game data feed file") and turns file-system failures into one plain sentence.</summary>
 public static class FeedFile
