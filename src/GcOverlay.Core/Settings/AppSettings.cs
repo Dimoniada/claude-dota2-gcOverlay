@@ -24,7 +24,7 @@ public sealed record AppSettings
 
     public int DetailsKey { get; init; } = DefaultDetailsKey;
 
-    public bool AutoShow { get; init; } = true;
+    public bool AutoShow { get; init; }
 
     public int GamesToAnalyze { get; init; } = 10;
 

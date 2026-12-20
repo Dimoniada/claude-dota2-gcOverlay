@@ -45,7 +45,7 @@ Set Dota to **Borderless window** (Settings → Video → Display mode). Restart
 - [ ] Open the overlay with Shift+Tab and click a player: their list opens. Click the same player: it closes. Click one player, then another: the list switches. With a list open, click an empty part of the overlay, then (with a list open again) click in Dota: each closes it. Clicking a link inside the list keeps it open.
 - [ ] With the list open, click the overlay itself: the list stays in front, and Dota stays the active window.
 - [ ] While holding Ctrl, click a match link and a Steam / Dotabuff / OpenDota icon: each opens in your browser.
-- [ ] When the overlay opened by itself (after picks), clicks pass through to the game, and Dota never loses focus.
+- [ ] "Show automatically in game" is off after a fresh install. Turn it on: in your own match the overlay opens by itself after picks, clicks pass through to the game, and Dota never loses focus.
 - [ ] The overlay is as wide as the Options window and has the same rounded corners.
 
 ## 4. Your own match

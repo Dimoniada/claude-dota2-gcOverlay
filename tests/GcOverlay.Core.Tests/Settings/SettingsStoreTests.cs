@@ -32,7 +32,7 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal("en", s.Language);
         Assert.Equal(new KeyCombo(false, true, false, 0x09), s.ShowHotkey);
         Assert.Equal(0x11, s.DetailsKey);
-        Assert.True(s.AutoShow);
+        Assert.False(s.AutoShow);
         Assert.Equal((10, 100, 92), (s.GamesToAnalyze, s.SizePercent, s.OpacityPercent));
         Assert.Equal(HistorySite.Dotabuff, s.HistorySite);
         Assert.True(s.Autoupdate);
@@ -107,7 +107,7 @@ public class SettingsStoreTests : IDisposable
 
         Assert.Equal(HistorySite.Dotabuff, settings.HistorySite);
         Assert.Equal(10, settings.GamesToAnalyze);
-        Assert.True(settings.AutoShow);
+        Assert.False(settings.AutoShow);
         Assert.Equal("key", settings.SteamApiKey);
     }
 

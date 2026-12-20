@@ -12,7 +12,12 @@ public class OverlayViewModelTests
     private readonly FakeSettingsService _settings = new();
     private readonly OverlayViewModel _vm;
 
-    public OverlayViewModelTests() => _vm = new OverlayViewModel(_settings, Heroes, English, new FakeTimeProvider(Now));
+    public OverlayViewModelTests()
+    {
+        // These tests cover automatic showing, which is off by default (owner, 2026-12-20); Auto_show_off_keeps_hidden turns it off.
+        _settings.Apply(_settings.Current with { AutoShow = true });
+        _vm = new OverlayViewModel(_settings, Heroes, English, new FakeTimeProvider(Now));
+    }
 
     private static MatchRoster OwnRoster(string matchId = "8000000001") => new(matchId, false, 3,
         Enumerable.Range(0, 10).Select(i => Player((uint)(1001 + i), team: i < 5 ? 3 : 2, slot: i % 5, own: i == 0)).ToList());
