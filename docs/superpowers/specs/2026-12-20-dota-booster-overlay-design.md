@@ -76,6 +76,18 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
      - **STRATZ without a token (Claude's call):** the row shows "Needs a STRATZ token" under its label, in the warning color. Until a token is entered, the app gets games from OpenDota and still opens links on STRATZ.
      - With OpenDota supplying the numbers, the performance column compares only against the same hero, so its header reads "vs same hero" (6.2).
    - **Update:** **"Autoupdate"** checkbox and a separate **"Check for updates..."** button, plus the current version.
+     - **"Support the project" row (owner)**, the last row of the Update section:
+       - A small QR code on the right, on a white square as wide as a standard button (84 × 84 px in the mockup) and lined up with Save.
+       - Under the label: "Scan with your banking app, or" and an "open the payment page ↗" link.
+       - Clicking the QR code or the link opens the payment page in the default browser.
+     - **Where the link and QR code live (owner):** two separate files in git, so either can be replaced without touching code:
+       - `assets/support/support-link.txt` holds the URL, one line (currently an ING payment request).
+       - `assets/support/support-qr.jpg` holds the QR image the owner supplied.
+     - **How the app gets them (Claude's call):**
+       - Both files ship inside the app.
+       - Each time the app starts, it also tries the current copies on GitHub (`raw.githubusercontent.com/Dimoniada/gcOverlay/main/assets/support/...`), so a changed link reaches users without a new release. The copies are kept in memory only (stateless).
+       - If GitHub can't be reached, or the repository doesn't exist yet, the bundled copies are used.
+     - **Plan 2 adds a test** that decodes the QR image and checks that it holds exactly the URL in `support-link.txt`, so the two can't drift apart.
    - **Look (owner, from the options mockup):**
      - The section buttons on the left all have the same size, with each label on one line ("Data sources" must not wrap), so the left panel is a little wider.
      - Text sits in the exact middle, both vertically and horizontally, of buttons (e.g. Cancel, Save), drop-downs (e.g. the "en" language box) and other text boxes.
