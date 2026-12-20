@@ -12,7 +12,7 @@ public sealed class SupportLinksProvider(HttpClient http, string bundledFolder)
     public const string IngLinkFile = "support-link-ing.txt";
     public const string WiseLinkFile = "support-link-wise.txt";
     public const string IngQrFile = "support-qr-ing.jpg";
-    private const string RawBase = "https://raw.githubusercontent.com/Dimoniada/gcOverlay/main/assets/support/";
+    private const string RawBase = "https://raw.githubusercontent.com/Dimoniada/claude-dota2-gcOverlay/main/assets/support/";
 
     public SupportLinks LoadBundled()
     {

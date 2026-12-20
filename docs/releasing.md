@@ -1,40 +1,61 @@
 # Releasing a new version
 
-The only official download is **GitHub Releases of https://github.com/Dimoniada/gcOverlay**. Every published installer
-is signed with the Certum certificate; an unsigned build is for testing only.
+The only official download is **GitHub Releases of https://github.com/Dimoniada/claude-dota2-gcOverlay**. GitHub
+Actions builds every installer from the public code (`.github/workflows/build.yml`). v1.0 is unsigned; code signing
+with the Certum certificate comes in a 1.x update (see the end of this page).
 
 ## Once
 
-1. Create the public repository `Dimoniada/gcOverlay` and push the `main` branch.
+1. Create the public repository `Dimoniada/claude-dota2-gcOverlay` and push the `main` branch.
 2. In the repository: **Settings → General → Releases → Enable release immutability**. Published files and tags then
    cannot be changed, and GitHub signs a proof of each release.
-3. Get the Certum Open Source Code Signing certificate in the cloud (SimplySign), install the SimplySign phone app and
-   SimplySign Desktop on this PC.
 
 ## Each release
 
-1. Set the version (two numbers) in `Directory.Build.props`, `<AppVersion>`, e.g. `1.1`. Commit.
-2. Connect SimplySign Desktop (code from the phone app) and find the certificate's thumbprint:
+1. Set the version (two numbers) in `Directory.Build.props`, `<AppVersion>`, e.g. `1.1`. Commit and push to `main`.
+   The **Build installer** workflow runs all tests and builds `gcOverlay-Setup-<version>.exe`; it is under the run's
+   **Artifacts**, and the run's summary shows its SHA-256.
+2. Tag that commit and push the tag:
 
    ```powershell
-   Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Format-List Subject, Thumbprint
+   git tag v1.1
    ```
-
-3. Build, sign and package:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File build\build-release.ps1 -CertThumbprint <thumbprint>
+   git push origin v1.1
    ```
 
-   The script stops if a test fails or a file is not signed. It prints the installer's SHA-256 at the end.
-4. Tag the commit `v<version>` (e.g. `v1.1`) and push the tag.
-5. On GitHub, draft a release for the tag, attach `artifacts\installer\gcOverlay-Setup-<version>.exe`, paste the
-   SHA-256 into the notes, and publish. GitHub shows the same SHA-256 next to the file.
+   The workflow builds again and creates a **draft** release with the installer and its SHA-256 in the notes. It stops
+   if the tag doesn't match `<AppVersion>`.
+3. On GitHub → **Releases**, open the draft, check it, and click **Publish release**.
 
 Anyone can check a download with the GitHub CLI:
 
 ```powershell
-gh release verify-asset v1.0 .\gcOverlay-Setup-1.0.exe --repo Dimoniada/gcOverlay
+gh release verify-asset v1.0 .\gcOverlay-Setup-1.0.exe --repo Dimoniada/claude-dota2-gcOverlay
 ```
 
-or in File Explorer: right-click the installer → Properties → Digital Signatures shows "Open Source Developer, …".
+## Building on this PC (testing)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build\build-release.ps1
+```
+
+It runs the tests and writes `artifacts\installer\gcOverlay-Setup-<version>.exe`, the same as the workflow.
+
+## Code signing (planned for 1.x)
+
+One Certum certificate signs every file: `gcOverlay.exe`, the installer and the uninstaller. `build-release.ps1`
+already signs when given the certificate: connect SimplySign Desktop (code from the phone app), find the thumbprint
+and pass it.
+
+```powershell
+Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Format-List Subject, Thumbprint
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build\build-release.ps1 -CertThumbprint <thumbprint>
+```
+
+How signing joins the GitHub workflow (signing on this PC, or in the workflow with SimplySign) is decided in 1.x.
+A signed file shows "Open Source Developer, …" under right-click → Properties → Digital Signatures.

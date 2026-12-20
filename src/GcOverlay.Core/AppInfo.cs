@@ -14,5 +14,5 @@ public static class AppInfo
     public static string UserAgent { get; } = $"gcOverlay/{Version}";
 
     /// <summary>The only official home and download page (design: proving a download is genuine).</summary>
-    public const string ProjectUrl = "https://github.com/Dimoniada/gcOverlay";
+    public const string ProjectUrl = "https://github.com/Dimoniada/claude-dota2-gcOverlay";
 }

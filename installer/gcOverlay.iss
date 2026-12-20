@@ -14,7 +14,7 @@
 #define APP_INSTALLER_NAME ("gcOverlay-Setup-" + AppVersion)
 #define APP_UNINSTALLER_NAME ("Uninstaller_" + APP_NAME)
 #define PUBLISHER "Dimoniada"
-#define URL "https://github.com/Dimoniada/gcOverlay"
+#define URL "https://github.com/Dimoniada/claude-dota2-gcOverlay"
 #define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 #define HKCU_UNINSTALLER ("Software\Microsoft\Windows\CurrentVersion\Uninstall\" + APP_ID + "_is1")
 #define SOURCE_DIR "..\artifacts\app"

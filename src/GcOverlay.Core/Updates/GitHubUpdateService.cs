@@ -23,10 +23,10 @@ public interface IUpdateService
     Task InstallAsync(UpdateCheck check, CancellationToken ct);
 }
 
-/// <summary>Reads the latest GitHub release of Dimoniada/gcOverlay. 404 means there are no releases yet.</summary>
+/// <summary>Reads the latest GitHub release of Dimoniada/claude-dota2-gcOverlay. 404 means there are no releases yet.</summary>
 public sealed class GitHubUpdateService(HttpClient http, AppVersion current) : IUpdateService
 {
-    private const string LatestUrl = "https://api.github.com/repos/Dimoniada/gcOverlay/releases/latest";
+    private const string LatestUrl = "https://api.github.com/repos/Dimoniada/claude-dota2-gcOverlay/releases/latest";
 
     public async Task<UpdateCheck> CheckAsync(CancellationToken ct)
     {

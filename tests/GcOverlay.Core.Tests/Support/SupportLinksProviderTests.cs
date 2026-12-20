@@ -6,7 +6,7 @@ namespace GcOverlay.Core.Tests.Support;
 
 public class SupportLinksProviderTests : IDisposable
 {
-    private const string Raw = "https://raw.githubusercontent.com/Dimoniada/gcOverlay/main/assets/support/";
+    private const string Raw = "https://raw.githubusercontent.com/Dimoniada/claude-dota2-gcOverlay/main/assets/support/";
     private readonly TempDirectory _temp = new();
 
     public SupportLinksProviderTests()

@@ -86,7 +86,7 @@ public class FirstRunViewModelTests
         vm.DoneCommand.Execute(null);
 
         Assert.Equal([
-            "https://steamcommunity.com/dev/apikey", "https://stratz.com/api", "https://github.com/Dimoniada/gcOverlay"
+            "https://steamcommunity.com/dev/apikey", "https://stratz.com/api", "https://github.com/Dimoniada/claude-dota2-gcOverlay"
         ], opened);
         Assert.Equal(1, closed);
     }

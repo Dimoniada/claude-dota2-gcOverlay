@@ -298,6 +298,8 @@
                     <!-- Where keys are safe to paste (design: proving a download is genuine) -->
                     <TextBlock Style="{StaticResource RowHint}" Margin="0,10,0,0" TextWrapping="Wrap">
                         <Run Text="{Binding [keys.safety], Source={StaticResource L}, Mode=OneWay}" />
+                        <!-- The address is too long to share the line here; on its own line it never breaks in the middle. -->
+                        <LineBreak />
                         <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static core:AppInfo.ProjectUrl}">
                             <Run Text="{Binding [keys.officialSite], Source={StaticResource L}, Mode=OneWay}" />
                         </Hyperlink>

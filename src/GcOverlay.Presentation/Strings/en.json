@@ -178,5 +178,5 @@
   "firstrun.restartDota": "Restart Dota 2 so it reads the feed file.",
   "firstrun.done": "Done",
   "keys.safety": "Paste your keys only into gcOverlay from",
-  "keys.officialSite": "github.com/Dimoniada/gcOverlay"
+  "keys.officialSite": "github.com/Dimoniada/claude-dota2-gcOverlay"
 }

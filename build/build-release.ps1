@@ -2,7 +2,7 @@
 # Usage (from any folder):
 #   powershell -ExecutionPolicy Bypass -File build\build-release.ps1 -CertThumbprint <SHA-1 of the Certum certificate>
 # Log in to SimplySign Desktop first, so the certificate shows up in Windows' personal certificate store.
-# Without -CertThumbprint the build is UNSIGNED and only fit for testing.
+# Without -CertThumbprint the build is UNSIGNED (v1.0 ships unsigned; signing comes in a 1.x update).
 param(
     [string]$CertThumbprint,
     [string]$Iscc = "C:\Program Files\Inno Setup 7\ISCC.exe",
@@ -91,7 +91,7 @@ try {
     if ($sign) { Assert-SignedBy $setup $CertThumbprint }
     Write-Host "Done: $setup"
     Write-Host "SHA-256: $((Get-FileHash $setup -Algorithm SHA256).Hash)"
-    if (-not $sign) { Write-Warning 'This installer is UNSIGNED. Do not publish it.' }
+    if (-not $sign) { Write-Warning 'This installer is UNSIGNED: Windows SmartScreen may warn when it runs.' }
 }
 finally {
     Pop-Location

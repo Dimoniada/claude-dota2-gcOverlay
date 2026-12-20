@@ -6,7 +6,7 @@ namespace GcOverlay.Core.Tests.Updates;
 
 public class GitHubUpdateServiceTests
 {
-    private const string LatestUrl = "https://api.github.com/repos/Dimoniada/gcOverlay/releases/latest";
+    private const string LatestUrl = "https://api.github.com/repos/Dimoniada/claude-dota2-gcOverlay/releases/latest";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static string Release() =>
@@ -34,7 +34,7 @@ public class GitHubUpdateServiceTests
 
         var check = await NewService(handler, new AppVersion(1, 0)).CheckAsync(Ct);
 
-        Assert.Equal(new UpdateCheck(UpdateStatus.Available, new AppVersion(1, 10), "https://github.com/Dimoniada/gcOverlay/releases/tag/v1.10"), check);
+        Assert.Equal(new UpdateCheck(UpdateStatus.Available, new AppVersion(1, 10), "https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/tag/v1.10"), check);
     }
 
     [Fact]

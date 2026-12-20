@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Name: Dota2 gcOverlay. Wherever the name appears on its own (exe, folders, registry, installer, uninstaller, web requests) it is written **gcOverlay**, with a small "g" (owner, 2026-12-20). Only C# code names (`GcOverlay.Core` …) keep the capital, per .NET naming rules.
-Release repository (to be created by the owner after testing, for v1.0): https://github.com/Dimoniada/gcOverlay
+Release repository (to be created by the owner after testing, for v1.0): https://github.com/Dimoniada/claude-dota2-gcOverlay
 Status: approved by the owner on 2026-12-20, with their changes included
 
 Marks used below:
@@ -109,7 +109,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
        - `assets/support/support-link-wise.txt` holds the Wise URL, one line (`https://wise.com/pay/me/vladyslavd28`).
      - **How the app gets them (Claude's call):**
        - Both files ship inside the app.
-       - Each time the app starts, it also tries the current copies on GitHub (`raw.githubusercontent.com/Dimoniada/gcOverlay/main/assets/support/...`), so a changed link reaches users without a new release. The copies are kept in memory only (stateless).
+       - Each time the app starts, it also tries the current copies on GitHub (`raw.githubusercontent.com/Dimoniada/claude-dota2-gcOverlay/main/assets/support/...`), so a changed link reaches users without a new release. The copies are kept in memory only (stateless).
        - If GitHub can't be reached, or the repository doesn't exist yet, the bundled copies are used.
      - **Plan 2 adds a test** that decodes the QR image and checks that it holds exactly the URL in `support-link-ing.txt`, so the two can't drift apart.
      - If a link file is missing or empty, its line is hidden. If the ING files are missing, the QR square is hidden too.
@@ -143,8 +143,8 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 - No server, backend or database of our own. **The app is stateless (owner):** the only files it writes are the settings file and a log file. Each PC calls the public services directly with the user's own keys.
 - **Other UI languages come in v1.1 (owner).** v1.0 prepares the language system but ships English only (section 6.6).
 - **Full auto-update comes later (owner).** v1.0 prepares the update system and implements only the version check (section 6.7).
-- **Code signing in v1.0 (owner, 2026-12-20): Certum Open Source Code Signing, cloud version (SimplySign).** The owner can reuse it for other Windows apps. Signing happens on the owner's PC in `build/build-release.ps1`: it signs `gcOverlay.exe`, and Inno Setup signs the installer and uninstaller (`SignTool`), with a Certum timestamp. Without a certificate the script still builds, unsigned, for testing only.
-- **Proving a download is genuine:** the only official download is GitHub Releases of `Dimoniada/gcOverlay`, with immutable releases on (GitHub shows each file's SHA-256 and signs a proof). Options → Data sources and the first-run window say to paste keys only into gcOverlay from that page; the Steam key link also leads to the page where the key can be revoked.
+- **Code signing (owner, 2026-12-20): Certum Open Source Code Signing, cloud version (SimplySign), added in a 1.x update; v1.0 ships unsigned, built by GitHub Actions (`.github/workflows/build.yml`) from the public code.** One certificate signs every file. The owner can reuse it for other Windows apps. Signing happens on the owner's PC in `build/build-release.ps1`: it signs `gcOverlay.exe`, and Inno Setup signs the installer and uninstaller (`SignTool`), with a Certum timestamp. Without a certificate the script still builds, unsigned, for testing only.
+- **Proving a download is genuine:** the only official download is GitHub Releases of `Dimoniada/claude-dota2-gcOverlay`, with immutable releases on (GitHub shows each file's SHA-256 and signs a proof). Options → Data sources and the first-run window say to paste keys only into gcOverlay from that page; the Steam key link also leads to the page where the key can be revoked.
 - **v1.1 auto-update must check the downloaded installer's signature (same publisher as the running app) and SHA-256 before running it.**
 - The % numbers are **not true probabilities**. Nobody has a list of confirmed boosters to calibrate against. They are suspicion scores that come with their reasons.
 
@@ -344,7 +344,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 
 ### 6.7 Update system (prepared in v1.0, full auto-update later)
 
-- One update service, behind an interface, reading GitHub Releases of `Dimoniada/gcOverlay`. Versions have two numbers, `major.minor` (section 7). Release tags look like `v1.0` and `v1.1`. They are compared as numbers, so 1.10 is newer than 1.9.
+- One update service, behind an interface, reading GitHub Releases of `Dimoniada/claude-dota2-gcOverlay`. Versions have two numbers, `major.minor` (section 7). Release tags look like `v1.0` and `v1.1`. They are compared as numbers, so 1.10 is newer than 1.9.
 - **v1.0 behavior (Claude's call for how much is implemented):**
   - **"Check for updates..."** asks GitHub for the latest release and shows one of three results:
     - "You have the latest version".
@@ -404,7 +404,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 4. Tray app, options window, first run, GSI install.
 5. Installer.
 6. Owner tests while spectating real games; tune score weights; fix bugs.
-7. Owner creates `github.com/Dimoniada/gcOverlay`; publish v1.0 as a GitHub release with the installer attached.
+7. Owner creates `github.com/Dimoniada/claude-dota2-gcOverlay`; publish v1.0 as a GitHub release with the installer attached.
 8. v1.1: more languages and bug fixes.
 
 ## 11. Left to the builder

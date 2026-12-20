@@ -1,0 +1,116 @@
+# Builds the installer gcOverlay-Setup-<version>.exe on every push to main, on pull requests and by hand.
+# A pushed tag v<version> (e.g. v1.0) also creates a DRAFT release with the installer: check it, then publish it.
+# The version comes from <AppVersion> in Directory.Build.props; the tag must match it.
+# Builds are unsigned for now: code signing (Certum) comes in a 1.x update.
+name: Build installer
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  # Inno Setup 7.1.1 (64-bit) from its official GitHub releases, pinned by the SHA-256 GitHub publishes for it.
+  INNO_URL: https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
+  INNO_SHA256: 8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Read the version
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.AppVersion | Where-Object { $_ } | Select-Object -First 1
+          if ($v -notmatch '^\d+\.\d+$') { throw "AppVersion '$v' must have two numbers, e.g. 1.0." }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "Tag $env:GITHUB_REF_NAME does not match AppVersion $v in Directory.Build.props (expected v$v)."
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Install Inno Setup 7.1.1
+        shell: pwsh
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          Invoke-WebRequest $env:INNO_URL -OutFile $setup
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash
+          if ($hash -ne $env:INNO_SHA256) { throw "Inno Setup download has SHA-256 $hash, expected $env:INNO_SHA256." }
+          $signature = Get-AuthenticodeSignature $setup
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Pyrsys B\.V\.') {
+            throw "Inno Setup download is not validly signed by its publisher ($($signature.Status))."
+          }
+          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS' -Wait
+          $iscc = @(
+            'C:\Program Files\Inno Setup 7\ISCC.exe',
+            'C:\Program Files (x86)\Inno Setup 7\ISCC.exe',
+            (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 7\ISCC.exe')
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw 'ISCC.exe not found after installing Inno Setup.' }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+
+      # Windows PowerShell 5.1, as on the owner's PC.
+      - name: Test, publish and build the installer
+        shell: powershell
+        run: ./build/build-release.ps1 -Iscc $env:ISCC
+
+      - name: Show the SHA-256
+        shell: pwsh
+        run: |
+          $file = "artifacts/installer/gcOverlay-Setup-${{ steps.version.outputs.version }}.exe"
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash
+          "Installer: $file" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
+          "SHA-256: $hash" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: gcOverlay-Setup-${{ steps.version.outputs.version }}
+          path: artifacts/installer/gcOverlay-Setup-${{ steps.version.outputs.version }}.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: gcOverlay-Setup-${{ needs.build.outputs.version }}
+
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: gcOverlay-Setup-${{ needs.build.outputs.version }}.exe
+        run: |
+          sum=$(sha256sum "$FILE" | cut -d' ' -f1)
+          cat > notes.md <<EOF
+          Download **$FILE** below and run it. Windows 10/11, 64-bit. See the README for setup.
+
+          SHA-256: \`$sum\`
+
+          This installer is not code-signed yet, so Windows SmartScreen may warn: choose **More info → Run anyway**.
+          Paste your keys only into gcOverlay downloaded from this page.
+          EOF
+          gh release create "$GITHUB_REF_NAME" "$FILE" --repo "$GITHUB_REPOSITORY" --draft \
+            --title "gcOverlay $GITHUB_REF_NAME" --notes-file notes.md
