@@ -98,8 +98,8 @@ Root: HKCU; Subkey: "{#RUN_KEY}"; ValueType: string; ValueName: "{#APP_NAME}"; V
 Root: HKCU; Subkey: "{#RUN_KEY}"; ValueType: none; ValueName: "{#APP_NAME}"; Flags: deletevalue; Tasks: not startup
 
 [Run]
-; Renaming uninstaller (default uninstaller name related to AppID)
-Filename: {cmd}; Parameters: "/c move /Y ""{app}\unins000.exe"" ""{app}\{#APP_UNINSTALLER_NAME}.exe"" & move /Y ""{app}\unins000.dat"" ""{app}\{#APP_UNINSTALLER_NAME}.dat"""; Flags: runhidden
+; Renaming uninstaller (default uninstaller name related to AppID); a signed uninstaller keeps its texts in unins000.msg, which must be renamed with it
+Filename: {cmd}; Parameters: "/c move /Y ""{app}\unins000.exe"" ""{app}\{#APP_UNINSTALLER_NAME}.exe"" & move /Y ""{app}\unins000.dat"" ""{app}\{#APP_UNINSTALLER_NAME}.dat"" & if exist ""{app}\unins000.msg"" move /Y ""{app}\unins000.msg"" ""{app}\{#APP_UNINSTALLER_NAME}.msg"""; Flags: runhidden
 ; Run after successful installation
 Filename: "{app}\{#APP_EXE}"; Description: "{cm:LaunchAfterInstall}"; Flags: nowait postinstall skipifsilent
 
@@ -149,6 +149,8 @@ end;
 procedure curUninstallStepChanged(curUninstallStep: TUninstallStep);
 begin
   if curUninstallStep = usUninstall then begin
+    // "Start with Windows" may have been turned on later in Options, which writes the same value
+    regDeleteValue(HKEY_CURRENT_USER, '{#RUN_KEY}', '{#APP_NAME}');
     deleteSettings := (not uninstallSilent()) and
       (msgBox(expandConstant('{cm:AskDeleteSettings}'), mbConfirmation, MB_YESNO) = IDYES);
   end

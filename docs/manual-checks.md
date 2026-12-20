@@ -18,6 +18,7 @@ Tick each box. If something is off, note what you saw.
 - [ ] The wizard is dark and matches the app's colors.
 - [ ] "Start Dota2 gcOverlay with Windows" is ticked; "Create a desktop shortcut" is not.
 - [ ] After Finish, the app starts: the tray icon appears and the first-run window opens.
+- [ ] Change an option, then run the same installer again over the installed app: your settings are kept.
 
 ## 2. First run and options
 
