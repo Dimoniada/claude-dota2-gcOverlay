@@ -10,7 +10,7 @@ namespace GcOverlay.Presentation.FirstRun;
 /// The first-run screen (design 6.5): switch Dota to Borderless Window, where to get each key, and install the game
 /// data feed, with a folder picker when Dota isn't found.
 /// </summary>
-public sealed partial class FirstRunViewModel : ObservableObject
+public sealed partial class FirstRunViewModel : ObservableObject, IDisposable
 {
     public const string SteamKeyPage = "https://steamcommunity.com/dev/apikey";
     public const string StratzPage = "https://stratz.com/api";
@@ -24,6 +24,16 @@ public sealed partial class FirstRunViewModel : ObservableObject
         _l = l;
         FeedStatusText = string.Empty;
         Show(feed.Status(), justInstalled: false);
+        _l.LanguageChanged += OnLanguageChanged;
+    }
+
+    public void Dispose() => _l.LanguageChanged -= OnLanguageChanged;
+
+    private void OnLanguageChanged()
+    {
+        OnPropertyChanged(nameof(BorderlessText));
+        OnPropertyChanged(nameof(KeysText));
+        Show(FeedState, RestartDotaVisible);
     }
 
     public event Action<string>? OpenUrl;

@@ -93,7 +93,6 @@ public static class StringKeys
     public const string SectionUpdate = "section.update";
     public const string OptionsStartWithWindows = "options.startWithWindows";
     public const string OptionsLanguage = "options.language";
-    public const string OptionsLanguageHint = "options.languageHint";
     public const string OptionsShowHotkey = "options.showHotkey";
     public const string OptionsShowHotkeyHint = "options.showHotkeyHint";
     public const string OptionsCheck = "options.check";

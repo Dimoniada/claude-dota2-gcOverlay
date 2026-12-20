@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
@@ -8,10 +9,27 @@ using GcOverlay.Presentation.Overlay;
 
 namespace GcOverlay.App.Overlay;
 
-/// <summary>UI text by key for XAML: <c>{Binding [details.when], Source={StaticResource L}}</c>.</summary>
-public sealed class LocalizedText(ILocalizer l)
+/// <summary>
+/// UI text by key for XAML: <c>{Binding [details.when], Source={StaticResource L}}</c>. A language switch refreshes
+/// every such binding at once. Dispose it with its window, so a closed window stops listening.
+/// </summary>
+public sealed class LocalizedText : INotifyPropertyChanged, IDisposable
 {
-    public string this[string key] => l.Get(key);
+    private readonly ILocalizer _l;
+
+    public LocalizedText(ILocalizer l)
+    {
+        _l = l;
+        _l.LanguageChanged += OnLanguageChanged;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string this[string key] => _l.Get(key);
+
+    public void Dispose() => _l.LanguageChanged -= OnLanguageChanged;
+
+    private void OnLanguageChanged() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(Binding.IndexerName));
 }
 
 /// <summary>Badge level to its color (grey, amber, red).</summary>

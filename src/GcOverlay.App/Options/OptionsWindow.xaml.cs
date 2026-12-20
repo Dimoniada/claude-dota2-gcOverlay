@@ -26,11 +26,19 @@ public partial class OptionsWindow : Window
 
     public OptionsWindow(OptionsViewModel vm, ILocalizer l)
     {
-        Resources["L"] = new LocalizedText(l);
+        var text = new LocalizedText(l);
+        Resources["L"] = text;
         InitializeComponent();
         _vm = vm;
         DataContext = vm;
-        Title = l.Get(StringKeys.OptionsTitle);
+        void ApplyTitle() => Title = l.Get(StringKeys.OptionsTitle);
+        ApplyTitle();
+        l.LanguageChanged += ApplyTitle;
+        Closed += (_, _) =>
+        {
+            l.LanguageChanged -= ApplyTitle;
+            text.Dispose();
+        };
         vm.RequestClose += () =>
         {
             _closedByViewModel = true;

@@ -15,12 +15,20 @@ public partial class FirstRunWindow : Window
 
     public FirstRunWindow(FirstRunViewModel vm, ILocalizer l)
     {
-        Resources["L"] = new LocalizedText(l);
+        var text = new LocalizedText(l);
+        Resources["L"] = text;
         InitializeComponent();
         _vm = vm;
         _l = l;
         DataContext = vm;
-        Title = l.Get(StringKeys.FirstRunTitle);
+        void ApplyTitle() => Title = l.Get(StringKeys.FirstRunTitle);
+        ApplyTitle();
+        l.LanguageChanged += ApplyTitle;
+        Closed += (_, _) =>
+        {
+            l.LanguageChanged -= ApplyTitle;
+            text.Dispose();
+        };
         vm.RequestClose += Close;
         Header.MouseLeftButtonDown += (_, _) => DragMove();
     }

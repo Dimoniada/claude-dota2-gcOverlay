@@ -485,4 +485,50 @@ public class OptionsViewModelTests
 
         Assert.Equal(["https://wise"], _opened);
     }
+
+    [Fact]
+    public void Languages_are_sorted_by_native_name()
+    {
+        var l = OwnLocalizer(
+            ("zh-CN", """{"language.name":"简体中文"}"""),
+            ("uk", """{"language.name":"Українська"}"""),
+            ("ru", """{"language.name":"Русский"}"""),
+            ("pt-BR", """{"language.name":"Português (Brasil)"}"""),
+            ("es", """{"language.name":"Español (Latinoamérica)"}"""));
+        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, new SupportLinks(null, null, null), l, _time);
+
+        Assert.Equal(
+            ["English", "Español (Latinoamérica)", "Português (Brasil)", "Русский", "Українська", "简体中文"],
+            vm.Languages.Select(x => x.Name));
+        Assert.Equal("en", vm.Languages[0].Code);
+    }
+
+    [Fact]
+    public void Options_texts_follow_a_language_switch()
+    {
+        var l = EnglishAndRussian();
+        _updates.Result = new UpdateCheck(UpdateStatus.UpToDate, new AppVersion(1, 1), null);
+        using var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, new SupportLinks(null, null, null), l, _time);
+        vm.SteamCheck.Show(KeyCheckResult.Works);
+        vm.CheckUpdatesCommand.Execute(null);
+        Assert.Equal("Not installed", vm.FeedStatusText);
+
+        l.Use("ru");
+
+        Assert.Equal("Не установлен", vm.FeedStatusText);
+        Assert.Equal("✓ Работает", vm.SteamCheck.Text);
+        Assert.Equal("У вас последняя версия", vm.UpdateHint);
+    }
+
+    [Fact]
+    public void Disposed_options_no_longer_follow_the_language()
+    {
+        var l = EnglishAndRussian();
+        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, new SupportLinks(null, null, null), l, _time);
+
+        vm.Dispose();
+        l.Use("ru");
+
+        Assert.Equal("Not installed", vm.FeedStatusText);
+    }
 }

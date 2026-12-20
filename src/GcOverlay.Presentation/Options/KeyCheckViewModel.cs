@@ -21,6 +21,8 @@ public enum KeyCheckState
 /// </summary>
 public sealed partial class KeyCheckViewModel(string serviceName, bool isToken, ILocalizer l) : ObservableObject
 {
+    private KeyCheckResult? _shown;
+
     [ObservableProperty]
     public partial string Text { get; private set; } = string.Empty;
 
@@ -29,12 +31,27 @@ public sealed partial class KeyCheckViewModel(string serviceName, bool isToken, 
 
     public void Start()
     {
+        _shown = null;
         Text = l.Get(StringKeys.CheckChecking);
         State = KeyCheckState.Checking;
     }
 
+    /// <summary>Shows the current result again, in the language now in use.</summary>
+    public void RefreshText()
+    {
+        if (_shown is { } result)
+        {
+            Show(result);
+        }
+        else if (State == KeyCheckState.Checking)
+        {
+            Text = l.Get(StringKeys.CheckChecking);
+        }
+    }
+
     public void Show(KeyCheckResult result)
     {
+        _shown = result;
         (Text, State) = result switch
         {
             KeyCheckResult.Works => (l.Get(StringKeys.CheckWorks), KeyCheckState.Good),
@@ -47,6 +64,7 @@ public sealed partial class KeyCheckViewModel(string serviceName, bool isToken, 
 
     public void Clear()
     {
+        _shown = null;
         Text = string.Empty;
         State = KeyCheckState.None;
     }

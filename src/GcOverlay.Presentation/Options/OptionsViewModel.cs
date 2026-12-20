@@ -44,6 +44,9 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     private int? _pendingGames;
     private HistorySite? _pendingSite;
     private string? _releaseUrl;
+    private readonly bool _condebugActive;
+    private UpdateCheck? _lastCheck;
+    private bool _checkingUpdates;
 
     /// <param name="dispatch">Runs debounced changes on the UI thread; inline by default.</param>
     public OptionsViewModel(
@@ -87,7 +90,11 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         UpdateHint = string.Empty;
         FeedState = feed.Status();
         FeedStatusText = FeedText(FeedState);
-        CondebugText = l.Get(feed.CondebugActive() == true ? StringKeys.OptionsCondebugActive : StringKeys.OptionsCondebugNotNeeded);
+        _condebugActive = feed.CondebugActive() == true;
+        // Native names, alphabetically (owner, 2026-12-20): English, Español, Português, Русский, Українська, 简体中文.
+        var byName = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase);
+        Languages = [.. l.Languages.Select(code => new LanguageItem(code, l.DisplayName(code))).OrderBy(x => x.Name, byName)];
+        _l.LanguageChanged += OnLanguageChanged;
         _ready = true;
     }
 
@@ -95,7 +102,8 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     public event Action<string>? OpenUrl;
 
-    public IReadOnlyList<string> Languages => _l.Languages;
+    /// <summary>The picker's languages: code and native name, sorted by name.</summary>
+    public IReadOnlyList<LanguageItem> Languages { get; }
 
     public IReadOnlyList<HistorySite> Sites { get; } = Enum.GetValues<HistorySite>();
 
@@ -199,7 +207,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial FeedStatus FeedState { get; set; }
 
-    public string CondebugText { get; }
+    public string CondebugText => _l.Get(_condebugActive ? StringKeys.OptionsCondebugActive : StringKeys.OptionsCondebugNotNeeded);
 
     /// <summary>Set when the game data feed could not listen because another program has its port.</summary>
     [ObservableProperty]
@@ -243,7 +251,11 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         CapturingDetailsKey = false;
     }
 
-    public void Dispose() => _debounceTimer.Dispose();
+    public void Dispose()
+    {
+        _l.LanguageChanged -= OnLanguageChanged;
+        _debounceTimer.Dispose();
+    }
 
     [RelayCommand]
     private void BeginCaptureShowHotkey()
@@ -291,18 +303,38 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task CheckUpdatesAsync()
     {
-        UpdateHint = _l.Get(StringKeys.UpdateChecking);
+        _checkingUpdates = true;
+        UpdateHint = UpdateHintText();
         UpdateAvailable = false;
         var check = await _updates.CheckAsync(CancellationToken.None).ConfigureAwait(true);
+        _checkingUpdates = false;
+        _lastCheck = check;
         _releaseUrl = check.ReleaseUrl;
         UpdateAvailable = check.Status == UpdateStatus.Available && check.ReleaseUrl is not null;
-        UpdateHint = check.Status switch
-        {
-            UpdateStatus.UpToDate => _l.Get(StringKeys.UpdateUpToDate),
-            UpdateStatus.Available => _l.Get(StringKeys.UpdateAvailable, check.Latest?.ToString() ?? string.Empty),
-            UpdateStatus.NoReleases => _l.Get(StringKeys.UpdateNoReleases),
-            _ => _l.Get(StringKeys.UpdateFailed),
-        };
+        UpdateHint = UpdateHintText();
+    }
+
+    private string UpdateHintText() => _checkingUpdates ? _l.Get(StringKeys.UpdateChecking) : _lastCheck?.Status switch
+    {
+        null => string.Empty,
+        UpdateStatus.UpToDate => _l.Get(StringKeys.UpdateUpToDate),
+        UpdateStatus.Available => _l.Get(StringKeys.UpdateAvailable, _lastCheck.Latest?.ToString() ?? string.Empty),
+        UpdateStatus.NoReleases => _l.Get(StringKeys.UpdateNoReleases),
+        _ => _l.Get(StringKeys.UpdateFailed),
+    };
+
+    /// <summary>Every text this window computed itself is shown again in the new language.</summary>
+    private void OnLanguageChanged()
+    {
+        FeedStatusText = FeedText(FeedState);
+        UpdateHint = UpdateHintText();
+        OnPropertyChanged(nameof(CondebugText));
+        OnPropertyChanged(nameof(FeedProblemText));
+        OnPropertyChanged(nameof(ShowHotkeyText));
+        OnPropertyChanged(nameof(DetailsKeyText));
+        SteamCheck.RefreshText();
+        StratzCheck.RefreshText();
+        OpenDotaCheck.RefreshText();
     }
 
     [RelayCommand]

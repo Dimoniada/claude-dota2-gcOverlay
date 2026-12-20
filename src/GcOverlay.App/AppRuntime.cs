@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Interop;
@@ -61,9 +62,17 @@ public sealed class AppRuntime(
     private SupportLinks _support = supportProvider.LoadBundled();
     private bool _ticking;
     private int? _feedPortTaken;
+    private LanguageSync? _languageSync;
 
     public void Start(bool showOptions)
     {
+        // First run: the language Windows is displayed in, if the app has it (design 6.8); Options' Save keeps it.
+        if (settings.IsFirstRun)
+        {
+            settings.Apply(settings.Current with { Language = UiLanguage.Pick(CultureInfo.CurrentUICulture, l.Languages) });
+        }
+
+        _languageSync = new LanguageSync(settings, l);
         _tray = new TrayIcon(l, ShowOptions, overlay.OnShowHotkey, Quit);
         _overlayWindow = new OverlayWindow(overlay, settings, l);
         _overlayWindow.OpenUrl += Browser.Open;
@@ -205,6 +214,7 @@ public sealed class AppRuntime(
         _loadCts?.Cancel();
         listener.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(2));
         _tray?.Dispose();
+        _languageSync?.Dispose();
         _overlayWindow?.Close();
     }
 
@@ -218,7 +228,11 @@ public sealed class AppRuntime(
             window.ContentRendered += (_, _) => _ui.BeginInvoke(DispatcherPriority.ApplicationIdle, () => DebugSwitches.SaveRendering(window, renderPath));
         }
 
-        window.Closed += (_, _) => ShowOptions();
+        window.Closed += (_, _) =>
+        {
+            vm.Dispose();
+            ShowOptions();
+        };
         window.Show();
         window.Activate();
     }

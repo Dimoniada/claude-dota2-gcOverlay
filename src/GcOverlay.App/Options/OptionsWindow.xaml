@@ -70,10 +70,9 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.language], Source={StaticResource L}}" />
-                            <TextBlock Style="{StaticResource RowHint}" Text="{Binding [options.languageHint], Source={StaticResource L}}" />
                         </StackPanel>
                         <ComboBox x:Name="LanguageBox" Grid.Column="1" Style="{StaticResource CenteredCombo}" VerticalAlignment="Center"
-                                  ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" />
+                                  ItemsSource="{Binding Languages}" DisplayMemberPath="Name" SelectedValuePath="Code" SelectedValue="{Binding Language}" />
                     </Grid>
                 </StackPanel>
 

@@ -90,4 +90,19 @@ public class FirstRunViewModelTests
         ], opened);
         Assert.Equal(1, closed);
     }
+
+    [Fact]
+    public void Texts_follow_a_language_switch()
+    {
+        var l = EnglishAndRussian();
+        using var vm = new FirstRunViewModel(new FakeFeed(FeedStatus.NotInstalled), l);
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        l.Use("ru");
+
+        Assert.Equal("Включите в Dota 2 оконный режим без рамки", vm.BorderlessText);
+        Assert.Contains(nameof(vm.BorderlessText), changed);
+        Assert.Contains(nameof(vm.KeysText), changed);
+    }
 }

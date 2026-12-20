@@ -598,4 +598,27 @@ public class OverlayViewModelTests
         Assert.Empty(_vm.RightRows);
         Assert.False(_vm.Visible);
     }
+
+    [Fact]
+    public void Language_switch_rewrites_notice_columns_header_and_rows()
+    {
+        var l = EnglishAndRussian();
+        var vm = new OverlayViewModel(_settings, Heroes, l, new FakeTimeProvider(Now));
+        vm.OnTrackerStatus(TrackerStatus.WaitingForPlayers);
+
+        l.Use("ru");
+        Assert.Equal("Игроки появятся сразу после пиков", vm.Notice);
+
+        vm.OnRoster(new MatchRoster("8000000001", false, 3, [Player(1001u, team: 3, own: true), Player(1002u, team: 2, hero: null)]));
+        vm.OnStats(Stats(1002u, history: History(1002u, [Game(1, true), Game(2, false)])));
+        l.Use("en");
+        Assert.Equal("Your team", vm.LeftTitle);
+
+        l.Use("ru");
+
+        Assert.Equal("Ваша команда", vm.LeftTitle);
+        Assert.Equal("Противники", vm.RightTitle);
+        Assert.Equal("Последние 10 игр", vm.HeaderText);
+        Assert.Equal("Герой появится около 0:30", vm.RightRows.Single().HeroText);
+    }
 }

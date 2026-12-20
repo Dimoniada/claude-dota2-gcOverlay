@@ -9,17 +9,23 @@ namespace GcOverlay.App;
 public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
-    private readonly string _appName;
+    private readonly ILocalizer _l;
+    private readonly Forms.ToolStripItem _options;
+    private readonly Forms.ToolStripItem _toggle;
+    private readonly Forms.ToolStripItem _quit;
+    private string _appName;
 
     public TrayIcon(ILocalizer l, Action showOptions, Action toggleOverlay, Action quit)
     {
+        _l = l;
         _appName = l.Get(StringKeys.AppName);
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add(l.Get(StringKeys.TrayOptions), null, (_, _) => showOptions());
-        menu.Items.Add(l.Get(StringKeys.TrayToggle), null, (_, _) => toggleOverlay());
+        _options = menu.Items.Add(l.Get(StringKeys.TrayOptions), null, (_, _) => showOptions());
+        _toggle = menu.Items.Add(l.Get(StringKeys.TrayToggle), null, (_, _) => toggleOverlay());
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add(l.Get(StringKeys.TrayQuit), null, (_, _) => quit());
+        _quit = menu.Items.Add(l.Get(StringKeys.TrayQuit), null, (_, _) => quit());
         DarkTrayMenuRenderer.Apply(menu);
+        l.LanguageChanged += OnLanguageChanged;
 
         using var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico")).Stream;
         _icon = new Forms.NotifyIcon
@@ -34,8 +40,18 @@ public sealed class TrayIcon : IDisposable
 
     public void ShowBalloon(string text) => _icon.ShowBalloonTip(5000, _appName, text, Forms.ToolTipIcon.Info);
 
+    private void OnLanguageChanged()
+    {
+        _appName = _l.Get(StringKeys.AppName);
+        _icon.Text = _appName;
+        _options.Text = _l.Get(StringKeys.TrayOptions);
+        _toggle.Text = _l.Get(StringKeys.TrayToggle);
+        _quit.Text = _l.Get(StringKeys.TrayQuit);
+    }
+
     public void Dispose()
     {
+        _l.LanguageChanged -= OnLanguageChanged;
         _icon.Visible = false;
         _icon.Dispose();
     }

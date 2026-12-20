@@ -48,6 +48,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         ApplySettings(settings.Current);
         UpdateHeader();
         settings.Changed += (_, next) => OnSettingsChanged(next);
+        l.LanguageChanged += OnLanguageChanged;
     }
 
     [ObservableProperty]
@@ -452,6 +453,24 @@ public sealed partial class OverlayViewModel : ObservableObject
             TrackerStatus.WaitingForPlayers when _rows.Count == 0 => _l.Get(StringKeys.NoticeWaitingForPlayers),
             _ => null,
         };
+    }
+
+    /// <summary>Everything the overlay wrote itself is written again in the new language (the XAML texts follow on their own).</summary>
+    private void OnLanguageChanged()
+    {
+        if (_roster is not null)
+        {
+            foreach (var player in _roster.Players)
+            {
+                if (_rows.TryGetValue(player.AccountId, out var row))
+                {
+                    row.UpdatePlayer(player);
+                }
+            }
+        }
+
+        LayoutColumns();
+        OnSettingsChanged(_settings.Current);
     }
 
     private void OnSettingsChanged(AppSettings next)
