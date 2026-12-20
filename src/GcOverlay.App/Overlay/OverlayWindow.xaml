@@ -184,7 +184,8 @@
 
         <!-- The details list that opens under a row while the details key is held -->
         <DataTemplate x:Key="DetailsTemplate" DataType="{x:Type vm:PlayerRowViewModel}">
-            <Border Width="640" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,10"
+            <!-- As wide as its table (no empty space); long reasons text wraps at most 640 wide (owner, 2026-12-20) -->
+            <Border MaxWidth="640" HorizontalAlignment="Left" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,10"
                     Background="{StaticResource PanelBrush}" TextElement.FontSize="12">
                 <StackPanel>
                     <Grid>
@@ -204,7 +205,7 @@
                                 </ItemsControl.ItemsPanel>
                             </ItemsControl>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding ShowBadges, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding ShowBadges, Converter={StaticResource BoolToVisibility}}" Margin="20,0,0,0">
                             <TextBlock Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0" />
                             <ContentPresenter Content="{Binding Booster}" ContentTemplate="{StaticResource BadgeTemplate}" />
                             <TextBlock Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="10,0,5,0" />

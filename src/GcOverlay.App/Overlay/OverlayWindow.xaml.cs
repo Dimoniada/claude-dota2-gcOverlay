@@ -223,6 +223,9 @@ public partial class OverlayWindow : Window
         DetailsPopup.IsOpen = true;
     }
 
+    /// <summary>The open details list, for Debug renderings (null when closed).</summary>
+    public FrameworkElement? OpenDetails => DetailsPopup.IsOpen ? DetailsContent : null;
+
     private IntPtr DetailsHandle() => (PresentationSource.FromVisual(DetailsContent) as HwndSource)?.Handle ?? IntPtr.Zero;
 
     /// <summary>Puts the details list back on top of the overlay (both are topmost; the last one raised wins).</summary>
@@ -350,7 +353,7 @@ public static class DebugSwitches
 #endif
 
     /// <summary>Saves a window's own rendering to a PNG (Debug checks only; never reads the screen).</summary>
-    public static void SaveRendering(Window window, string path)
+    public static void SaveRendering(FrameworkElement window, string path)
     {
         var dpi = VisualTreeHelper.GetDpi(window);
         var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(

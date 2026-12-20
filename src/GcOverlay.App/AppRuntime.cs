@@ -142,6 +142,10 @@ public sealed class AppRuntime(
                 if (DebugSwitches.RenderOverlayTo is { } overlayPath && _overlayWindow is { } shown)
                 {
                     DebugSwitches.SaveRendering(shown, overlayPath);
+                    if (shown.OpenDetails is { } details)
+                    {
+                        DebugSwitches.SaveRendering(details, overlayPath.Replace(".png", "-details.png", StringComparison.Ordinal));
+                    }
                 }
             });
         }
