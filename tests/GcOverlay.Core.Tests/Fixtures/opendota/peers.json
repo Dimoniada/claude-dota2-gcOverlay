@@ -1,0 +1,33 @@
+[
+  {
+    "account_id": 1003,
+    "last_played": 1790000000,
+    "win": 5,
+    "games": 8,
+    "with_win": 5,
+    "with_games": 8,
+    "against_win": 0,
+    "against_games": 0,
+    "personaname": "Peer A",
+    "name": null,
+    "avatar": ""
+  },
+  {
+    "account_id": 1004,
+    "last_played": 1790000000,
+    "win": 1,
+    "games": 2,
+    "with_win": 1,
+    "with_games": 2,
+    "against_win": 0,
+    "against_games": 0,
+    "personaname": "Peer B",
+    "name": null,
+    "avatar": ""
+  },
+  {
+    "account_id": null,
+    "with_games": 3,
+    "with_win": 1
+  }
+]

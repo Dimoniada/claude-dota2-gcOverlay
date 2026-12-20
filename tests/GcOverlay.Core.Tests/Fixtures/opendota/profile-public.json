@@ -1,0 +1,22 @@
+{
+  "profile": {
+    "account_id": 1002,
+    "personaname": "Pro Player",
+    "name": null,
+    "plus": true,
+    "cheese": 0,
+    "steamid": "76561197960266730",
+    "avatar": "https://example.invalid/avatar.jpg",
+    "profileurl": "https://steamcommunity.com/profiles/76561197960266730/",
+    "last_login": null,
+    "loccountrycode": null,
+    "status": null,
+    "fh_unavailable": false,
+    "avatarmedium": "https://example.invalid/avatar.jpg",
+    "avatarfull": "https://example.invalid/avatar.jpg",
+    "is_contributor": false,
+    "is_subscriber": false
+  },
+  "rank_tier": 80,
+  "leaderboard_rank": null
+}
