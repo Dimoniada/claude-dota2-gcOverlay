@@ -293,7 +293,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - It never uses `RegisterHotKey`. That call would take Shift+Tab away from Steam, and the Steam overlay would stop opening.
 - **Show hotkey (default Shift+Tab, owner):**
   - Pressing it toggles the overlay. It counts only while Dota or gcOverlay's own Options window is in front (keys are read for the whole PC, so Shift+Tab in a browser must not open it), and not while Options records a new key (owner, 2026-12-20).
-  - With Options open it hides and shows the overlay preview; Options skips its own Shift+Tab focus move then. Closing Options puts the overlay back as it was, including whether clicks went through to the game.
+  - With Options open it hides and shows the overlay preview; Options skips its own Shift+Tab focus move then. Closing Options puts the overlay back as it was, including whether clicks went through to the game. Its Options row says so under the label: "Works in Dota or while Options is open".
   - When opened this way, the overlay is clickable, because the Steam overlay is open and the game isn't taking input.
   - **Esc** also hides it, since Esc closes the Steam overlay too.
   - The panel has a small × button.

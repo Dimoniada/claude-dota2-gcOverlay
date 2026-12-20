@@ -84,7 +84,10 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource RowLabel}" VerticalAlignment="Center" Text="{Binding [options.showHotkey], Source={StaticResource L}}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.showHotkey], Source={StaticResource L}}" />
+                            <TextBlock Style="{StaticResource RowHint}" Text="{Binding [options.showHotkeyHint], Source={StaticResource L}}" />
+                        </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding ShowHotkeyText}" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0" />
                             <Button Style="{StaticResource StdButton}" Content="{Binding [options.change], Source={StaticResource L}}" Command="{Binding BeginCaptureShowHotkeyCommand}" />
