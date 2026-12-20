@@ -9,6 +9,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Data\heroes.json" LogicalName="GcOverlay.Core.Data.heroes.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="GcOverlay.Core.Tests" />
   </ItemGroup>
 
