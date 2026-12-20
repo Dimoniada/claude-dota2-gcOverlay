@@ -1,0 +1,360 @@
+using GcOverlay.Core.Gsi;
+using GcOverlay.Core.Settings;
+using GcOverlay.Core.Stats;
+using GcOverlay.Core.Support;
+using GcOverlay.Core.Updates;
+using GcOverlay.Presentation.Options;
+using Microsoft.Extensions.Time.Testing;
+using static GcOverlay.Presentation.Tests.TestData;
+
+namespace GcOverlay.Presentation.Tests.Options;
+
+public class OptionsViewModelTests
+{
+    private readonly FakeSettingsService _settings = new();
+    private readonly FakeStartup _startup = new();
+    private readonly FakeUpdates _updates = new();
+    private readonly FakeFeed _feed = new();
+    private readonly FakeTimeProvider _time = new(Now);
+    private int _closes;
+    private readonly List<string> _opened = [];
+
+    private sealed class FakeStartup : IStartupRegistration
+    {
+        public bool Enabled { get; set; }
+
+        public bool IsEnabled() => Enabled;
+
+        public void SetEnabled(bool enabled) => Enabled = enabled;
+    }
+
+    private sealed class FakeUpdates : IUpdateService
+    {
+        public UpdateCheck Result { get; set; } = new(UpdateStatus.NoReleases, null, null);
+
+        public Task<UpdateCheck> CheckAsync(CancellationToken ct) => Task.FromResult(Result);
+
+        public Task InstallAsync(UpdateCheck check, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    private sealed class FakeFeed : IFeedInstaller
+    {
+        public int Reinstalls { get; private set; }
+
+        public FeedStatus Current { get; set; } = FeedStatus.NotInstalled;
+
+        public FeedStatus Status() => Current;
+
+        public FeedStatus Reinstall()
+        {
+            Reinstalls++;
+            return Current = FeedStatus.Installed;
+        }
+
+        public FeedStatus InstallTo(string dotaFolder) => Current = FeedStatus.Installed;
+
+        public bool? CondebugActive() => false;
+    }
+
+    private OptionsViewModel NewVm(SupportLinks? support = null)
+    {
+        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed,
+            support ?? new SupportLinks("https://ing", "https://wise", [1]), English, _time);
+        vm.RequestClose += () => _closes++;
+        vm.OpenUrl += _opened.Add;
+        return vm;
+    }
+
+    [Fact]
+    public void Size_and_opacity_apply_immediately()
+    {
+        var vm = NewVm();
+
+        vm.SizePercent = 130;
+        vm.OpacityPercent = 70;
+
+        Assert.Equal((130, 70), (_settings.Current.SizePercent, _settings.Current.OpacityPercent));
+    }
+
+    [Fact]
+    public void Checkbox_applies_immediately_and_startup_follows()
+    {
+        var vm = NewVm();
+
+        vm.AutoShow = false;
+        vm.Autoupdate = false;
+        vm.StartWithWindows = true;
+
+        Assert.False(_settings.Current.AutoShow);
+        Assert.False(_settings.Current.Autoupdate);
+        Assert.True(_startup.Enabled);
+    }
+
+    [Fact]
+    public void Hotkey_capture_applies_new_combo()
+    {
+        var vm = NewVm();
+        Assert.Equal("Shift+Tab", vm.ShowHotkeyText);
+
+        vm.BeginCaptureShowHotkeyCommand.Execute(null);
+        Assert.True(vm.CapturingShowHotkey);
+        Assert.Equal("Press keys...", vm.ShowHotkeyText);
+        vm.OnKeyCaptured(new KeyCombo(true, false, true, 0x4F));
+
+        Assert.False(vm.CapturingShowHotkey);
+        Assert.Equal(new KeyCombo(true, false, true, 0x4F), _settings.Current.ShowHotkey);
+        Assert.Equal("Ctrl+Alt+O", vm.ShowHotkeyText);
+    }
+
+    [Fact]
+    public void Details_key_capture_takes_one_key()
+    {
+        var vm = NewVm();
+        Assert.Equal("Ctrl", vm.DetailsKeyText);
+
+        vm.BeginCaptureDetailsKeyCommand.Execute(null);
+        vm.OnKeyCaptured(new KeyCombo(false, false, false, 0x12));
+
+        Assert.Equal(0x12, _settings.Current.DetailsKey);
+        Assert.Equal("Alt", vm.DetailsKeyText);
+    }
+
+    [Fact]
+    public void Esc_cancels_capture()
+    {
+        var vm = NewVm();
+        vm.BeginCaptureShowHotkeyCommand.Execute(null);
+
+        vm.OnKeyCaptured(new KeyCombo(false, false, false, 0x1B));
+
+        Assert.False(vm.CapturingShowHotkey);
+        Assert.Equal(KeyCombo.ShowDefault, _settings.Current.ShowHotkey);
+        Assert.Equal("Shift+Tab", vm.ShowHotkeyText);
+    }
+
+    [Fact]
+    public void Games_change_applies_after_one_quiet_second()
+    {
+        var vm = NewVm();
+
+        vm.GamesText = "20";
+        _time.Advance(TimeSpan.FromMilliseconds(900));
+        Assert.Equal(10, _settings.Current.GamesToAnalyze);
+
+        _time.Advance(TimeSpan.FromMilliseconds(100));
+        Assert.Equal(20, _settings.Current.GamesToAnalyze);
+    }
+
+    [Fact]
+    public void Fast_games_changes_cause_one_apply()
+    {
+        var vm = NewVm();
+
+        for (var i = 0; i < 10; i++)
+        {
+            vm.GamesUpCommand.Execute(null);
+            _time.Advance(TimeSpan.FromMilliseconds(100));
+        }
+
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.Equal("20", vm.GamesText);
+        Assert.Single(_settings.Applied, s => s.GamesToAnalyze != 10);
+        Assert.Equal(20, _settings.Current.GamesToAnalyze);
+    }
+
+    [Fact]
+    public void History_site_change_debounced()
+    {
+        var vm = NewVm();
+
+        vm.HistorySite = HistorySite.OpenDota;
+        Assert.Equal(HistorySite.Dotabuff, _settings.Current.HistorySite);
+
+        _time.Advance(TimeSpan.FromSeconds(1));
+        Assert.Equal(HistorySite.OpenDota, _settings.Current.HistorySite);
+    }
+
+    [Theory]
+    [InlineData("0", true)]
+    [InlineData("51", true)]
+    [InlineData("abc", true)]
+    [InlineData("", true)]
+    [InlineData("1", false)]
+    [InlineData("50", false)]
+    [InlineData("25", false)]
+    public void Games_text_invalid_outside_1_to_50(string text, bool invalid)
+    {
+        var vm = NewVm();
+
+        vm.GamesText = text;
+
+        Assert.Equal(invalid, vm.GamesInvalid);
+    }
+
+    [Theory]
+    [InlineData("99", "50")]
+    [InlineData("0", "1")]
+    [InlineData("abc", "10")]
+    [InlineData(" 7 ", "7")]
+    public void Commit_games_clamps_or_resets_to_10(string typed, string committed)
+    {
+        var vm = NewVm();
+        vm.GamesText = typed;
+
+        vm.CommitGamesCommand.Execute(null);
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.Equal(committed, vm.GamesText);
+        Assert.False(vm.GamesInvalid);
+        Assert.Equal(int.Parse(committed), _settings.Current.GamesToAnalyze);
+    }
+
+    [Fact]
+    public void Keys_apply_only_on_commit()
+    {
+        var vm = NewVm();
+
+        vm.SteamKeyText = "abc";
+        vm.OpenDotaKeyText = "od";
+        Assert.Equal(string.Empty, _settings.Current.SteamApiKey);
+
+        vm.CommitKeysCommand.Execute(null);
+        Assert.Equal("abc", _settings.Current.SteamApiKey);
+        Assert.Equal("od", _settings.Current.OpenDotaKey);
+    }
+
+    [Fact]
+    public void Cancel_restores_every_option_and_startup_and_never_saves()
+    {
+        _settings.Apply(_settings.Current with { SteamApiKey = "old-key" });
+        var before = _settings.Current;
+        var vm = NewVm();
+
+        vm.SizePercent = 140;
+        vm.OpacityPercent = 55;
+        vm.AutoShow = false;
+        vm.StartWithWindows = true;
+        vm.Language = "en";
+        vm.BeginCaptureShowHotkeyCommand.Execute(null);
+        vm.OnKeyCaptured(new KeyCombo(true, false, false, 0x4F));
+        vm.HistorySite = HistorySite.Stratz;
+        vm.GamesText = "30";
+        _time.Advance(TimeSpan.FromSeconds(1));
+        vm.SteamKeyText = "new-key";
+        vm.CommitKeysCommand.Execute(null);
+        vm.GamesText = "40";
+
+        vm.CancelCommand.Execute(null);
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(before, _settings.Current);
+        Assert.False(_startup.Enabled);
+        Assert.Equal(0, _settings.Saves);
+        Assert.Equal(1, _closes);
+    }
+
+    [Fact]
+    public void Save_writes_once_including_pending_debounce()
+    {
+        var vm = NewVm();
+        vm.GamesText = "20";
+        vm.HistorySite = HistorySite.OpenDota;
+
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(20, _settings.Current.GamesToAnalyze);
+        Assert.Equal(HistorySite.OpenDota, _settings.Current.HistorySite);
+        Assert.Equal(1, _settings.Saves);
+        Assert.Equal(1, _closes);
+    }
+
+    [Fact]
+    public void Save_commits_typed_keys()
+    {
+        var vm = NewVm();
+        vm.StratzTokenText = "typed";
+
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal("typed", _settings.Current.StratzToken);
+    }
+
+    [Fact]
+    public void Stratz_warning_when_stratz_without_token()
+    {
+        var vm = NewVm();
+        Assert.False(vm.StratzWarningVisible);
+
+        vm.HistorySite = HistorySite.Stratz;
+        Assert.True(vm.StratzWarningVisible);
+
+        vm.StratzTokenText = "t";
+        vm.CommitKeysCommand.Execute(null);
+        Assert.False(vm.StratzWarningVisible);
+    }
+
+    [Theory]
+    [InlineData(UpdateStatus.UpToDate, "You have the latest version", false)]
+    [InlineData(UpdateStatus.Available, "Version 1.1 is available", true)]
+    [InlineData(UpdateStatus.NoReleases, "No releases yet", false)]
+    [InlineData(UpdateStatus.Failed, "Couldn't check for updates", false)]
+    public async Task Check_updates_shows_each_result(UpdateStatus status, string hint, bool available)
+    {
+        _updates.Result = new UpdateCheck(status, status == UpdateStatus.Available ? new AppVersion(1, 1) : null,
+            status == UpdateStatus.Available ? "https://github.com/release" : null);
+        var vm = NewVm();
+
+        await vm.CheckUpdatesCommand.ExecuteAsync(null);
+
+        Assert.Equal(hint, vm.UpdateHint);
+        Assert.Equal(available, vm.UpdateAvailable);
+        if (available)
+        {
+            vm.OpenReleaseCommand.Execute(null);
+            Assert.Equal(["https://github.com/release"], _opened);
+        }
+    }
+
+    [Fact]
+    public void Reinstall_not_undone_by_cancel()
+    {
+        var vm = NewVm();
+        Assert.Equal("Not installed", vm.FeedStatusText);
+
+        vm.ReinstallFeedCommand.Execute(null);
+        Assert.Equal("Installed", vm.FeedStatusText);
+        vm.CancelCommand.Execute(null);
+
+        Assert.Equal(1, _feed.Reinstalls);
+        Assert.Equal(FeedStatus.Installed, _feed.Current);
+    }
+
+    [Fact]
+    public void Condebug_text_shown()
+    {
+        Assert.Equal("Dota launch option -condebug: not needed", NewVm().CondebugText);
+    }
+
+    [Fact]
+    public void Qr_hidden_without_ing_link()
+    {
+        var withQr = NewVm();
+        var withoutQr = NewVm(new SupportLinks(null, "https://wise", null));
+
+        Assert.True(withQr.ShowQr);
+        Assert.False(withoutQr.ShowQr);
+        Assert.False(withoutQr.ShowIngLink);
+        Assert.True(withoutQr.ShowWiseLink);
+    }
+
+    [Fact]
+    public void Links_open_through_event()
+    {
+        var vm = NewVm();
+
+        vm.OpenLinkCommand.Execute("https://wise");
+
+        Assert.Equal(["https://wise"], _opened);
+    }
+}
