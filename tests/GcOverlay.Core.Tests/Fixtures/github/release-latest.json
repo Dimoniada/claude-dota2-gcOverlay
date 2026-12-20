@@ -5,9 +5,16 @@
   "tag_name": "v1.10",
   "name": "Dota2 gcOverlay 1.10",
   "draft": false,
+  "immutable": true,
   "prerelease": false,
   "published_at": "2027-01-15T12:00:00Z",
   "assets": [
-    { "name": "gcOverlay-Setup-1.10.exe", "browser_download_url": "https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/download/v1.10/gcOverlay-Setup-1.10.exe", "size": 50000000 }
+    { "name": "notes.txt", "browser_download_url": "https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/download/v1.10/notes.txt", "size": 10, "digest": "sha256:00" },
+    {
+      "name": "gcOverlay-Setup-1.10.exe",
+      "browser_download_url": "https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/download/v1.10/gcOverlay-Setup-1.10.exe",
+      "size": 50000000,
+      "digest": "sha256:DD78F8DF6370CB80389E136616AC51962A08D622A8DD78AF57CD957AC377D9D0"
+    }
   ]
 }

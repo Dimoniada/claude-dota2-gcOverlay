@@ -34,7 +34,9 @@ public class GitHubUpdateServiceTests
 
         var check = await NewService(handler, new AppVersion(1, 0)).CheckAsync(Ct);
 
-        Assert.Equal(new UpdateCheck(UpdateStatus.Available, new AppVersion(1, 10), "https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/tag/v1.10"), check);
+        Assert.Equal(UpdateStatus.Available, check.Status);
+        Assert.Equal(new AppVersion(1, 10), check.Latest);
+        Assert.Equal("https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/tag/v1.10", check.ReleaseUrl);
     }
 
     [Fact]
@@ -60,11 +62,33 @@ public class GitHubUpdateServiceTests
     }
 
     [Fact]
-    public async Task Install_not_supported_in_v1()
+    public async Task Release_gives_its_installer_with_digest_and_immutability()
     {
-        var service = NewService(new RoutingHttpHandler(), new AppVersion(1, 0));
+        var handler = new RoutingHttpHandler().On("releases/latest", HttpStatusCode.OK, Release());
 
-        await Assert.ThrowsAsync<NotSupportedException>(() =>
-            service.InstallAsync(new UpdateCheck(UpdateStatus.Available, new AppVersion(1, 1), "https://x"), Ct));
+        var check = await NewService(handler, new AppVersion(1, 0)).CheckAsync(Ct);
+
+        Assert.True(check.Immutable);
+        Assert.Equal(
+            new InstallerAsset("gcOverlay-Setup-1.10.exe",
+                "https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/download/v1.10/gcOverlay-Setup-1.10.exe",
+                "dd78f8df6370cb80389e136616ac51962a08d622a8dd78af57cd957ac377d9d0", 50000000),
+            check.Installer);
+    }
+
+    [Theory]
+    [InlineData("""{"tag_name":"v1.10","assets":[]}""")]
+    [InlineData("""{"tag_name":"v1.10","assets":[{"name":"gcOverlay-Setup-1.10.exe","browser_download_url":"https://x/a.exe","size":1}]}""")]
+    [InlineData("""{"tag_name":"v1.10","assets":[{"name":"gcOverlay-Setup-1.9.exe","browser_download_url":"https://x/a.exe","size":1,"digest":"sha256:dd78f8df6370cb80389e136616ac51962a08d622a8dd78af57cd957ac377d9d0"}]}""")]
+    [InlineData("""{"tag_name":"v1.10","assets":[{"name":"gcOverlay-Setup-1.10.exe","browser_download_url":"https://x/a.exe","size":1,"digest":"md5:abc"}]}""")]
+    public async Task Release_without_a_verifiable_installer_has_none(string json)
+    {
+        var handler = new RoutingHttpHandler().On("releases/latest", HttpStatusCode.OK, json);
+
+        var check = await NewService(handler, new AppVersion(1, 0)).CheckAsync(Ct);
+
+        Assert.Equal(UpdateStatus.Available, check.Status);
+        Assert.Null(check.Installer);
+        Assert.False(check.Immutable);
     }
 }

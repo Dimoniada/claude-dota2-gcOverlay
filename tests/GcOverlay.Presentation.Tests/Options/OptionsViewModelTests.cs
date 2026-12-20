@@ -35,8 +35,6 @@ public class OptionsViewModelTests
         public UpdateCheck Result { get; set; } = new(UpdateStatus.NoReleases, null, null);
 
         public Task<UpdateCheck> CheckAsync(CancellationToken ct) => Task.FromResult(Result);
-
-        public Task InstallAsync(UpdateCheck check, CancellationToken ct) => throw new NotSupportedException();
     }
 
     private sealed class FakeFeed : IFeedInstaller
