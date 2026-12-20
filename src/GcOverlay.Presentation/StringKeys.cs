@@ -74,6 +74,7 @@ public static class StringKeys
 
     // Overlay window
     public const string OverlayClose = "overlay.close";
+    public const string OverlaySampleBanner = "overlay.sampleBanner";
     public const string OverlayOpenProfile = "overlay.openProfile";
     public const string OverlayProfileHidden = "overlay.profileHidden";
 

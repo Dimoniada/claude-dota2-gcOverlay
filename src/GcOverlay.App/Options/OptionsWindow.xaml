@@ -178,7 +178,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource RowLabel}" VerticalAlignment="Center" Text="{Binding [options.size], Source={StaticResource L}}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Slider Style="{StaticResource DarkSlider}" Width="130" Minimum="75" Maximum="150" SmallChange="5" LargeChange="5"
+                            <Slider Style="{StaticResource DarkSlider}" Width="130" Minimum="70" Maximum="150" SmallChange="5" LargeChange="5"
                                     TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SizePercent}" />
                             <TextBlock Width="46" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" FontSize="12"
                                        Text="{Binding SizePercent, StringFormat={}{0}%}" />

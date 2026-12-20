@@ -19,6 +19,7 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(l.Get(StringKeys.TrayToggle), null, (_, _) => toggleOverlay());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(l.Get(StringKeys.TrayQuit), null, (_, _) => quit());
+        DarkTrayMenuRenderer.Apply(menu);
 
         using var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico")).Stream;
         _icon = new Forms.NotifyIcon

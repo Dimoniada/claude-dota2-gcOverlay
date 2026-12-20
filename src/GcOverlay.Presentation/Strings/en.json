@@ -90,6 +90,7 @@
   "notice.waitingForPlayers": "Players appear right after picks",
 
   "overlay.close": "Close",
+  "overlay.sampleBanner": "EXAMPLE ONLY: sample players, not a real match",
   "overlay.openProfile": "Open {0} profile",
   "overlay.profileHidden": "{0} profile is hidden",
 

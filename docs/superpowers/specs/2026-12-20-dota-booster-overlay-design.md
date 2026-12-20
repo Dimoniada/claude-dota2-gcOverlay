@@ -43,7 +43,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
    - The list stays open while the key is held, also while the mouse moves into it. Releasing the key closes it.
 4. **Options window (owner)**, opened from the tray icon. Sections:
    - **General:** "Start with Windows" checkbox; **Language** drop-down showing only **"en"** in v1.0.
-   - **Overlay:** show hotkey (default Shift+Tab), details key (default Ctrl), "Show automatically after picks, hide at 0:00", **games to analyze** (default 10, 1–50), size, opacity.
+   - **Overlay:** show hotkey (default Shift+Tab), details key (default Ctrl), "Show automatically after picks, hide at 0:00", **games to analyze** (default 10, 1–50), size (70–150%, owner 2026-12-20), opacity (50–100%).
      - **Opacity (Claude's call)** applies only to the dark background of the overlay panel and the details list. Range 50–100%, default 92%.
        - At 100% the background is fully solid and the game doesn't show through it.
        - At 50% the background is half see-through.
@@ -59,7 +59,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
          - A new API key is used for the next requests.
        - **Save** writes all current values to the settings file and closes the window.
        - **Cancel** puts every option back to its value from when the window opened, including the startup entry. So does closing the window with × or Esc, and nothing is written.
-       - **So the change can be seen (Claude's call):** while the options window is open, the overlay panel stays visible next to it. It shows the last match's players, or sample players if there was no match. When the window closes, the overlay goes back to hidden or shown, as it was before.
+       - **So the change can be seen (Claude's call):** while the options window is open, the overlay panel stays visible next to it. It shows the last match's players, or sample players if there was no match. When the window closes, the overlay goes back to hidden or shown, as it was before. With sample players the overlay header shows a big red "EXAMPLE ONLY: sample players, not a real match" (owner, 2026-12-20).
        - **Details (Claude's call):**
          - **"Games to analyze" and the data source reload stats only once the value has stopped changing for about 1 second.** Clicking the arrows from 10 to 20 then makes one reload, not ten.
          - **On Cancel, the stats from before come back from memory,** with no new calls.
@@ -323,7 +323,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 
 ### 6.5 Tray app, settings and first run
 
-- **Tray icon menu:** Options, show/hide overlay, quit.
+- **Tray icon menu:** Options, show/hide overlay, quit. The menu uses the app's dark colors (owner, 2026-12-20).
 - **Settings file:** `%AppData%\<AppName>\settings.json`, holding the options from goal 4 and the overlay position. Keys are encrypted for the current Windows user (DPAPI). If the file is missing or broken, the defaults are used and a fresh file is written.
 - **Log file:** `%LocalAppData%\<AppName>\logs\`, rolling and size-capped. It never contains API keys.
 - **First-run screen:**

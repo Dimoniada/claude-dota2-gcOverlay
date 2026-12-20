@@ -59,7 +59,7 @@ public sealed record AppSettings
         ShowHotkey = ShowHotkey is { Key: > 0 and < 255 } ? ShowHotkey : KeyCombo.ShowDefault,
         DetailsKey = DetailsKey is > 0 and < 255 ? DetailsKey : DefaultDetailsKey,
         GamesToAnalyze = Math.Clamp(GamesToAnalyze, 1, 50),
-        SizePercent = Math.Clamp(SizePercent, 75, 150),
+        SizePercent = Math.Clamp(SizePercent, 70, 150),
         OpacityPercent = Math.Clamp(OpacityPercent, 50, 100),
         SteamApiKey = SteamApiKey?.Trim() ?? string.Empty,
         StratzToken = StratzToken?.Trim() ?? string.Empty,

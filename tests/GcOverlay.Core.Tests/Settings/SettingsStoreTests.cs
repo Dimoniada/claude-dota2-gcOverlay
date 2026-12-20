@@ -86,13 +86,14 @@ public class SettingsStoreTests : IDisposable
     {
         Write("{\"gamesToAnalyze\":0,\"opacityPercent\":20,\"sizePercent\":500,\"gsiPort\":5,\"overlayLeft\":3.5}");
         var low = NewStore().Load();
-        Write("{\"gamesToAnalyze\":99}");
+        Write("{\"gamesToAnalyze\":99, \"sizePercent\":10}");
         var high = NewStore().Load();
 
         Assert.Equal((1, 50, 150), (low.GamesToAnalyze, low.OpacityPercent, low.SizePercent));
         Assert.Equal(52790, low.GsiPort);
         Assert.Equal(1.0, low.OverlayLeft);
         Assert.Equal(50, high.GamesToAnalyze);
+        Assert.Equal(70, high.SizePercent);
     }
 
     [Fact]

@@ -302,6 +302,10 @@
                     <TextBlock Grid.Column="1" Text="{Binding Notice}" Foreground="{StaticResource WarnBrush}" FontSize="11" Margin="12,0,8,0"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Notice}"
                                Visibility="{Binding Notice, Converter={StaticResource VisibleWhen}}" />
+                    <!-- Sample players (options preview without a match): say plainly that this is only an example -->
+                    <TextBlock Grid.Column="1" Text="{Binding [overlay.sampleBanner], Source={StaticResource L}}" Foreground="{StaticResource LossBrush}"
+                               FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0"
+                               Visibility="{Binding ShowingSample, Converter={StaticResource BoolToVisibility}}" />
                     <Button Grid.Column="2" Style="{StaticResource BareButton}" Width="20" Height="20" Command="{Binding CloseCommand}"
                             ToolTip="{Binding [overlay.close], Source={StaticResource L}}">
                         <Path Data="M 0,0 L 8,8 M 8,0 L 0,8" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.6" />

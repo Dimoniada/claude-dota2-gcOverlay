@@ -283,6 +283,27 @@ public class OverlayViewModelTests
     }
 
     [Fact]
+    public void Sample_players_carry_the_example_title()
+    {
+        Assert.False(_vm.ShowingSample);
+
+        _vm.BeginOptionsPreview();
+        Assert.True(_vm.ShowingSample);
+
+        _vm.OnRoster(SpectatorRoster());
+        Assert.False(_vm.ShowingSample);
+    }
+
+    [Fact]
+    public void Example_title_goes_away_with_the_preview()
+    {
+        _vm.BeginOptionsPreview();
+        _vm.EndOptionsPreview();
+
+        Assert.False(_vm.ShowingSample);
+    }
+
+    [Fact]
     public void Options_preview_keeps_real_roster()
     {
         _vm.OnRoster(SpectatorRoster());

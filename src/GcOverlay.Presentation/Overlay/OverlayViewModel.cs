@@ -21,7 +21,6 @@ public sealed partial class OverlayViewModel : ObservableObject
     private readonly Dictionary<uint, PlayerRowViewModel> _rows = [];
     private readonly Dictionary<uint, PlayerStats> _stats = [];
     private MatchRoster? _roster;
-    private bool _showingSamples;
     private TrackerStatus _status = TrackerStatus.Idle;
     private bool _openedByHotkey;
     private bool _autoShown;
@@ -47,6 +46,10 @@ public sealed partial class OverlayViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool Visible { get; set; }
+
+    /// <summary>True while the rows are sample players (options preview without a match); shows the "example" title.</summary>
+    [ObservableProperty]
+    public partial bool ShowingSample { get; set; }
 
     [ObservableProperty]
     public partial bool Clickable { get; set; }
@@ -138,7 +141,7 @@ public sealed partial class OverlayViewModel : ObservableObject
 
     public void OnRoster(MatchRoster roster)
     {
-        if (_showingSamples || (_roster is not null && _roster.MatchId != roster.MatchId))
+        if (ShowingSample || (_roster is not null && _roster.MatchId != roster.MatchId))
         {
             ClearRows();
         }
@@ -232,7 +235,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         }
 
         _previewing = false;
-        if (_showingSamples)
+        if (ShowingSample)
         {
             ClearRows();
             UpdateHeader();
@@ -282,7 +285,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     private void ShowSamples()
     {
         ClearRows();
-        _showingSamples = true;
+        ShowingSample = true;
         foreach (var player in SamplePlayers.Roster.Players)
         {
             _rows[player.AccountId] = new PlayerRowViewModel(player, _heroes, _l, _time);
@@ -303,7 +306,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     {
         _rows.Clear();
         _stats.Clear();
-        _showingSamples = false;
+        ShowingSample = false;
         DetailsRow = null;
         LeftRows.Clear();
         RightRows.Clear();
