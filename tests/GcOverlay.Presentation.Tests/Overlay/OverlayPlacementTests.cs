@@ -67,6 +67,31 @@ public class OverlayPlacementTests
     }
 
     [Fact]
+    public void Beside_prefers_the_right_side()
+    {
+        var spot = OverlayPlacement.Beside(new ScreenRect(800, 180, 950, 630), new ScreenSize(960, 550), SecondMonitor, gap: 16);
+
+        Assert.Equal(new ScreenPoint(1766, 180), spot);
+    }
+
+    [Fact]
+    public void Beside_uses_the_left_side_when_the_right_is_full()
+    {
+        var spot = OverlayPlacement.Beside(new ScreenRect(1200, 100, 600, 500), new ScreenSize(500, 300), FullHd, gap: 16);
+
+        Assert.Equal(new ScreenPoint(684, 100), spot);
+    }
+
+    [Fact]
+    public void Beside_goes_below_and_stays_on_screen_when_no_side_fits()
+    {
+        var spot = OverlayPlacement.Beside(new ScreenRect(605, 135, 710, 600), new ScreenSize(640, 365), FullHd, gap: 16);
+
+        Assert.Equal(1040 - 365, spot.Y);
+        Assert.Equal((1920 - 640) / 2.0, spot.X);
+    }
+
+    [Fact]
     public void Saved_fractions_stay_between_0_and_1()
     {
         var (left, top) = OverlayPlacement.ToSaved(FullHd, new ScreenPoint(-50, 5000));

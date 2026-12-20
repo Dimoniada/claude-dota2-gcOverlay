@@ -63,6 +63,26 @@ public partial class OverlayWindow : Window
 
     public event Action<string>? OpenUrl;
 
+    /// <summary>Moves <paramref name="other"/> next to the overlay so both stay visible (used while Options is open).</summary>
+    public void PlaceBeside(Window other)
+    {
+        var otherHwnd = new WindowInteropHelper(other).Handle;
+        if (_hwnd == IntPtr.Zero || otherHwnd == IntPtr.Zero || !IsVisible)
+        {
+            return;
+        }
+
+        var (workArea, _) = DotaWindow.Monitor();
+        NativeMethods.GetWindowRect(_hwnd, out var me);
+        NativeMethods.GetWindowRect(otherHwnd, out var them);
+        var spot = OverlayPlacement.Beside(
+            new ScreenRect(me.Left, me.Top, me.Right - me.Left, me.Bottom - me.Top),
+            new ScreenSize(them.Right - them.Left, them.Bottom - them.Top),
+            workArea,
+            gap: 16);
+        NativeMethods.SetWindowPos(otherHwnd, IntPtr.Zero, (int)spot.X, (int)spot.Y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoZOrder);
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         _poll.Stop();
@@ -223,9 +243,39 @@ public static class DebugSwitches
     /// <summary>GCO_SAMPLE_DETAILS=n: keep the details list of row n open, as if the details key were held over it.</summary>
     public static int? SampleDetailsRow { get; } =
         int.TryParse(Environment.GetEnvironmentVariable("GCO_SAMPLE_DETAILS"), out var n) ? n : null;
+
+    /// <summary>GCO_OPTIONS_SECTION=n: open Options on section n (0 General … 3 Update).</summary>
+    public static int? OptionsSection { get; } =
+        int.TryParse(Environment.GetEnvironmentVariable("GCO_OPTIONS_SECTION"), out var s) ? s : null;
+
+    /// <summary>GCO_RENDER_OPTIONS=file.png: after Options first renders, save the window's own pixels (not the screen).</summary>
+    public static string? RenderOptionsTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_OPTIONS");
+
+    /// <summary>GCO_RENDER_FIRSTRUN=file.png: the same for the first-run window.</summary>
+    public static string? RenderFirstRunTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_FIRSTRUN");
 #else
     public static bool Sample => false;
 
     public static int? SampleDetailsRow => null;
+
+    public static int? OptionsSection => null;
+
+    public static string? RenderOptionsTo => null;
+
+    public static string? RenderFirstRunTo => null;
 #endif
+
+    /// <summary>Saves a window's own rendering to a PNG (Debug checks only; never reads the screen).</summary>
+    public static void SaveRendering(Window window, string path)
+    {
+        var dpi = VisualTreeHelper.GetDpi(window);
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            (int)(window.ActualWidth * dpi.DpiScaleX), (int)(window.ActualHeight * dpi.DpiScaleY),
+            96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+        bitmap.Render(window);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var file = System.IO.File.Create(path);
+        encoder.Save(file);
+    }
 }

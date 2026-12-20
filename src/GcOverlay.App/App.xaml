@@ -2,11 +2,13 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:overlay="clr-namespace:GcOverlay.App.Overlay"
+             xmlns:options="clr-namespace:GcOverlay.App.Options"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/Theme.xaml" />
+                <ResourceDictionary Source="Themes/Controls.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
             <overlay:VisibleWhenConverter x:Key="VisibleWhen" />
@@ -14,6 +16,10 @@
             <overlay:WinBrushConverter x:Key="WinBrushConverter" />
             <overlay:PercentToWidthConverter x:Key="PercentToWidth" />
             <overlay:SiteIconConverter x:Key="SiteIcon" />
+            <options:EnumEqualsConverter x:Key="EnumEquals" />
+            <options:SectionVisibilityConverter x:Key="SectionVisibility" />
+            <options:SiteNameConverter x:Key="SiteName" />
+            <options:BytesToImageConverter x:Key="BytesToImage" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

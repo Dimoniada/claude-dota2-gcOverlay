@@ -120,6 +120,10 @@ public sealed class AppRuntime(
 
         var vm = new OptionsViewModel(settings, startup, updates, feed, _support, l, time, action => _ui.Invoke(action));
         vm.OpenUrl += Browser.Open;
+        if (DebugSwitches.OptionsSection is { } section)
+        {
+            vm.Section = (OptionsSection)section;
+        }
         _optionsWindow = new OptionsWindow(vm, l);
         _optionsWindow.Closed += (_, _) =>
         {
@@ -127,8 +131,15 @@ public sealed class AppRuntime(
             vm.Dispose();
             _optionsWindow = null;
         };
+        if (DebugSwitches.RenderOptionsTo is { } renderPath)
+        {
+            var window = _optionsWindow;
+            window.ContentRendered += (_, _) => _ui.BeginInvoke(DispatcherPriority.ApplicationIdle, () => DebugSwitches.SaveRendering(window, renderPath));
+        }
+
         overlay.BeginOptionsPreview();
         _optionsWindow.Show();
+        _overlayWindow?.PlaceBeside(_optionsWindow);
         _optionsWindow.Activate();
     }
 
@@ -147,6 +158,11 @@ public sealed class AppRuntime(
         var vm = new FirstRunViewModel(feed, l);
         vm.OpenUrl += Browser.Open;
         var window = new FirstRunWindow(vm, l);
+        if (DebugSwitches.RenderFirstRunTo is { } renderPath)
+        {
+            window.ContentRendered += (_, _) => _ui.BeginInvoke(DispatcherPriority.ApplicationIdle, () => DebugSwitches.SaveRendering(window, renderPath));
+        }
+
         window.Closed += (_, _) => ShowOptions();
         window.Show();
         window.Activate();

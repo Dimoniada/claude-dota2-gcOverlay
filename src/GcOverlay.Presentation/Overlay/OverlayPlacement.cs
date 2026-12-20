@@ -38,6 +38,27 @@ public static class OverlayPlacement
         return new ScreenRect(x, y, size.Width, size.Height);
     }
 
+    /// <summary>
+    /// Where to put the options window so the overlay preview stays visible next to it (design goal 4): to the right
+    /// of the overlay if it fits, else to the left, else centered below it, always kept inside the work area.
+    /// </summary>
+    public static ScreenPoint Beside(ScreenRect overlay, ScreenSize window, ScreenRect workArea, double gap)
+    {
+        var topY = Math.Clamp(overlay.Y, workArea.Y, Math.Max(workArea.Y, workArea.Bottom - window.Height));
+        if (overlay.Right + gap + window.Width <= workArea.Right)
+        {
+            return new ScreenPoint(overlay.Right + gap, topY);
+        }
+
+        if (overlay.X - gap - window.Width >= workArea.X)
+        {
+            return new ScreenPoint(overlay.X - gap - window.Width, topY);
+        }
+
+        var below = Math.Min(overlay.Bottom + gap, workArea.Bottom - window.Height);
+        return new ScreenPoint(workArea.X + ((workArea.Width - window.Width) / 2), Math.Max(workArea.Y, below));
+    }
+
     public static (double Left, double Top) ToSaved(ScreenRect workArea, ScreenPoint topLeft) => (
         Math.Clamp((topLeft.X - workArea.X) / workArea.Width, 0, 1),
         Math.Clamp((topLeft.Y - workArea.Y) / workArea.Height, 0, 1));
