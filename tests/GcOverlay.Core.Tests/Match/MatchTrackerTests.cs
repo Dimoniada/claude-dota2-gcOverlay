@@ -130,6 +130,32 @@ public class MatchTrackerTests
     }
 
     [Fact]
+    public async Task Roster_from_steam_arrives_on_the_callers_thread()
+    {
+        // Real HTTP completes on a pool thread; the overlay binds the roster to WPF lists, so the tracker must
+        // raise its events on the thread that ticks it (the UI thread).
+        using var ui = new SingleThreadContext();
+        _steam.CompleteOnThreadPool = true;
+        _steam.Realtime.Enqueue(() => Live());
+        var eventThreads = new List<int>();
+
+        await ui.RunAsync(async () =>
+        {
+            var tracker = NewTracker();
+            tracker.RosterChanged += _ => eventThreads.Add(Environment.CurrentManagedThreadId);
+            tracker.StatusChanged += _ => eventThreads.Add(Environment.CurrentManagedThreadId);
+            tracker.OnGsi(Own());
+            tracker.OnServerId(Server);
+            _time.Advance(TimeSpan.FromSeconds(1));
+            await tracker.TickAsync(CancellationToken.None);
+        });
+
+        Assert.Single(_rosters);
+        Assert.NotEmpty(eventThreads);
+        Assert.All(eventThreads, id => Assert.Equal(ui.ThreadId, id));
+    }
+
+    [Fact]
     public async Task Own_hero_comes_from_gsi_immediately()
     {
         var tracker = NewTracker();

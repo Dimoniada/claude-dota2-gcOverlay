@@ -8,6 +8,8 @@ namespace GcOverlay.Core.Match;
 /// Turns GSI payloads, the own match's server ID and live-match answers into a roster and match phases.
 /// Spectating: the roster comes from GSI alone. Own match: Steam's live-match data is polled every 3 s until the
 /// players appear, every 10 s until their heroes appear, then not at all (design 6.1).
+/// Not thread-safe: call it from one thread (the UI thread). Its events are raised on that thread, also after an
+/// awaited Steam call, because the overlay binds the roster to WPF collections.
 /// </summary>
 public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<MatchTracker> logger)
 {
@@ -132,11 +134,18 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
         RealtimeMatch? live;
         try
         {
-            live = await steam.GetRealtimeStatsAsync(server, ct).ConfigureAwait(false);
+            // No ConfigureAwait(false): continue on the caller's thread (see the class summary).
+            live = await steam.GetRealtimeStatsAsync(server, ct);
         }
         catch (SteamApiException e)
         {
             logger.LogDebug("Live match data not available yet: {Message}", e.Message);
+            return;
+        }
+
+        // The match or its server may have changed while waiting for Steam.
+        if (_matchId is null || _spectating || _serverId != server)
+        {
             return;
         }
 

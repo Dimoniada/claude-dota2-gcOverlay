@@ -15,6 +15,9 @@ public sealed class FakeSteamWebApi : ISteamWebApi
 
     public List<ulong> RealtimeCalls { get; } = [];
 
+    /// <summary>When true, GetRealtimeStatsAsync completes later on a thread-pool thread, like a real network call.</summary>
+    public bool CompleteOnThreadPool { get; set; }
+
     public Dictionary<ulong, PlayerSummary> Summaries { get; } = [];
 
     private int _summariesCalls;
@@ -65,6 +68,6 @@ public sealed class FakeSteamWebApi : ISteamWebApi
     {
         RealtimeCalls.Add(serverSteamId);
         var answer = Realtime.Count > 0 ? Realtime.Dequeue() : DefaultRealtime;
-        return Task.FromResult(answer());
+        return CompleteOnThreadPool ? Task.Run(answer) : Task.FromResult(answer());
     }
 }
