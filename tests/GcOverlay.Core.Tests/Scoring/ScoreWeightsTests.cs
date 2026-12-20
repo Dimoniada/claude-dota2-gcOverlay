@@ -27,6 +27,33 @@ public class ScoreWeightsTests
     }
 
     [Fact]
+    public void Misspelled_signal_falls_back_to_its_default_and_keeps_the_rest()
+    {
+        // The owner edits this file by hand; a typo in one signal name must not stop all scoring.
+        using var temp = new TempDirectory();
+        var path = Path.Combine(temp.Path, "score-weights.json");
+        File.WriteAllText(path, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "score-weights.json"))
+            .Replace("\"winRate\": { \"weight\": 0.45", "\"winrate\": { \"weight\": 0.9", StringComparison.Ordinal)
+            .Replace("\"kda\": { \"weight\": 0.2", "\"kda\": { \"weight\": 0.3", StringComparison.Ordinal));
+
+        var loaded = ScoreWeights.Load(path);
+
+        Assert.Equal(ScoreWeights.Default.Booster.WinRate, loaded.Booster.WinRate);
+        Assert.Equal(0.3, loaded.Booster.Kda.Weight);
+    }
+
+    [Fact]
+    public void Min_games_below_one_is_raised_to_one()
+    {
+        using var temp = new TempDirectory();
+        var path = Path.Combine(temp.Path, "score-weights.json");
+        File.WriteAllText(path, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "score-weights.json"))
+            .Replace("\"minGames\": 5", "\"minGames\": 0", StringComparison.Ordinal));
+
+        Assert.Equal(1, ScoreWeights.Load(path).MinGames);
+    }
+
+    [Fact]
     public void Edited_weight_is_used()
     {
         using var temp = new TempDirectory();

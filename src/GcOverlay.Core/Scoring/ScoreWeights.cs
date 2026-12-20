@@ -81,12 +81,44 @@ public sealed record ScoreWeights(int MinGames, double StratzImpScale, BoosterSi
         try
         {
             return File.Exists(path)
-                ? JsonSerializer.Deserialize<ScoreWeights>(File.ReadAllText(path), Options) is { Booster: not null, Carried: not null } loaded ? loaded : Default
+                ? JsonSerializer.Deserialize<ScoreWeights>(File.ReadAllText(path), Options)?.Repaired() ?? Default
                 : Default;
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
             return Default;
         }
+    }
+
+    /// <summary>
+    /// The file is edited by hand: a missing or misspelled part (JSON gives null) falls back to its default, and
+    /// values that would break the scorers are raised to the smallest that works.
+    /// </summary>
+    private ScoreWeights Repaired()
+    {
+        var d = Default;
+        var b = Booster ?? d.Booster;
+        var c = Carried ?? d.Carried;
+        return new ScoreWeights(
+            MinGames: Math.Max(1, MinGames),
+            StratzImpScale: StratzImpScale > 0 ? StratzImpScale : d.StratzImpScale,
+            Booster: new BoosterSignals(
+                b.WinRate ?? d.Booster.WinRate,
+                b.Performance ?? d.Booster.Performance,
+                b.HeroPool ?? d.Booster.HeroPool,
+                b.LowMatchCount ?? d.Booster.LowMatchCount,
+                b.ReturnAfterBreak ?? d.Booster.ReturnAfterBreak,
+                b.Kda ?? d.Booster.Kda,
+                b.PartyShare ?? d.Booster.PartyShare,
+                b.SteamNew ?? d.Booster.SteamNew,
+                b.SteamLevel ?? d.Booster.SteamLevel,
+                b.FewGames ?? d.Booster.FewGames,
+                b.FewFriends ?? d.Booster.FewFriends,
+                b.LowDotaHours ?? d.Booster.LowDotaHours,
+                b.PartnerOfPublic ?? d.Booster.PartnerOfPublic),
+            Carried: new CarriedSignals(
+                c.QueuesWithBooster ?? d.Carried.QueuesWithBooster,
+                c.WinsWithPartner ?? d.Carried.WinsWithPartner,
+                c.PerformanceLow ?? d.Carried.PerformanceLow));
     }
 }
