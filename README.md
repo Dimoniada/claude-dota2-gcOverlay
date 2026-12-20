@@ -93,4 +93,8 @@ gcOverlay was built mainly by AI ([Claude Code](https://claude.com/claude-code))
 
 If it helps you, you can support it from Options → Update, or via [Wise](https://wise.com/pay/me/vladyslavd28).
 
+## License
+
+[MIT](LICENSE): free to use, change and share, as long as the copyright notice stays.
+
 gcOverlay is not affiliated with Valve, Dotabuff, OpenDota or STRATZ.
