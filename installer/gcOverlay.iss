@@ -1,4 +1,4 @@
-;------------------------------------------------------------------------------
+﻿;------------------------------------------------------------------------------
 ;   Dota2 gcOverlay installer (Inno Setup 7)
 ;   Build with build\build-release.ps1, which passes /DAppVersion from Directory.Build.props.
 ;------------------------------------------------------------------------------
@@ -71,14 +71,39 @@ Compression=lzma2/max
 SolidCompression=yes
 
 [Languages]
-; English only in v1.0; more languages come in v1.1
+; The wizard follows Windows' display language (design 6.8); an update keeps the language of the first install
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "ptBR"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "zhCN"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [CustomMessages]
-TaskStartup=Start {#APP_INFO} with Windows
-TaskDesktopIcon=Create a desktop shortcut
-LaunchAfterInstall=Start {#APP_INFO} now
-AskDeleteSettings=Also delete your {#APP_INFO} settings and logs?%n%nChoose No if you plan to install it again and want to keep your keys and options.
+en.TaskStartup=Start {#APP_INFO} with Windows
+en.TaskDesktopIcon=Create a desktop shortcut
+en.LaunchAfterInstall=Start {#APP_INFO} now
+en.AskDeleteSettings=Also delete your {#APP_INFO} settings and logs?%n%nChoose No if you plan to install it again and want to keep your keys and options.
+ru.TaskStartup=Запускать {#APP_INFO} вместе с Windows
+ru.TaskDesktopIcon=Создать ярлык на рабочем столе
+ru.LaunchAfterInstall=Запустить {#APP_INFO} сейчас
+ru.AskDeleteSettings=Удалить также настройки и журналы {#APP_INFO}?%n%nВыберите «Нет», если собираетесь установить его снова и хотите сохранить ключи и настройки.
+uk.TaskStartup=Запускати {#APP_INFO} разом із Windows
+uk.TaskDesktopIcon=Створити ярлик на робочому столі
+uk.LaunchAfterInstall=Запустити {#APP_INFO} зараз
+uk.AskDeleteSettings=Видалити також налаштування та журнали {#APP_INFO}?%n%nОберіть «Ні», якщо плануєте встановити його знову й хочете зберегти ключі та налаштування.
+es.TaskStartup=Iniciar {#APP_INFO} con Windows
+es.TaskDesktopIcon=Crear un acceso directo en el escritorio
+es.LaunchAfterInstall=Iniciar {#APP_INFO} ahora
+es.AskDeleteSettings=¿Borrar también la configuración y los registros de {#APP_INFO}?%n%nElige No si piensas instalarlo de nuevo y quieres conservar tus claves y opciones.
+ptBR.TaskStartup=Iniciar o {#APP_INFO} com o Windows
+ptBR.TaskDesktopIcon=Criar um atalho na área de trabalho
+ptBR.LaunchAfterInstall=Iniciar o {#APP_INFO} agora
+ptBR.AskDeleteSettings=Apagar também as configurações e os registros do {#APP_INFO}?%n%nEscolha Não se pretende instalá-lo de novo e quer manter suas chaves e opções.
+zhCN.TaskStartup=开机时启动 {#APP_INFO}
+zhCN.TaskDesktopIcon=创建桌面快捷方式
+zhCN.LaunchAfterInstall=立即启动 {#APP_INFO}
+zhCN.AskDeleteSettings=同时删除 {#APP_INFO} 的设置和日志吗？%n%n如果打算重新安装并保留密钥和选项，请选择“否”。
 
 [Tasks]
 Name: "startup"; Description: "{cm:TaskStartup}"
@@ -93,15 +118,18 @@ Name: "{autoprograms}\{#APP_INFO}"; Filename: "{app}\{#APP_EXE}"
 Name: "{autodesktop}\{#APP_INFO}"; Filename: "{app}\{#APP_EXE}"; Tasks: desktopicon
 
 [Registry]
-; "Start with Windows": the same per-user Run entry the options checkbox controls
-Root: HKCU; Subkey: "{#RUN_KEY}"; ValueType: string; ValueName: "{#APP_NAME}"; ValueData: """{app}\{#APP_EXE}"" --autostart"; Flags: uninsdeletevalue; Tasks: startup
-Root: HKCU; Subkey: "{#RUN_KEY}"; ValueType: none; ValueName: "{#APP_NAME}"; Flags: deletevalue; Tasks: not startup
+; "Start with Windows": the same per-user Run entry the options checkbox controls. An automatic update leaves it
+; alone, so a choice made later in Options is kept.
+Root: HKCU; Subkey: "{#RUN_KEY}"; ValueType: string; ValueName: "{#APP_NAME}"; ValueData: """{app}\{#APP_EXE}"" --autostart"; Flags: uninsdeletevalue; Tasks: startup; Check: not IsUpdate
+Root: HKCU; Subkey: "{#RUN_KEY}"; ValueType: none; ValueName: "{#APP_NAME}"; Flags: deletevalue; Tasks: not startup; Check: not IsUpdate
 
 [Run]
 ; Renaming uninstaller (default uninstaller name related to AppID); a signed uninstaller keeps its texts in unins000.msg, which must be renamed with it
 Filename: {cmd}; Parameters: "/c move /Y ""{app}\unins000.exe"" ""{app}\{#APP_UNINSTALLER_NAME}.exe"" & move /Y ""{app}\unins000.dat"" ""{app}\{#APP_UNINSTALLER_NAME}.dat"" & if exist ""{app}\unins000.msg"" move /Y ""{app}\unins000.msg"" ""{app}\{#APP_UNINSTALLER_NAME}.msg"""; Flags: runhidden
 ; Run after successful installation
 Filename: "{app}\{#APP_EXE}"; Description: "{cm:LaunchAfterInstall}"; Flags: nowait postinstall skipifsilent
+; After an automatic update (silent, /UPDATE=1): start the new version, which says "Updated to X"
+Filename: "{app}\{#APP_EXE}"; Parameters: "--updated"; Flags: nowait; Check: IsUpdate
 
 [UninstallDelete]
 ; The install log is copied in after setup, so the uninstaller does not know it
@@ -115,6 +143,29 @@ Filename: "{app}\{#APP_EXE}"; Parameters: "--remove-feed"; RunOnceId: "RemoveFee
 [Code]
 var
   deleteSettings: Boolean;
+
+// Started by the app's automatic update: gcOverlay-Setup-X.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1
+function isUpdate(): Boolean;
+begin
+  result := expandConstant('{param:UPDATE|0}') = '1';
+end;
+
+function initializeSetup(): Boolean;
+var
+  waited, resultCode: Integer;
+begin
+  // The app quits right after starting an update; give it up to 15 s, then close it so its files can be replaced
+  if isUpdate() then begin
+    waited := 0;
+    while checkForMutexes('{#APP_MUTEX}') and (waited < 15000) do begin
+      sleep(250);
+      waited := waited + 250;
+    end;
+    if checkForMutexes('{#APP_MUTEX}') then
+      exec(expandConstant('{sys}\taskkill.exe'), '/IM {#APP_EXE} /F', '', SW_HIDE, ewWaitUntilTerminated, resultCode);
+  end;
+  result := true;
+end;
 
 procedure curStepChanged(curStep: TSetupStep);
 begin
