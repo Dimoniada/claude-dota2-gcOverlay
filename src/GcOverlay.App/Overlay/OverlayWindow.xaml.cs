@@ -174,8 +174,8 @@ public partial class OverlayWindow : Window
         (LeftList.ItemContainerGenerator.ContainerFromItem(row) ?? RightList.ItemContainerGenerator.ContainerFromItem(row)) as FrameworkElement;
 
     /// <summary>
-    /// On Dota's monitor: the saved spot if the user dragged the overlay, otherwise centered at 13% from the top and
-    /// 37% of the width (times the size option). Works in physical pixels, then converts the width for WPF.
+    /// On Dota's monitor: the saved spot if the user dragged the overlay, otherwise centered at 13% from the top. As wide
+    /// as the options window times the size option. Works in physical pixels, then converts the width for WPF.
     /// </summary>
     private void Place()
     {
@@ -185,7 +185,7 @@ public partial class OverlayWindow : Window
         }
 
         var (workArea, monitorScale) = DotaWindow.Monitor();
-        var target = OverlayPlacement.Default(workArea, _vm.Scale);
+        var target = OverlayPlacement.Default(workArea, OverlayPlacement.BaseWidth * _vm.Scale * monitorScale);
         Width = target.Width / monitorScale;
         UpdateLayout();
 
@@ -253,6 +253,9 @@ public static class DebugSwitches
 
     /// <summary>GCO_RENDER_FIRSTRUN=file.png: the same for the first-run window.</summary>
     public static string? RenderFirstRunTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_FIRSTRUN");
+
+    /// <summary>GCO_RENDER_OVERLAY=file.png: the same for the overlay while it previews next to Options.</summary>
+    public static string? RenderOverlayTo { get; } = Environment.GetEnvironmentVariable("GCO_RENDER_OVERLAY");
 #else
     public static bool Sample => false;
 
@@ -263,6 +266,8 @@ public static class DebugSwitches
     public static string? RenderOptionsTo => null;
 
     public static string? RenderFirstRunTo => null;
+
+    public static string? RenderOverlayTo => null;
 #endif
 
     /// <summary>Saves a window's own rendering to a PNG (Debug checks only; never reads the screen).</summary>

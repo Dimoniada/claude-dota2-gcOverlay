@@ -134,7 +134,14 @@ public sealed class AppRuntime(
         if (DebugSwitches.RenderOptionsTo is { } renderPath)
         {
             var window = _optionsWindow;
-            window.ContentRendered += (_, _) => _ui.BeginInvoke(DispatcherPriority.ApplicationIdle, () => DebugSwitches.SaveRendering(window, renderPath));
+            window.ContentRendered += (_, _) => _ui.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+            {
+                DebugSwitches.SaveRendering(window, renderPath);
+                if (DebugSwitches.RenderOverlayTo is { } overlayPath && _overlayWindow is { } shown)
+                {
+                    DebugSwitches.SaveRendering(shown, overlayPath);
+                }
+            });
         }
 
         overlay.BeginOptionsPreview();

@@ -301,7 +301,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - Holding Ctrl alone does nothing in Dota.
 - **Automatic behavior:** in the owner's own matches, the overlay opens at strategy time and hides when the game clock reaches 0:00. It is click-through then, except while Ctrl is held. This can be turned off in options. When spectating, it opens as soon as the players are known.
 - **Position (owner):**
-  - Default is the area the owner marked on the Steam overlay screenshot: centered horizontally, top edge at about 13% of the screen height, width about 37% of the screen width.
+  - Default is the area the owner marked on the Steam overlay screenshot: centered horizontally, top edge at about 13% of the screen height, as wide as the options window (660 at 100% size, times the Size option; owner, 2026-12-20).
   - It goes on the monitor where the Dota window is.
   - It can be dragged while the details key is held, and the position is saved in the settings file.
   - It scales with the screen resolution and the Windows DPI setting.
@@ -317,6 +317,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - The overlay never shows a stack trace.
 - **Links** open the default browser.
 - **Look:** follow the approved mockups (dark panel, green/red squares, grey/amber/red badges, round icons with lock corners). The real app uses each site's own small logo instead of letters.
+- **Same look for every window (owner, 2026-12-20):** the overlay, options and first-run windows all have 8 px rounded corners and the same border and background; the options section buttons are bordered, with an icon and a left-aligned label.
 
 ### 6.5 Tray app, settings and first run
 

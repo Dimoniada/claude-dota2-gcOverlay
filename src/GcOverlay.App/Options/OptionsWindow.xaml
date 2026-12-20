@@ -2,12 +2,14 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" ResizeMode="NoResize" Width="660" SizeToContent="Height" WindowStartupLocation="CenterScreen"
-        Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+        AllowsTransparency="True" Background="Transparent"
         Icon="/Assets/app.ico" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
     <Window.Resources>
         <!-- One shared right margin for the header, the sections and the footer: every last control ends where Save ends. -->
         <Thickness x:Key="RightEdge">0,0,16,0</Thickness>
     </Window.Resources>
+    <!-- Rounded like the overlay panel (8 px), so all the app's windows look the same -->
+    <Border CornerRadius="8" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
     <DockPanel>
         <!-- Header: title, and the × on the shared right edge -->
         <!-- Header: gear and title on the same left edge as the section buttons -->
@@ -343,4 +345,5 @@
             </Grid>
         </Grid>
     </DockPanel>
+    </Border>
 </Window>

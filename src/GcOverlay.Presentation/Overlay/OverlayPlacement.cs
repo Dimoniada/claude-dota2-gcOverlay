@@ -14,18 +14,20 @@ public readonly record struct ScreenSize(double Width, double Height);
 
 /// <summary>
 /// Where the overlay goes (design 6.4): by default centered horizontally, top edge at 13% of the monitor's height,
-/// 37% of its width (times the size option). A dragged position is saved as fractions of the work area so it survives
+/// as wide as the options window (owner, 2026-12-20) times the size option. A dragged position is saved as fractions of the work area so it survives
 /// resolution changes, and is clamped so the overlay stays on screen.
 /// </summary>
 public static class OverlayPlacement
 {
-    private const double WidthShare = 0.37;
+    /// <summary>The overlay's width at 100% size: the same as the options window's (OptionsWindow.xaml, Width).</summary>
+    public const double BaseWidth = 660;
+
     private const double TopShare = 0.13;
 
-    /// <summary>Position and width; the height follows the content.</summary>
-    public static ScreenRect Default(ScreenRect workArea, double scale)
+    /// <summary>Position for an overlay <paramref name="width"/> wide (capped to the work area); the height follows the content.</summary>
+    public static ScreenRect Default(ScreenRect workArea, double width)
     {
-        var width = Math.Min(workArea.Width * WidthShare * scale, workArea.Width);
+        width = Math.Min(width, workArea.Width);
         return new ScreenRect(workArea.X + ((workArea.Width - width) / 2), workArea.Y + (workArea.Height * TopShare), width, 0);
     }
 

@@ -8,37 +8,34 @@ public class OverlayPlacementTests
     private static readonly ScreenRect SecondMonitor = new(1920, 0, 2560, 1400);
 
     [Fact]
-    public void Default_is_centered_at_13_percent_and_37_percent_wide()
+    public void Default_is_centered_at_13_percent_with_the_given_width()
     {
-        var rect = OverlayPlacement.Default(FullHd, scale: 1.0);
+        var rect = OverlayPlacement.Default(FullHd, OverlayPlacement.BaseWidth);
 
-        Assert.Equal(710.4, rect.Width, 3);
-        Assert.Equal((1920 - 710.4) / 2, rect.X, 3);
+        Assert.Equal(660, rect.Width, 3);
+        Assert.Equal((1920 - 660) / 2.0, rect.X, 3);
         Assert.Equal(135.2, rect.Y, 3);
     }
 
     [Fact]
     public void Default_follows_the_monitor_it_is_on()
     {
-        var rect = OverlayPlacement.Default(SecondMonitor, scale: 1.0);
+        var rect = OverlayPlacement.Default(SecondMonitor, 990);
 
-        Assert.Equal(1920 + ((2560 - (0.37 * 2560)) / 2), rect.X, 3);
+        Assert.Equal(1920 + ((2560 - 990) / 2.0), rect.X, 3);
         Assert.Equal(0.13 * 1400, rect.Y, 3);
     }
 
     [Fact]
-    public void Scale_enlarges_default()
+    public void Overlay_is_as_wide_as_the_options_window()
     {
-        var rect = OverlayPlacement.Default(FullHd, scale: 1.5);
-
-        Assert.Equal(710.4 * 1.5, rect.Width, 3);
-        Assert.Equal((1920 - (710.4 * 1.5)) / 2, rect.X, 3);
+        Assert.Equal(660, OverlayPlacement.BaseWidth);
     }
 
     [Fact]
-    public void Wide_scale_is_capped_to_the_work_area()
+    public void Wide_overlay_is_capped_to_the_work_area()
     {
-        var rect = OverlayPlacement.Default(new ScreenRect(0, 0, 1000, 800), scale: 5);
+        var rect = OverlayPlacement.Default(new ScreenRect(0, 0, 1000, 800), 5000);
 
         Assert.Equal(1000, rect.Width, 3);
         Assert.Equal(0, rect.X, 3);
