@@ -1,0 +1,209 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using GcOverlay.Core.Localization;
+using GcOverlay.Core.Match;
+using GcOverlay.Core.Scoring;
+using GcOverlay.Core.Stats;
+using GcOverlay.Core.Steam;
+
+namespace GcOverlay.Presentation.Overlay;
+
+/// <summary>
+/// One player's row and details list (design goals 2 and 3, loading stages in 6.4). Starts with hero, nickname and
+/// links plus spinners, fills in as <see cref="PlayerStats"/> updates arrive.
+/// </summary>
+public sealed partial class PlayerRowViewModel : ObservableObject
+{
+    private const int MaxSquares = 10;
+    private const int InvestigationBelowGames = 5;
+
+    private readonly HeroCatalog _heroes;
+    private readonly ILocalizer _l;
+    private readonly TimeProvider _time;
+    private PlayerStats? _stats;
+
+    public PlayerRowViewModel(RosterPlayer player, HeroCatalog heroes, ILocalizer l, TimeProvider time)
+    {
+        _heroes = heroes;
+        _l = l;
+        _time = time;
+        AccountId = player.AccountId;
+        IsOwn = player.IsOwn;
+        Nickname = player.Name;
+        Team = player.Team;
+        Slot = player.Slot;
+        HeroText = string.Empty;
+        RecordText = string.Empty;
+        WhyText = string.Empty;
+        PerformanceHeader = l.Get(StringKeys.DetailsVsSameHero);
+        Links = BuildLinks(null);
+        UpdatePlayer(player);
+    }
+
+    public uint AccountId { get; }
+
+    public bool IsOwn { get; }
+
+    public bool ShowBadges => !IsOwn;
+
+    public int Team { get; private set; }
+
+    public int Slot { get; private set; }
+
+    [ObservableProperty]
+    public partial string Nickname { get; set; }
+
+    [ObservableProperty]
+    public partial string HeroText { get; set; }
+
+    [ObservableProperty]
+    public partial bool HeroPending { get; set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<SiteLinkViewModel> Links { get; set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<bool> Squares { get; set; } = [];
+
+    [ObservableProperty]
+    public partial string RecordText { get; set; }
+
+    public BadgeViewModel Booster { get; } = new();
+
+    public BadgeViewModel Carried { get; } = new();
+
+    [ObservableProperty]
+    public partial string? PartyText { get; set; }
+
+    [ObservableProperty]
+    public partial string? PartyTooltip { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsLoadingGames { get; set; } = true;
+
+    [ObservableProperty]
+    public partial string? ErrorText { get; set; }
+
+    [ObservableProperty]
+    public partial string WhyText { get; set; }
+
+    [ObservableProperty]
+    public partial string PerformanceHeader { get; set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<GameLineViewModel> Games { get; set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<InvestigationRowViewModel> Investigation { get; set; } = [];
+
+    [ObservableProperty]
+    public partial bool ShowInvestigation { get; set; }
+
+    [ObservableProperty]
+    public partial string? HiddenNote { get; set; }
+
+    /// <summary>The roster changed this player (e.g. their hero became known).</summary>
+    public void UpdatePlayer(RosterPlayer player)
+    {
+        Nickname = player.Name;
+        Team = player.Team;
+        Slot = player.Slot;
+        HeroPending = player.HeroId is null;
+        HeroText = player.HeroId is { } hero
+            ? _heroes.NameOf(hero) ?? _l.Get(StringKeys.UnknownHero, hero)
+            : _l.Get(StringKeys.HeroPending);
+    }
+
+    public void Update(PlayerStats stats, HistorySite site, IReadOnlyDictionary<uint, string> names)
+    {
+        _stats = stats;
+        var history = stats.History;
+        var gaveUp = stats is { Stage: LoadStage.Failed, RetryAt: null };
+
+        IsLoadingGames = history is null && stats.Stage != LoadStage.Failed;
+        Links = BuildLinks(stats);
+        Booster.Show(stats.Booster, stillLoading: ShowBadges && !gaveUp);
+        Carried.Show(stats.Carried, stillLoading: ShowBadges && !gaveUp);
+
+        var games = history?.Games ?? [];
+        Squares = games.Take(MaxSquares).Select(g => g.Won).ToList();
+        var wins = games.Count(g => g.Won);
+        RecordText = history is null ? string.Empty : $"{wins}-{games.Count - wins}";
+        PerformanceHeader = _l.Get(history?.Provider == HistoryProvider.Stratz ? StringKeys.DetailsVsSameHeroAndRank : StringKeys.DetailsVsSameHero);
+        Games = games.Select(g => Line(g, site)).ToList();
+
+        var partners = stats.Party.Select(p => names.GetValueOrDefault(p.Other(AccountId)) ?? string.Empty).Where(n => n.Length > 0).ToList();
+        PartyText = stats.Party.Count > 0 ? _l.Get(StringKeys.Party) : null;
+        PartyTooltip = partners.Count > 0 ? _l.Get(StringKeys.PartyWith, string.Join(", ", partners)) : null;
+
+        WhyText = string.Join(" · ", (stats.Booster?.Reasons ?? []).Concat(stats.Carried?.Reasons ?? [])
+            .Select(r => _l.Get(r.Key, [.. r.Args])));
+
+        var hidden = history is { IsMatchDataPublic: false };
+        HiddenNote = hidden ? _l.Get(StringKeys.DetailsHiddenData) : null;
+        ShowInvestigation = hidden && games.Count < InvestigationBelowGames;
+        Investigation = ShowInvestigation ? BuildInvestigation(stats, partners) : [];
+
+        Tick();
+    }
+
+    /// <summary>Refreshes the "retrying in N s" countdown; called once a second.</summary>
+    public void Tick() => ErrorText = _stats is { Stage: LoadStage.Failed } failed ? ErrorTextOf(failed) : null;
+
+    private string ErrorTextOf(PlayerStats failed)
+    {
+        if (failed.RetryAt is not { } retryAt)
+        {
+            return _l.Get(StringKeys.ErrorGaveUp);
+        }
+
+        var seconds = Math.Max(0, (int)Math.Ceiling((retryAt - _time.GetUtcNow()).TotalSeconds));
+        return failed.ErrorKey == StringKeys.ErrorRateLimited
+            ? _l.Get(StringKeys.ErrorRateLimited, failed.ErrorSource ?? string.Empty, seconds)
+            : _l.Get(StringKeys.ErrorLoadFailed, seconds);
+    }
+
+    private IReadOnlyList<SiteLinkViewModel> BuildLinks(PlayerStats? stats)
+    {
+        var dotaLocked = stats?.History is { IsMatchDataPublic: false };
+        return
+        [
+            new("Steam", SiteLinks.SteamProfile(SteamIds.FromAccountId(AccountId)), stats?.Steam is { ProfilePublic: false }),
+            new(SiteLinks.SiteName(HistorySite.Dotabuff), SiteLinks.DotabuffPlayer(AccountId), dotaLocked),
+            new(SiteLinks.SiteName(HistorySite.OpenDota), SiteLinks.OpenDotaPlayer(AccountId), dotaLocked),
+        ];
+    }
+
+    private GameLineViewModel Line(GameRecord g, HistorySite site) => new(
+        When: RelativeTime.Format(g.StartTime, _time.GetUtcNow(), _l),
+        IsRanked: g.IsRanked,
+        Hero: _heroes.NameOf(g.HeroId) ?? _l.Get(StringKeys.UnknownHero, g.HeroId),
+        Won: g.Won,
+        Kda: string.Create(CultureInfo.InvariantCulture, $"{g.Kills}/{g.Deaths}/{g.Assists}"),
+        Gpm: g.Gpm.ToString(CultureInfo.InvariantCulture),
+        PerformancePct: g.PerformancePct,
+        Performance: g.PerformancePct is { } p ? string.Create(CultureInfo.InvariantCulture, $"{p}%") : "—",
+        PerformanceGood: g.PerformancePct >= 50,
+        Party: _l.Get(g.PartyId is not null || g.PartySize > 1 ? StringKeys.DetailsInParty : StringKeys.DetailsSolo),
+        LinkText: SiteLinks.SiteName(site),
+        LinkUrl: SiteLinks.Match(site, g.MatchId));
+
+    private List<InvestigationRowViewModel> BuildInvestigation(PlayerStats stats, IReadOnlyList<string> partners)
+    {
+        var steam = stats.Steam;
+        string Value(int? v) => v is { } n ? n.ToString(CultureInfo.InvariantCulture) : _l.Get(StringKeys.InvestigationHidden);
+        var ageDays = steam?.AccountCreated is { } created ? (int?)(_time.GetUtcNow() - created).TotalDays : null;
+        var medal = RankTiers.MedalKey(stats.History?.RankTier);
+
+        return
+        [
+            new(_l.Get(StringKeys.InvestigationAccountAge), ageDays is { } d ? _l.Get(StringKeys.InvestigationDays, d) : _l.Get(StringKeys.InvestigationHidden)),
+            new(_l.Get(StringKeys.InvestigationLevel), Value(steam?.Level)),
+            new(_l.Get(StringKeys.InvestigationGames), Value(steam?.GameCount)),
+            new(_l.Get(StringKeys.InvestigationDotaHours), Value(steam?.DotaHours)),
+            new(_l.Get(StringKeys.InvestigationFriends), Value(steam?.FriendCount)),
+            new(_l.Get(StringKeys.InvestigationMedal), medal is null ? _l.Get(StringKeys.InvestigationHidden) : _l.Get(medal)),
+            new(_l.Get(StringKeys.InvestigationPartnerOf), partners.Count > 0 ? string.Join(", ", partners) : _l.Get(StringKeys.InvestigationNone)),
+        ];
+    }
+}
