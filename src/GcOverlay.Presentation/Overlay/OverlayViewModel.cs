@@ -1,0 +1,384 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GcOverlay.Core.Localization;
+using GcOverlay.Core.Match;
+using GcOverlay.Core.Settings;
+using GcOverlay.Core.Stats;
+
+namespace GcOverlay.Presentation.Overlay;
+
+/// <summary>
+/// The overlay panel: two columns of player rows, the header, notices, and the rules for showing, hiding and catching
+/// clicks (design 6.4). The window only renders this state and feeds in input.
+/// </summary>
+public sealed partial class OverlayViewModel : ObservableObject
+{
+    private readonly ISettingsService _settings;
+    private readonly HeroCatalog _heroes;
+    private readonly ILocalizer _l;
+    private readonly TimeProvider _time;
+    private readonly Dictionary<uint, PlayerRowViewModel> _rows = [];
+    private readonly Dictionary<uint, PlayerStats> _stats = [];
+    private MatchRoster? _roster;
+    private bool _showingSamples;
+    private TrackerStatus _status = TrackerStatus.Idle;
+    private bool _openedByHotkey;
+    private bool _autoShown;
+    private bool _autoShowDone;
+    private bool _detailsHeld;
+    private bool _cursorOver;
+    private bool _previewing;
+    private bool _visibleBeforePreview;
+
+    public OverlayViewModel(ISettingsService settings, HeroCatalog heroes, ILocalizer l, TimeProvider time)
+    {
+        _settings = settings;
+        _heroes = heroes;
+        _l = l;
+        _time = time;
+        LeftTitle = l.Get(StringKeys.ColumnYourTeam);
+        RightTitle = l.Get(StringKeys.ColumnEnemies);
+        HeaderText = string.Empty;
+        ApplySettings(settings.Current);
+        UpdateHeader();
+        settings.Changed += (_, next) => OnSettingsChanged(next);
+    }
+
+    [ObservableProperty]
+    public partial bool Visible { get; set; }
+
+    [ObservableProperty]
+    public partial bool Clickable { get; set; }
+
+    [ObservableProperty]
+    public partial string LeftTitle { get; set; }
+
+    [ObservableProperty]
+    public partial string RightTitle { get; set; }
+
+    public ObservableCollection<PlayerRowViewModel> LeftRows { get; } = [];
+
+    public ObservableCollection<PlayerRowViewModel> RightRows { get; } = [];
+
+    [ObservableProperty]
+    public partial string HeaderText { get; set; }
+
+    [ObservableProperty]
+    public partial bool HeaderLoading { get; set; }
+
+    [ObservableProperty]
+    public partial PlayerRowViewModel? DetailsRow { get; set; }
+
+    [ObservableProperty]
+    public partial string? Notice { get; set; }
+
+    [ObservableProperty]
+    public partial double Scale { get; set; }
+
+    [ObservableProperty]
+    public partial double BackgroundOpacity { get; set; }
+
+    public void OnShowHotkey()
+    {
+        if (Visible && !_previewing)
+        {
+            Hide();
+        }
+        else
+        {
+            Visible = true;
+            _openedByHotkey = true;
+            UpdateClickable();
+        }
+    }
+
+    public void OnEsc()
+    {
+        if (Visible && !_previewing)
+        {
+            Hide();
+        }
+    }
+
+    [RelayCommand]
+    private void Close() => Hide();
+
+    /// <summary>Details key state and what the cursor is over, about 30 times a second.</summary>
+    public void OnDetails(bool held, PlayerRowViewModel? rowUnderCursor, bool cursorOverOverlay)
+    {
+        _detailsHeld = held;
+        _cursorOver = cursorOverOverlay;
+        if (!held || !Visible)
+        {
+            DetailsRow = null;
+        }
+        else if (rowUnderCursor is not null)
+        {
+            DetailsRow = rowUnderCursor;
+        }
+
+        UpdateClickable();
+    }
+
+    public void OnPhase(MatchPhase phase, int? clock)
+    {
+        var ownMatch = _roster is null || !_roster.IsSpectating;
+        if (phase == MatchPhase.StrategyTime && ownMatch)
+        {
+            AutoShow();
+        }
+
+        var gameStarted = phase == MatchPhase.InProgress || (phase is MatchPhase.PreGame && clock >= 0);
+        if (gameStarted && _autoShown && Visible && !_previewing)
+        {
+            Hide();
+        }
+    }
+
+    public void OnRoster(MatchRoster roster)
+    {
+        if (_showingSamples || (_roster is not null && _roster.MatchId != roster.MatchId))
+        {
+            ClearRows();
+        }
+
+        if (_roster?.MatchId != roster.MatchId)
+        {
+            _autoShowDone = false;
+        }
+
+        _roster = roster;
+        foreach (var player in roster.Players)
+        {
+            if (_rows.TryGetValue(player.AccountId, out var row))
+            {
+                row.UpdatePlayer(player);
+            }
+            else
+            {
+                _rows[player.AccountId] = new PlayerRowViewModel(player, _heroes, _l, _time);
+            }
+        }
+
+        LayoutColumns();
+        UpdateHeader();
+        UpdateNotice();
+        if (roster.IsSpectating)
+        {
+            AutoShow();
+        }
+    }
+
+    public void OnStats(PlayerStats stats)
+    {
+        if (!_rows.TryGetValue(stats.AccountId, out var row))
+        {
+            return;
+        }
+
+        _stats[stats.AccountId] = stats;
+        row.Update(stats, _settings.Current.HistorySite, Names());
+        UpdateHeader();
+        UpdateNotice();
+    }
+
+    public void OnTrackerStatus(TrackerStatus status)
+    {
+        _status = status;
+        UpdateNotice();
+    }
+
+    public void OnMatchEnded()
+    {
+        ClearRows();
+        _roster = null;
+        _autoShowDone = false;
+        if (_autoShown && !_previewing)
+        {
+            Hide();
+        }
+
+        UpdateHeader();
+        UpdateNotice();
+    }
+
+    /// <summary>While the options window is open the overlay stays visible, with sample players if there is no match.</summary>
+    public void BeginOptionsPreview()
+    {
+        if (_previewing)
+        {
+            return;
+        }
+
+        _previewing = true;
+        _visibleBeforePreview = Visible;
+        if (_roster is null)
+        {
+            ShowSamples();
+        }
+
+        Visible = true;
+        UpdateClickable();
+    }
+
+    public void EndOptionsPreview()
+    {
+        if (!_previewing)
+        {
+            return;
+        }
+
+        _previewing = false;
+        if (_showingSamples)
+        {
+            ClearRows();
+            UpdateHeader();
+        }
+
+        Visible = _visibleBeforePreview;
+        UpdateClickable();
+    }
+
+    /// <summary>Called once a second: refreshes the rows' retry countdowns.</summary>
+    public void Tick()
+    {
+        foreach (var row in _rows.Values)
+        {
+            row.Tick();
+        }
+    }
+
+    private void AutoShow()
+    {
+        if (_autoShowDone || !_settings.Current.AutoShow)
+        {
+            return;
+        }
+
+        _autoShowDone = true;
+        if (!Visible)
+        {
+            Visible = true;
+            _autoShown = true;
+            _openedByHotkey = false;
+            UpdateClickable();
+        }
+    }
+
+    private void Hide()
+    {
+        Visible = false;
+        _openedByHotkey = false;
+        _autoShown = false;
+        DetailsRow = null;
+        UpdateClickable();
+    }
+
+    private void UpdateClickable() => Clickable = Visible && (_openedByHotkey || _previewing || (_detailsHeld && _cursorOver));
+
+    private void ShowSamples()
+    {
+        ClearRows();
+        _showingSamples = true;
+        foreach (var player in SamplePlayers.Roster.Players)
+        {
+            _rows[player.AccountId] = new PlayerRowViewModel(player, _heroes, _l, _time);
+        }
+
+        var names = SamplePlayers.Roster.Players.ToDictionary(p => p.AccountId, p => p.Name);
+        foreach (var stats in SamplePlayers.Stats(_time.GetUtcNow()))
+        {
+            _stats[stats.AccountId] = stats;
+            _rows[stats.AccountId].Update(stats, _settings.Current.HistorySite, names);
+        }
+
+        LayoutColumns(SamplePlayers.Roster);
+        UpdateHeader();
+    }
+
+    private void ClearRows()
+    {
+        _rows.Clear();
+        _stats.Clear();
+        _showingSamples = false;
+        DetailsRow = null;
+        LeftRows.Clear();
+        RightRows.Clear();
+    }
+
+    private void LayoutColumns(MatchRoster? roster = null)
+    {
+        roster ??= _roster;
+        if (roster is null)
+        {
+            return;
+        }
+
+        var leftTeam = roster.IsSpectating ? 2 : roster.OwnTeam ?? 2;
+        LeftTitle = _l.Get(roster.IsSpectating ? StringKeys.ColumnRadiant : StringKeys.ColumnYourTeam);
+        RightTitle = _l.Get(roster.IsSpectating ? StringKeys.ColumnDire : StringKeys.ColumnEnemies);
+        Fill(LeftRows, _rows.Values.Where(r => r.Team == leftTeam));
+        Fill(RightRows, _rows.Values.Where(r => r.Team != leftTeam));
+    }
+
+    private static void Fill(ObservableCollection<PlayerRowViewModel> target, IEnumerable<PlayerRowViewModel> rows)
+    {
+        var ordered = rows.OrderBy(r => r.Slot).ToList();
+        if (target.SequenceEqual(ordered))
+        {
+            return;
+        }
+
+        target.Clear();
+        foreach (var row in ordered)
+        {
+            target.Add(row);
+        }
+    }
+
+    private void UpdateHeader()
+    {
+        var others = _rows.Values.Where(r => !r.IsOwn).ToList();
+        var done = others.Count(r => _stats.GetValueOrDefault(r.AccountId) is { } s
+            && (s.History is not null || s is { Stage: LoadStage.Failed, RetryAt: null }));
+        HeaderLoading = others.Count > 0 && done < others.Count;
+        HeaderText = HeaderLoading
+            ? _l.Get(StringKeys.HeaderLoadingPlayers, done, others.Count)
+            : _l.Get(StringKeys.HeaderLastGames, _settings.Current.GamesToAnalyze);
+    }
+
+    private void UpdateNotice()
+    {
+        var current = _settings.Current;
+        var stratzExpected = HistorySourcePolicy.Resolve(current.HistorySite, current.StratzToken.Length > 0).Provider == HistoryProvider.Stratz;
+        Notice = _status switch
+        {
+            TrackerStatus.NeedsSteamKey => _l.Get(StringKeys.NoticeNeedsSteamKey),
+            _ when stratzExpected && _stats.Values.Any(s => s.History?.Provider == HistoryProvider.OpenDota) => _l.Get(StringKeys.NoticeStratzFallback),
+            TrackerStatus.WaitingForPlayers when _rows.Count == 0 => _l.Get(StringKeys.NoticeWaitingForPlayers),
+            _ => null,
+        };
+    }
+
+    private void OnSettingsChanged(AppSettings next)
+    {
+        ApplySettings(next);
+        var names = Names();
+        foreach (var (id, stats) in _stats)
+        {
+            _rows[id].Update(stats, next.HistorySite, names);
+        }
+
+        UpdateHeader();
+        UpdateNotice();
+    }
+
+    private void ApplySettings(AppSettings settings)
+    {
+        Scale = settings.SizePercent / 100.0;
+        BackgroundOpacity = settings.OpacityPercent / 100.0;
+    }
+
+    private Dictionary<uint, string> Names() => _rows.Values.ToDictionary(r => r.AccountId, r => r.Nickname);
+}

@@ -1,0 +1,303 @@
+using GcOverlay.Core.Match;
+using GcOverlay.Core.Stats;
+using GcOverlay.Presentation.Overlay;
+using Microsoft.Extensions.Time.Testing;
+using static GcOverlay.Presentation.Tests.TestData;
+
+namespace GcOverlay.Presentation.Tests.Overlay;
+
+public class OverlayViewModelTests
+{
+    private readonly FakeSettingsService _settings = new();
+    private readonly OverlayViewModel _vm;
+
+    public OverlayViewModelTests() => _vm = new OverlayViewModel(_settings, Heroes, English, new FakeTimeProvider(Now));
+
+    private static MatchRoster OwnRoster(string matchId = "8000000001") => new(matchId, false, 3,
+        Enumerable.Range(0, 10).Select(i => Player((uint)(1001 + i), team: i < 5 ? 3 : 2, slot: i % 5, own: i == 0)).ToList());
+
+    private static MatchRoster SpectatorRoster() => new("8000000002", true, null,
+        Enumerable.Range(0, 10).Select(i => Player((uint)(2001 + i), team: i < 5 ? 2 : 3, slot: i % 5)).ToList());
+
+    private PlayerRowViewModel RowOf(uint id) => _vm.LeftRows.Concat(_vm.RightRows).Single(r => r.AccountId == id);
+
+    [Fact]
+    public void Hotkey_toggles_visible_and_clickable()
+    {
+        _vm.OnShowHotkey();
+        Assert.True(_vm.Visible);
+        Assert.True(_vm.Clickable);
+
+        _vm.OnShowHotkey();
+        Assert.False(_vm.Visible);
+        Assert.False(_vm.Clickable);
+    }
+
+    [Fact]
+    public void Esc_and_close_hide()
+    {
+        _vm.OnShowHotkey();
+        _vm.OnEsc();
+        Assert.False(_vm.Visible);
+
+        _vm.OnShowHotkey();
+        _vm.CloseCommand.Execute(null);
+        Assert.False(_vm.Visible);
+    }
+
+    [Fact]
+    public void Auto_shows_at_strategy_time()
+    {
+        _vm.OnRoster(OwnRoster());
+        _vm.OnPhase(MatchPhase.HeroSelection, -20);
+        Assert.False(_vm.Visible);
+
+        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+
+        Assert.True(_vm.Visible);
+        Assert.False(_vm.Clickable);
+    }
+
+    [Fact]
+    public void Auto_show_happens_once_per_match()
+    {
+        _vm.OnRoster(OwnRoster());
+        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+        _vm.OnEsc();
+
+        _vm.OnPhase(MatchPhase.StrategyTime, -29);
+
+        Assert.False(_vm.Visible);
+    }
+
+    [Fact]
+    public void Auto_show_off_keeps_hidden()
+    {
+        _settings.Apply(_settings.Current with { AutoShow = false });
+
+        _vm.OnRoster(OwnRoster());
+        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+        _vm.OnRoster(SpectatorRoster());
+
+        Assert.False(_vm.Visible);
+    }
+
+    [Fact]
+    public void Auto_hides_at_game_start_only_if_auto_shown()
+    {
+        _vm.OnRoster(OwnRoster());
+        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+        _vm.OnPhase(MatchPhase.PreGame, -1);
+        Assert.True(_vm.Visible);
+        _vm.OnPhase(MatchPhase.PreGame, 0);
+        Assert.False(_vm.Visible);
+
+        _vm.OnShowHotkey();
+        _vm.OnPhase(MatchPhase.InProgress, 5);
+        Assert.True(_vm.Visible);
+    }
+
+    [Fact]
+    public void Spectator_roster_auto_shows()
+    {
+        _vm.OnRoster(SpectatorRoster());
+
+        Assert.True(_vm.Visible);
+        Assert.False(_vm.Clickable);
+    }
+
+    [Fact]
+    public void Details_open_only_while_held_over_row()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        var row = RowOf(2003u);
+
+        _vm.OnDetails(held: false, rowUnderCursor: row, cursorOverOverlay: true);
+        Assert.Null(_vm.DetailsRow);
+
+        _vm.OnDetails(held: true, rowUnderCursor: row, cursorOverOverlay: true);
+        Assert.Same(row, _vm.DetailsRow);
+
+        _vm.OnDetails(held: false, rowUnderCursor: row, cursorOverOverlay: true);
+        Assert.Null(_vm.DetailsRow);
+    }
+
+    [Fact]
+    public void Details_stay_open_while_cursor_moves_into_list()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        var row = RowOf(2003u);
+        _vm.OnDetails(true, row, true);
+
+        _vm.OnDetails(true, rowUnderCursor: null, cursorOverOverlay: true);
+        Assert.Same(row, _vm.DetailsRow);
+
+        var other = RowOf(2004u);
+        _vm.OnDetails(true, other, true);
+        Assert.Same(other, _vm.DetailsRow);
+    }
+
+    [Fact]
+    public void Held_details_over_overlay_makes_auto_shown_clickable()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        Assert.False(_vm.Clickable);
+
+        _vm.OnDetails(true, null, cursorOverOverlay: true);
+        Assert.True(_vm.Clickable);
+
+        _vm.OnDetails(true, null, cursorOverOverlay: false);
+        Assert.False(_vm.Clickable);
+    }
+
+    [Fact]
+    public void Own_team_left_when_playing()
+    {
+        _vm.OnRoster(OwnRoster());
+
+        Assert.Equal("Your team", _vm.LeftTitle);
+        Assert.Equal("Enemies", _vm.RightTitle);
+        Assert.All(_vm.LeftRows, r => Assert.Equal(3, r.Team));
+        Assert.Equal(5, _vm.RightRows.Count);
+        Assert.Contains(_vm.LeftRows, r => r.IsOwn);
+    }
+
+    [Fact]
+    public void Radiant_left_when_spectating()
+    {
+        _vm.OnRoster(SpectatorRoster());
+
+        Assert.Equal("Radiant", _vm.LeftTitle);
+        Assert.Equal("Dire", _vm.RightTitle);
+        Assert.All(_vm.LeftRows, r => Assert.Equal(2, r.Team));
+        Assert.Equal([0, 1, 2, 3, 4], _vm.LeftRows.Select(r => r.Slot));
+    }
+
+    [Fact]
+    public void Roster_update_keeps_rows_and_updates_heroes()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        var row = RowOf(2001u);
+        var withHero = SpectatorRoster() with { Players = SpectatorRoster().Players.Select(p => p with { HeroId = 53 }).ToList() };
+
+        _vm.OnRoster(withHero);
+
+        Assert.Same(row, RowOf(2001u));
+        Assert.Equal("Nature's Prophet", row.HeroText);
+    }
+
+    [Fact]
+    public void Header_shows_loading_count_then_last_games()
+    {
+        _vm.OnRoster(OwnRoster());
+        Assert.True(_vm.HeaderLoading);
+        Assert.Equal("Loading players 0 of 9", _vm.HeaderText);
+
+        _vm.OnStats(Stats(1002u, LoadStage.GamesLoaded, History(1002u, [])));
+        Assert.Equal("Loading players 1 of 9", _vm.HeaderText);
+
+        foreach (var id in Enumerable.Range(1003, 8).Select(i => (uint)i))
+        {
+            _vm.OnStats(Stats(id, LoadStage.Complete, History(id, [])));
+        }
+
+        Assert.False(_vm.HeaderLoading);
+        Assert.Equal("Last 10 games", _vm.HeaderText);
+    }
+
+    [Fact]
+    public void Stats_reach_their_row()
+    {
+        _vm.OnRoster(SpectatorRoster());
+
+        _vm.OnStats(Stats(2005u, LoadStage.Complete, History(2005u, [Game(1, true)]), booster: ScoreOf(65)));
+
+        Assert.Equal(65, RowOf(2005u).Booster.Percent);
+        Assert.Equal("1-0", RowOf(2005u).RecordText);
+    }
+
+    [Fact]
+    public void Shows_steam_key_notice_in_own_match_without_key()
+    {
+        _vm.OnTrackerStatus(TrackerStatus.NeedsSteamKey);
+
+        Assert.Equal("Add a Steam Web API key in Options to see players in your own matches", _vm.Notice);
+
+        _vm.OnTrackerStatus(TrackerStatus.Ready);
+        Assert.Null(_vm.Notice);
+    }
+
+    [Fact]
+    public void Stratz_fallback_notice_when_history_came_from_opendota()
+    {
+        _settings.Apply(_settings.Current with { HistorySite = HistorySite.Stratz, StratzToken = "token" });
+        _vm.OnRoster(SpectatorRoster());
+
+        _vm.OnStats(Stats(2002u, history: History(2002u, [], provider: HistoryProvider.Stratz)));
+        Assert.Null(_vm.Notice);
+
+        _vm.OnStats(Stats(2003u, history: History(2003u, [], provider: HistoryProvider.OpenDota)));
+        Assert.Equal("STRATZ unavailable, using OpenDota", _vm.Notice);
+    }
+
+    [Fact]
+    public void Options_preview_shows_samples_and_restores()
+    {
+        Assert.False(_vm.Visible);
+
+        _vm.BeginOptionsPreview();
+        Assert.True(_vm.Visible);
+        Assert.Equal(10, _vm.LeftRows.Count + _vm.RightRows.Count);
+
+        _vm.EndOptionsPreview();
+        Assert.False(_vm.Visible);
+        Assert.Empty(_vm.LeftRows);
+        Assert.Empty(_vm.RightRows);
+    }
+
+    [Fact]
+    public void Options_preview_keeps_real_roster()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        _vm.OnEsc();
+
+        _vm.BeginOptionsPreview();
+        Assert.Contains(_vm.LeftRows, r => r.AccountId == 2001u);
+        _vm.EndOptionsPreview();
+
+        Assert.False(_vm.Visible);
+        Assert.Contains(_vm.LeftRows, r => r.AccountId == 2001u);
+    }
+
+    [Fact]
+    public void Size_and_opacity_follow_settings_live()
+    {
+        _settings.Apply(_settings.Current with { SizePercent = 125, OpacityPercent = 60 });
+
+        Assert.Equal(1.25, _vm.Scale);
+        Assert.Equal(0.6, _vm.BackgroundOpacity);
+    }
+
+    [Fact]
+    public void History_site_change_updates_match_links()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        _vm.OnStats(Stats(2002u, history: History(2002u, [Game(100, true)])));
+
+        _settings.Apply(_settings.Current with { HistorySite = HistorySite.OpenDota });
+
+        Assert.Equal("https://www.opendota.com/matches/100", RowOf(2002u).Games[0].LinkUrl);
+    }
+
+    [Fact]
+    public void Match_ended_clears_rows()
+    {
+        _vm.OnRoster(SpectatorRoster());
+
+        _vm.OnMatchEnded();
+
+        Assert.Empty(_vm.LeftRows);
+        Assert.Empty(_vm.RightRows);
+        Assert.False(_vm.Visible);
+    }
+}
