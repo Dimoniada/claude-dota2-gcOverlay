@@ -168,6 +168,12 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 
   The owner runs it in one spectated game and one own match, then sends the log. The results decide which source the app uses, and from which game state the players become available.
 - GSI also gives the match ID, the owner's Steam ID and the game state (hero selection, strategy time, pre-game, in progress, post-game). These drive the automatic show and hide.
+- **Probe results (2026-12-20, spectating a live game and a replay from the draft):**
+  - **Spectating, via GSI: confirmed.** All 10 players arrive from the first hero-selection payload, before any pick. Each has a 17-digit `steamid`, `accountid` and `name` under `player.team2.player0..4` / `player.team3.player5..9`. Heroes fill in under `hero.teamN.playerK` (`id`, `name`) as they are picked. `GsiParser` reads this real data correctly. A spectator payload is about 28 KB, because it carries many stat fields.
+  - **Console log → realtime stats: works while spectating.** With `-condebug`, `console.log` prints `StartWatchingGame request SteamID: [A:1:<account>:<instance>]`. That ID, converted by `SteamIds`, is accepted by `IDOTA2MatchStats_570/GetRealtimeStats`. The answer has `match` (`server_steam_id`, `match_id`, `game_state` as a number, `lobby_type`, …) and `teams[]` (`team_number` 2/3, `players[]` with `accountid`, `name`, `heroid`, `team_slot`, `net_worth`, …).
+    - All 10 account IDs were present already at game state 8 (team showcase), with `heroid` 0 at that point.
+    - 3 of 43 calls failed with HTTP 400, so the app must retry.
+  - **Still open: the owner's own match.** Does `console.log` print the game server's ID on connect, and does `GetRealtimeStats` list the players for it, from which game state?
 
 ### 6.2 Data sources
 
