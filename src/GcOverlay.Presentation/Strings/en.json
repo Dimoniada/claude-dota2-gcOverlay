@@ -109,7 +109,7 @@
   "options.language": "Language",
   "options.languageHint": "More languages in v1.1",
   "options.showHotkey": "Show or hide overlay",
-  "options.showHotkeyHint": "Works in Dota or while Options is open",
+  "options.showHotkeyHint": "Works in game or while Options is open",
   "options.detailsKey": "Details key",
   "options.detailsKeyHint": "Hold over a player to see their games",
   "options.change": "Change...",

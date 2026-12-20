@@ -37,7 +37,7 @@ Set Dota to **Borderless window** (Settings → Video → Display mode). Restart
 
 - [ ] Spectate a live game (Watch → Live) in the draft: the overlay opens with **Shift+Tab** and shows all 10 players; heroes fill in as they are picked.
 - [ ] **Shift+Tab** again, **Esc**, and the **×** each close it.
-- [ ] With Options open, Shift+Tab hides and shows the overlay preview, and keyboard focus in Options does not jump. While Options waits for a new key ("Change..."), Shift+Tab is recorded as the key and does not toggle the overlay. Closing Options puts the overlay back as it was.
+- [ ] Under "Show or hide overlay" Options says "Works in game or while Options is open". With Options open, Shift+Tab hides and shows the overlay preview, and keyboard focus in Options does not jump. While Options waits for a new key ("Change..."), Shift+Tab is recorded as the key and does not toggle the overlay. Closing Options puts the overlay back as it was.
 - [ ] Shift+Tab does **not** open it while another app (not Dota) is in front.
 - [ ] While it is open with Shift+Tab, drag it by any empty spot; it stays where you drop it next time.
 - [ ] Hold **Ctrl** over a player: the games list opens; release Ctrl and it closes.
