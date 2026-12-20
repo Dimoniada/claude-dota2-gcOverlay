@@ -157,6 +157,10 @@
   "update.noReleases": "Ainda não há versões",
   "update.failed": "Não foi possível procurar atualizações",
   "update.openRelease": "Abrir página da versão",
+  "update.install": "Instalar {0}",
+  "update.downloading": "Baixando {0}%",
+  "update.installing": "Instalando...",
+  "update.downloadFailed": "Não foi possível baixar a atualização",
 
   "support.title": "Apoie o projeto",
   "support.hint": "Escaneie o código QR (NL, ING) no app do seu banco, ou abra:",
@@ -166,6 +170,8 @@
   "tray.options": "Opções",
   "tray.toggle": "Mostrar ou ocultar o overlay",
   "tray.quit": "Sair",
+  "tray.updating": "Atualizando para {0}...",
+  "tray.updated": "Atualizado para {0}",
   "tray.updateAvailable": "Dota2 gcOverlay {0} está disponível",
 
   "firstrun.title": "Bem-vindo ao Dota2 gcOverlay",

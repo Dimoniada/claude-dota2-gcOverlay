@@ -144,6 +144,10 @@ public static class StringKeys
     public const string UpdateNoReleases = "update.noReleases";
     public const string UpdateFailed = "update.failed";
     public const string UpdateOpenRelease = "update.openRelease";
+    public const string UpdateInstall = "update.install";
+    public const string UpdateDownloading = "update.downloading";
+    public const string UpdateInstalling = "update.installing";
+    public const string UpdateDownloadFailed = "update.downloadFailed";
 
     // Support row
     public const string SupportTitle = "support.title";
@@ -156,6 +160,8 @@ public static class StringKeys
     public const string TrayToggle = "tray.toggle";
     public const string TrayQuit = "tray.quit";
     public const string TrayUpdateAvailable = "tray.updateAvailable";
+    public const string TrayUpdating = "tray.updating";
+    public const string TrayUpdated = "tray.updated";
 
     // First run
     public const string FirstRunTitle = "firstrun.title";

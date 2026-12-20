@@ -157,6 +157,10 @@
   "update.noReleases": "Релизов пока нет",
   "update.failed": "Не удалось проверить обновления",
   "update.openRelease": "Открыть страницу релиза",
+  "update.install": "Установить {0}",
+  "update.downloading": "Загрузка {0}%",
+  "update.installing": "Установка...",
+  "update.downloadFailed": "Не удалось загрузить обновление",
 
   "support.title": "Поддержать проект",
   "support.hint": "Отсканируйте QR-код (NL, ING) в приложении банка или откройте:",
@@ -166,6 +170,8 @@
   "tray.options": "Настройки",
   "tray.toggle": "Показать или скрыть оверлей",
   "tray.quit": "Выход",
+  "tray.updating": "Обновление до {0}...",
+  "tray.updated": "Обновлено до {0}",
   "tray.updateAvailable": "Доступна Dota2 gcOverlay {0}",
 
   "firstrun.title": "Добро пожаловать в Dota2 gcOverlay",

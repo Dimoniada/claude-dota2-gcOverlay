@@ -73,3 +73,31 @@ internal sealed class FakeKeyChecker : GcOverlay.Core.Keys.IKeyChecker
         return Answer(service, key);
     }
 }
+
+/// <summary>An update download that succeeds with a fixed path, or fails once when told to.</summary>
+internal sealed class FakeDownloader : GcOverlay.Core.Updates.IUpdateDownloader
+{
+    public const string Path = @"C:\updates\gcOverlay-Setup-1.2.exe";
+
+    public int Downloads { get; private set; }
+
+    public bool FailNext { get; set; }
+
+    public Task<string> DownloadAsync(GcOverlay.Core.Updates.UpdateCheck check, IProgress<int>? progress, CancellationToken ct)
+    {
+        Downloads++;
+        if (FailNext)
+        {
+            FailNext = false;
+            return Task.FromException<string>(new GcOverlay.Core.Updates.UpdateException("offline"));
+        }
+
+        progress?.Report(45);
+        progress?.Report(100);
+        return Task.FromResult(Path);
+    }
+
+    public void DeleteDownloads()
+    {
+    }
+}

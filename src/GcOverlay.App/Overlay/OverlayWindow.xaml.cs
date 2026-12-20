@@ -394,6 +394,13 @@ public static class DebugSwitches
 
     /// <summary>GCO_LANG=ru: start in that language, to check every window in every language.</summary>
     public static string? Language { get; } = Environment.GetEnvironmentVariable("GCO_LANG") is { Length: > 0 } lang ? lang : null;
+
+    /// <summary>
+    /// GCO_UPDATE_URL=http://localhost:port/latest: read a local fake release instead of GitHub's (end-to-end update
+    /// check); installers must then come from that host too. Only a loopback address is accepted.
+    /// </summary>
+    public static string? UpdateUrl { get; } =
+        Uri.TryCreate(Environment.GetEnvironmentVariable("GCO_UPDATE_URL"), UriKind.Absolute, out var update) && update.IsLoopback ? update.ToString() : null;
 #else
     public static bool Sample => false;
 
@@ -412,6 +419,8 @@ public static class DebugSwitches
     public static string? DataFolder => null;
 
     public static string? Language => null;
+
+    public static string? UpdateUrl => null;
 #endif
 
     /// <summary>Saves a window's own rendering to a PNG (Debug checks only; never reads the screen).</summary>

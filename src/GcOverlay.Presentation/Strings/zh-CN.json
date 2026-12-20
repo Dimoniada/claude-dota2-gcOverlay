@@ -157,6 +157,10 @@
   "update.noReleases": "暂无发布版本",
   "update.failed": "无法检查更新",
   "update.openRelease": "打开发布页面",
+  "update.install": "安装 {0}",
+  "update.downloading": "正在下载 {0}%",
+  "update.installing": "正在安装...",
+  "update.downloadFailed": "无法下载更新",
 
   "support.title": "支持本项目",
   "support.hint": "用银行 App 扫描二维码（荷兰 ING），或打开：",
@@ -166,6 +170,8 @@
   "tray.options": "选项",
   "tray.toggle": "显示或隐藏覆盖层",
   "tray.quit": "退出",
+  "tray.updating": "正在更新到 {0}...",
+  "tray.updated": "已更新到 {0}",
   "tray.updateAvailable": "Dota2 gcOverlay {0} 可用",
 
   "firstrun.title": "欢迎使用 Dota2 gcOverlay",

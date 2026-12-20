@@ -27,15 +27,16 @@ public interface IUpdateService
 }
 
 /// <summary>Reads the latest GitHub release of Dimoniada/claude-dota2-gcOverlay. 404 means there are no releases yet.</summary>
-public sealed class GitHubUpdateService(HttpClient http, AppVersion current) : IUpdateService
+/// <param name="latestUrl">The release to read; tests and the Debug end-to-end check point it elsewhere.</param>
+public sealed class GitHubUpdateService(HttpClient http, AppVersion current, string latestUrl = GitHubUpdateService.DefaultLatestUrl) : IUpdateService
 {
-    private const string LatestUrl = "https://api.github.com/repos/Dimoniada/claude-dota2-gcOverlay/releases/latest";
+    public const string DefaultLatestUrl = "https://api.github.com/repos/Dimoniada/claude-dota2-gcOverlay/releases/latest";
 
     public async Task<UpdateCheck> CheckAsync(CancellationToken ct)
     {
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, LatestUrl);
+            using var request = new HttpRequestMessage(HttpMethod.Get, latestUrl);
             request.Headers.TryAddWithoutValidation("User-Agent", AppInfo.UserAgent);
             request.Headers.TryAddWithoutValidation("Accept", "application/vnd.github+json");
             using var response = await http.SendAsync(request, ct).ConfigureAwait(false);

@@ -17,6 +17,7 @@ public class OptionsViewModelTests
     private readonly FakeUpdates _updates = new();
     private readonly FakeFeed _feed = new();
     private readonly FakeKeyChecker _keys = new();
+    private readonly FakeDownloader _downloader = new();
     private readonly FakeTimeProvider _time = new(Now);
     private int _closes;
     private readonly List<string> _opened = [];
@@ -58,7 +59,7 @@ public class OptionsViewModelTests
 
     private OptionsViewModel NewVm(SupportLinks? support = null)
     {
-        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys,
+        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, _downloader,
             support ?? new SupportLinks("https://ing", "https://wise", [1]), English, _time);
         vm.RequestClose += () => _closes++;
         vm.OpenUrl += _opened.Add;
@@ -493,7 +494,7 @@ public class OptionsViewModelTests
             ("ru", """{"language.name":"Русский"}"""),
             ("pt-BR", """{"language.name":"Português (Brasil)"}"""),
             ("es", """{"language.name":"Español (Latinoamérica)"}"""));
-        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, new SupportLinks(null, null, null), l, _time);
+        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, _downloader, new SupportLinks(null, null, null), l, _time);
 
         Assert.Equal(
             ["English", "Español (Latinoamérica)", "Português (Brasil)", "Русский", "Українська", "简体中文"],
@@ -508,7 +509,7 @@ public class OptionsViewModelTests
     {
         var l = EnglishAndRussian();
         _updates.Result = new UpdateCheck(UpdateStatus.UpToDate, new AppVersion(1, 1), null);
-        using var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, new SupportLinks(null, null, null), l, _time);
+        using var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, _downloader, new SupportLinks(null, null, null), l, _time);
         vm.SteamCheck.Show(KeyCheckResult.Works);
         vm.CheckUpdatesCommand.Execute(null);
         Assert.Equal("Not installed", vm.FeedStatusText);
@@ -524,11 +525,69 @@ public class OptionsViewModelTests
     public void Disposed_options_no_longer_follow_the_language()
     {
         var l = EnglishAndRussian();
-        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, new SupportLinks(null, null, null), l, _time);
+        var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, _downloader, new SupportLinks(null, null, null), l, _time);
 
         vm.Dispose();
         l.Use("ru");
 
         Assert.Equal("Not installed", vm.FeedStatusText);
+    }
+
+    private static UpdateCheck Installable(bool immutable = true) =>
+        new(UpdateStatus.Available, new AppVersion(1, 2), "https://github.com/release",
+            new InstallerAsset("gcOverlay-Setup-1.2.exe", "https://github.com/x/gcOverlay-Setup-1.2.exe", "ab", 10), immutable);
+
+    [Fact]
+    public async Task Install_now_downloads_then_asks_the_app_to_install()
+    {
+        _updates.Result = Installable();
+        var vm = NewVm();
+        var requested = new List<(string, AppVersion)>();
+        vm.InstallRequested += (path, version) => requested.Add((path, version));
+        var hints = new List<string>();
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(vm.UpdateHint))
+            {
+                hints.Add(vm.UpdateHint);
+            }
+        };
+
+        await vm.CheckUpdatesCommand.ExecuteAsync(null);
+        Assert.True(vm.CanInstallUpdate);
+        Assert.Equal("Install 1.2", vm.InstallUpdateText);
+
+        await vm.InstallUpdateCommand.ExecuteAsync(null);
+
+        Assert.Contains("Downloading 45%", hints);
+        Assert.Equal("Installing...", vm.UpdateHint);
+        Assert.Equal([(FakeDownloader.Path, new AppVersion(1, 2))], requested);
+    }
+
+    [Fact]
+    public async Task Failed_download_says_so_and_can_be_retried()
+    {
+        _updates.Result = Installable();
+        _downloader.FailNext = true;
+        var vm = NewVm();
+        await vm.CheckUpdatesCommand.ExecuteAsync(null);
+
+        await vm.InstallUpdateCommand.ExecuteAsync(null);
+
+        Assert.Equal("Couldn't download the update", vm.UpdateHint);
+        Assert.True(vm.CanInstallUpdate);
+        Assert.True(vm.InstallUpdateCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Release_that_cannot_be_verified_offers_only_the_release_page()
+    {
+        _updates.Result = Installable(immutable: false);
+        var vm = NewVm();
+
+        await vm.CheckUpdatesCommand.ExecuteAsync(null);
+
+        Assert.False(vm.CanInstallUpdate);
+        Assert.True(vm.UpdateAvailable);
     }
 }

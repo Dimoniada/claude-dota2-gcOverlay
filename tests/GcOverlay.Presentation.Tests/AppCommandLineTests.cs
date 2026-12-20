@@ -11,6 +11,17 @@ public class AppCommandLineTests
     }
 
     [Fact]
+    public void Updated_start_is_quiet_and_says_so()
+    {
+        var command = AppCommandLine.Parse(["--updated"]);
+
+        Assert.True(command.Updated);
+        Assert.False(command.ShowOptions);
+        Assert.True(AppCommandLine.Parse([]).ShowOptions);
+        Assert.False(AppCommandLine.Parse(["--autostart"]).ShowOptions);
+    }
+
+    [Fact]
     public void Command_line_ignores_unknown() =>
         Assert.Equal(new AppCommandLine(Autostart: true, RemoveFeed: false), AppCommandLine.Parse(["--what", "--autostart", "x"]));
 }

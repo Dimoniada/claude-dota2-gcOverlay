@@ -16,6 +16,7 @@ public class ButtonLabelFitTests
     [
         ([StringKeys.OptionsChange, StringKeys.OptionsCheck, StringKeys.OptionsReinstall, StringKeys.OptionsCancel, StringKeys.OptionsSave, StringKeys.FirstRunDone], 12, 84 - 16, []),
         ([StringKeys.OptionsCheckUpdates, StringKeys.FirstRunInstall, StringKeys.FirstRunChooseFolder], 12, 176 - 16, []),
+        ([StringKeys.UpdateInstall], 12, 176 - 16, ["1.10"]),
         (["section.general", "section.overlay", "section.dataSources", "section.update"], 13, 103, []),
         ([StringKeys.OptionsSteamKey, StringKeys.OptionsStratzToken, StringKeys.OptionsOpenDotaKey], 12.5, 174, []),
         ([StringKeys.OptionsSteamKeyHint, StringKeys.OptionsStratzTokenHint, StringKeys.OptionsOpenDotaKeyHint, StringKeys.CheckWorks,

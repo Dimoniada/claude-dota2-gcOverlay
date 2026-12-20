@@ -338,7 +338,12 @@
                             </TextBlock>
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource StdButton}" Width="176" VerticalAlignment="Center"
-                                Content="{Binding [options.checkUpdates], Source={StaticResource L}}" Command="{Binding CheckUpdatesCommand}" />
+                                Content="{Binding [options.checkUpdates], Source={StaticResource L}}" Command="{Binding CheckUpdatesCommand}"
+                                Visibility="{Binding CanInstallUpdate, Converter={StaticResource VisibleWhen}, ConverterParameter=Invert}" />
+                        <!-- A verified release was found: the same spot installs it (design 6.8) -->
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Width="176" VerticalAlignment="Center"
+                                Content="{Binding InstallUpdateText}" Command="{Binding InstallUpdateCommand}"
+                                Visibility="{Binding CanInstallUpdate, Converter={StaticResource VisibleWhen}}" />
                     </Grid>
                     <Grid Style="{StaticResource OptionRow}" Margin="0,6,0,0">
                         <Grid.ColumnDefinitions>

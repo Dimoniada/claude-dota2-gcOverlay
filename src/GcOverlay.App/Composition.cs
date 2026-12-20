@@ -13,6 +13,7 @@ using GcOverlay.Core.Stats;
 using GcOverlay.Core.Stats.OpenDota;
 using GcOverlay.Core.Steam;
 using GcOverlay.Core.Support;
+using GcOverlay.Core;
 using GcOverlay.Core.Updates;
 using GcOverlay.Presentation.Overlay;
 using Microsoft.Extensions.DependencyInjection;
@@ -99,7 +100,15 @@ public static class Composition
         services.AddSingleton<MatchTracker>();
         services.AddSingleton(_ => HeroCatalog.LoadBundled());
 
-        services.AddSingleton<IUpdateService>(sp => new GitHubUpdateService(sp.GetRequiredService<HttpClient>(), AppVersion.Current));
+        // Debug end-to-end check only: a local fake release, and installers from that same local host.
+        var updateUrl = DebugSwitches.UpdateUrl;
+        services.AddSingleton<IUpdateService>(sp =>
+            new GitHubUpdateService(sp.GetRequiredService<HttpClient>(), AppVersion.Current, updateUrl ?? GitHubUpdateService.DefaultLatestUrl));
+        // Its own client: a 50 MB installer takes longer than the 15 s the API calls get.
+        services.AddSingleton<IUpdateDownloader>(_ => new UpdateDownloader(
+            new HttpClient { Timeout = TimeSpan.FromMinutes(10) },
+            DebugSwitches.DataFolder is { } testUpdates ? Path.Combine(testUpdates, "updates") : AppPaths.UpdatesFolder,
+            updateUrl is null ? AppInfo.ProjectUrl + "/releases/download/" : new Uri(updateUrl).GetLeftPart(UriPartial.Authority) + "/"));
         services.AddSingleton<IKeyChecker>(sp => new KeyChecker(sp.GetRequiredService<HttpClient>()));
         services.AddSingleton(sp => new SupportLinksProvider(sp.GetRequiredService<HttpClient>(), Path.Combine(AppPaths.AppFolder, "support")));
 

@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -42,6 +44,7 @@ public sealed class AppRuntime(
     IOpenDotaApi openDota,
     HeroCatalog heroes,
     IUpdateService updates,
+    IUpdateDownloader downloader,
     IKeyChecker keyChecker,
     SupportLinksProvider supportProvider,
     OverlayViewModel overlay,
@@ -63,8 +66,10 @@ public sealed class AppRuntime(
     private bool _ticking;
     private int? _feedPortTaken;
     private LanguageSync? _languageSync;
+    private AutoUpdater? _updater;
 
-    public void Start(bool showOptions)
+    /// <param name="updated">Started by the installer after an automatic update: say so, and remove the download.</param>
+    public void Start(bool showOptions, bool updated = false)
     {
         // First run: the language Windows is displayed in, if the app has it (design 6.8); Options' Save keeps it.
         if (settings.IsFirstRun)
@@ -79,6 +84,17 @@ public sealed class AppRuntime(
 
         _languageSync = new LanguageSync(settings, l);
         _tray = new TrayIcon(l, ShowOptions, overlay.OnShowHotkey, Quit);
+        if (updated)
+        {
+            _tray.ShowBalloon(l.Get(StringKeys.TrayUpdated, AppVersion.Current.ToString()));
+        }
+
+        // Leftovers of an update that finished or failed; a running update's file is never in use by this copy.
+        downloader.DeleteDownloads();
+        _updater = new AutoUpdater(updates, downloader, settings, time, IsSafeToInstall, action => _ui.BeginInvoke(action), logger);
+        _updater.InstallReady += StartInstaller;
+        _updater.UpdateNotInstallable += version => _tray?.ShowBalloon(l.Get(StringKeys.TrayUpdateAvailable, version.ToString()));
+        _updater.Start();
         _overlayWindow = new OverlayWindow(overlay, settings, l);
         _overlayWindow.OpenUrl += Browser.Open;
 
@@ -139,8 +155,9 @@ public sealed class AppRuntime(
             return;
         }
 
-        var vm = new OptionsViewModel(settings, startup, updates, feed, keyChecker, _support, l, time, action => _ui.Invoke(action));
+        var vm = new OptionsViewModel(settings, startup, updates, feed, keyChecker, downloader, _support, l, time, action => _ui.Invoke(action));
         vm.OpenUrl += Browser.Open;
+        vm.InstallRequested += StartInstaller;
         vm.FeedPortTaken = _feedPortTaken;
         if (DebugSwitches.SampleChecks)
         {
@@ -218,6 +235,7 @@ public sealed class AppRuntime(
         _timer?.Stop();
         _loadCts?.Cancel();
         listener.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(2));
+        _updater?.Dispose();
         _tray?.Dispose();
         _languageSync?.Dispose();
         _overlayWindow?.Close();
@@ -373,14 +391,30 @@ public sealed class AppRuntime(
         }
 
         _support = await supportProvider.RefreshAsync(_support, _stopping.Token);
+    }
 
-        if (settings.Current.Autoupdate)
+    /// <summary>Updates wait for this (design 6.8): not in a match, Options closed.</summary>
+    private bool IsSafeToInstall() => _optionsWindow is null && tracker.Status == TrackerStatus.Idle;
+
+    /// <summary>
+    /// Starts the verified installer silently and quits, so it can replace the files; it waits for this copy to close
+    /// and then starts the new version with --updated.
+    /// </summary>
+    private async void StartInstaller(string path, AppVersion version)
+    {
+        _tray?.ShowBalloon(l.Get(StringKeys.TrayUpdating, version.ToString()));
+        try
         {
-            var check = await updates.CheckAsync(_stopping.Token);
-            if (check is { Status: UpdateStatus.Available, Latest: { } latest })
-            {
-                _tray?.ShowBalloon(l.Get(StringKeys.TrayUpdateAvailable, latest.ToString()));
-            }
+            Process.Start(new ProcessStartInfo(path, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1") { UseShellExecute = false });
         }
+        catch (Exception e) when (e is Win32Exception or IOException or InvalidOperationException)
+        {
+            logger.LogError(e, "Couldn't start the update installer {Path}", path);
+            return;
+        }
+
+        logger.LogInformation("Installing version {Version}; closing so the installer can replace the files", version);
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        Quit();
     }
 }

@@ -60,7 +60,7 @@ public partial class App : Application
         _runtime = _services.GetRequiredService<AppRuntime>();
         _showOptionsWait = ThreadPool.RegisterWaitForSingleObject(
             _showOptions, (_, _) => Dispatcher.BeginInvoke(() => _runtime.ShowOptions()), null, Timeout.Infinite, executeOnlyOnce: false);
-        _runtime.Start(showOptions: !command.Autostart);
+        _runtime.Start(command.ShowOptions, command.Updated);
     }
 
     protected override void OnExit(ExitEventArgs e)

@@ -43,6 +43,10 @@ public static class AppPaths
     public static string SettingsFile { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppFolderName, "settings.json");
 
+    /// <summary>Where verified update installers are downloaded (design 6.8).</summary>
+    public static string UpdatesFolder { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppFolderName, "updates");
+
     public static string LogFolder { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppFolderName, "logs");
 

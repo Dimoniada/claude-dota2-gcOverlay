@@ -46,7 +46,26 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     private string? _releaseUrl;
     private readonly bool _condebugActive;
     private UpdateCheck? _lastCheck;
-    private bool _checkingUpdates;
+    private UpdateStep _updateStep;
+    private int _downloadPercent;
+    private bool _installing;
+    private readonly IUpdateDownloader _downloads;
+
+    private enum UpdateStep
+    {
+        None,
+        Checking,
+        Checked,
+        Downloading,
+        Installing,
+        DownloadFailed,
+    }
+
+    /// <summary>Reports on the caller's thread, unlike <see cref="Progress{T}"/>, which posts.</summary>
+    private sealed class InlineProgress(Action<int> report) : IProgress<int>
+    {
+        public void Report(int value) => report(value);
+    }
 
     /// <param name="dispatch">Runs debounced changes on the UI thread; inline by default.</param>
     public OptionsViewModel(
@@ -55,6 +74,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         IUpdateService updates,
         IFeedInstaller feed,
         IKeyChecker keys,
+        IUpdateDownloader downloads,
         SupportLinks support,
         ILocalizer l,
         TimeProvider time,
@@ -65,6 +85,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         _updates = updates;
         _feed = feed;
         _keys = keys;
+        _downloads = downloads;
         SteamCheck = new KeyCheckViewModel("Steam", isToken: false, l);
         StratzCheck = new KeyCheckViewModel("STRATZ", isToken: true, l);
         OpenDotaCheck = new KeyCheckViewModel("OpenDota", isToken: false, l);
@@ -222,6 +243,17 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool UpdateAvailable { get; set; }
 
+    /// <summary>A verified release was found: the wide button turns into "Install &lt;version&gt;".</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InstallUpdateText))]
+    [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand))]
+    public partial bool CanInstallUpdate { get; set; }
+
+    public string InstallUpdateText => _lastCheck?.Latest is { } version ? _l.Get(StringKeys.UpdateInstall, version.ToString()) : string.Empty;
+
+    /// <summary>The verified installer is downloaded: the app starts it and quits.</summary>
+    public event Action<string, AppVersion>? InstallRequested;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowQr), nameof(ShowIngLink), nameof(ShowWiseLink))]
     public partial SupportLinks Support { get; set; }
@@ -303,24 +335,74 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task CheckUpdatesAsync()
     {
-        _checkingUpdates = true;
+        _updateStep = UpdateStep.Checking;
         UpdateHint = UpdateHintText();
         UpdateAvailable = false;
+        CanInstallUpdate = false;
         var check = await _updates.CheckAsync(CancellationToken.None).ConfigureAwait(true);
-        _checkingUpdates = false;
+        _updateStep = UpdateStep.Checked;
         _lastCheck = check;
         _releaseUrl = check.ReleaseUrl;
         UpdateAvailable = check.Status == UpdateStatus.Available && check.ReleaseUrl is not null;
+        // Only a verified release installs from here (design 6.8); any other newer one keeps the release page link.
+        CanInstallUpdate = check is { Status: UpdateStatus.Available, Installer: not null, Immutable: true };
         UpdateHint = UpdateHintText();
     }
 
-    private string UpdateHintText() => _checkingUpdates ? _l.Get(StringKeys.UpdateChecking) : _lastCheck?.Status switch
+    /// <summary>"Install now" for a verified release: download with progress, then the app starts the installer.</summary>
+    [RelayCommand(CanExecute = nameof(CanStartInstall))]
+    private async Task InstallUpdateAsync()
     {
-        null => string.Empty,
-        UpdateStatus.UpToDate => _l.Get(StringKeys.UpdateUpToDate),
-        UpdateStatus.Available => _l.Get(StringKeys.UpdateAvailable, _lastCheck.Latest?.ToString() ?? string.Empty),
-        UpdateStatus.NoReleases => _l.Get(StringKeys.UpdateNoReleases),
-        _ => _l.Get(StringKeys.UpdateFailed),
+        if (_lastCheck is not { Latest: { } version } check)
+        {
+            return;
+        }
+
+        _installing = true;
+        InstallUpdateCommand.NotifyCanExecuteChanged();
+        _updateStep = UpdateStep.Downloading;
+        _downloadPercent = 0;
+        UpdateHint = UpdateHintText();
+        try
+        {
+            var progress = new InlineProgress(percent => _dispatch(() =>
+            {
+                _downloadPercent = percent;
+                UpdateHint = UpdateHintText();
+            }));
+            var path = await _downloads.DownloadAsync(check, progress, CancellationToken.None).ConfigureAwait(true);
+            _updateStep = UpdateStep.Installing;
+            UpdateHint = UpdateHintText();
+            InstallRequested?.Invoke(path, version);
+        }
+        catch (UpdateException)
+        {
+            _updateStep = UpdateStep.DownloadFailed;
+            UpdateHint = UpdateHintText();
+        }
+        finally
+        {
+            _installing = false;
+            InstallUpdateCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private bool CanStartInstall() => CanInstallUpdate && !_installing;
+
+    private string UpdateHintText() => _updateStep switch
+    {
+        UpdateStep.Checking => _l.Get(StringKeys.UpdateChecking),
+        UpdateStep.Downloading => _l.Get(StringKeys.UpdateDownloading, _downloadPercent),
+        UpdateStep.Installing => _l.Get(StringKeys.UpdateInstalling),
+        UpdateStep.DownloadFailed => _l.Get(StringKeys.UpdateDownloadFailed),
+        _ => _lastCheck?.Status switch
+        {
+            null => string.Empty,
+            UpdateStatus.UpToDate => _l.Get(StringKeys.UpdateUpToDate),
+            UpdateStatus.Available => _l.Get(StringKeys.UpdateAvailable, _lastCheck.Latest?.ToString() ?? string.Empty),
+            UpdateStatus.NoReleases => _l.Get(StringKeys.UpdateNoReleases),
+            _ => _l.Get(StringKeys.UpdateFailed),
+        },
     };
 
     /// <summary>Every text this window computed itself is shown again in the new language.</summary>
@@ -328,6 +410,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     {
         FeedStatusText = FeedText(FeedState);
         UpdateHint = UpdateHintText();
+        OnPropertyChanged(nameof(InstallUpdateText));
         OnPropertyChanged(nameof(CondebugText));
         OnPropertyChanged(nameof(FeedProblemText));
         OnPropertyChanged(nameof(ShowHotkeyText));
