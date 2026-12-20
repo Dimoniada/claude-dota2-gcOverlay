@@ -32,7 +32,7 @@ No Dota Plus or any other subscription is needed.
 ## Install
 
 1. Download `gcOverlay-Setup-<version>.exe` from the [Releases](https://github.com/Dimoniada/claude-dota2-gcOverlay/releases) page. It is the only official download.
-2. Run it. It installs for your Windows user only, no admin rights needed. The installer is not code-signed yet, so Windows SmartScreen may warn: choose **More info → Run anyway**.
+2. Run it. It installs for your Windows user only, no admin rights needed. The installer is not code-signed yet; a code-signing certificate is planned for a future version, so Windows will show the publisher. Until then Windows SmartScreen may warn: choose **More info → Run anyway**.
 3. In the welcome window, click **Install game data feed** if it says "Not installed", then **restart Dota 2**.
 
 ![Welcome window](docs/images/first-run.png)
