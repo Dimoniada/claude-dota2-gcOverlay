@@ -33,12 +33,23 @@ public sealed class FakeSteamWebApi : ISteamWebApi
 
     public int FactCalls => _factCalls;
 
+    /// <summary>When true, GetPlayerSummariesAsync fails like a bad key or a Steam outage.</summary>
+    public bool FailSummaries { get; set; }
+
+    /// <summary>When true, the level, games and friends calls fail.</summary>
+    public bool FailFacts { get; set; }
+
     public Task<PlayerSummary?> GetPlayerSummaryAsync(ulong steamId64, CancellationToken ct) =>
         Task.FromResult(Summaries.GetValueOrDefault(steamId64));
 
     public Task<IReadOnlyList<PlayerSummary>> GetPlayerSummariesAsync(IReadOnlyCollection<ulong> steamIds, CancellationToken ct)
     {
         Interlocked.Increment(ref _summariesCalls);
+        if (FailSummaries)
+        {
+            return Task.FromException<IReadOnlyList<PlayerSummary>>(new SteamApiException(403, "Forbidden"));
+        }
+
         IReadOnlyList<PlayerSummary> found = steamIds.Where(Summaries.ContainsKey).Select(id => Summaries[id]).ToList();
         return Task.FromResult(found);
     }
@@ -46,6 +57,11 @@ public sealed class FakeSteamWebApi : ISteamWebApi
     public Task<int?> GetSteamLevelAsync(ulong steamId64, CancellationToken ct)
     {
         Interlocked.Increment(ref _factCalls);
+        if (FailFacts)
+        {
+            return Task.FromException<int?>(new SteamApiException(500, "Server error"));
+        }
+
         return Task.FromResult(Levels.GetValueOrDefault(steamId64));
     }
 

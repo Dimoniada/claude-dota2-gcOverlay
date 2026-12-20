@@ -126,6 +126,39 @@ public class MatchStatsLoaderTests
     }
 
     [Fact]
+    public async Task Failed_summaries_call_leaves_steam_unknown_and_retries_next_load()
+    {
+        // A mistyped key or a Steam outage must not show every profile as hidden for 30 minutes.
+        _steam.FailSummaries = true;
+        await Load();
+        Assert.Null(_progress.Last(1002u)!.Steam);
+        Assert.Equal(0, _steam.FactCalls);
+
+        _steam.FailSummaries = false;
+        _steam.Summaries[SteamIds.FromAccountId(1002u)] = new PlayerSummary(SteamIds.FromAccountId(1002u), "P", 3, null, null, null, "{}");
+        await Load();
+
+        Assert.Equal(2, _steam.SummariesCalls);
+        Assert.True(_progress.Last(1002u)!.Steam!.ProfilePublic);
+    }
+
+    [Fact]
+    public async Task Failed_profile_calls_are_not_cached()
+    {
+        _steam.FailFacts = true;
+        await Load();
+        Assert.Null(_progress.Last(1003u)!.Steam!.Level);
+        var callsAfterFirstLoad = _steam.FactCalls;
+
+        _steam.FailFacts = false;
+        _steam.Levels[SteamIds.FromAccountId(1003u)] = 0;
+        await Load();
+
+        Assert.True(_steam.FactCalls > callsAfterFirstLoad);
+        Assert.Equal(0, _progress.Last(1003u)!.Steam!.Level);
+    }
+
+    [Fact]
     public async Task Steam_facts_fetched_for_every_player_but_owner()
     {
         _steam.Levels[SteamIds.FromAccountId(1003u)] = 0;

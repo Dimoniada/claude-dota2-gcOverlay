@@ -233,14 +233,16 @@ public sealed class MatchStatsLoader
                 return;
             }
 
-            IReadOnlyList<PlayerSummary> summaries = [];
+            IReadOnlyList<PlayerSummary> summaries;
             try
             {
                 summaries = await _owner._steam.GetPlayerSummariesAsync(needed.Select(SteamIds.FromAccountId).ToList(), _ct).ConfigureAwait(false);
             }
             catch (SteamApiException e)
             {
+                // Unknown, not "hidden": no Steam facts for these players and nothing cached, so the next load retries.
                 _owner._logger.LogInformation("Steam summaries failed: {Message}", e.Message);
+                return;
             }
 
             var byId = summaries.ToDictionary(s => SteamIds.ToAccountId(s.SteamId64));
@@ -252,12 +254,13 @@ public sealed class MatchStatsLoader
                     summary?.CommunityVisibilityState == 3,
                     summary?.TimeCreated is { } created ? DateTimeOffset.FromUnixTimeSeconds(created) : null,
                     null, null, null, null);
+                var complete = true;
                 if (id != _ownId)
                 {
                     await gate.WaitAsync(_ct).ConfigureAwait(false);
                     try
                     {
-                        facts = await AddProfileFactsAsync(id, facts).ConfigureAwait(false);
+                        (facts, complete) = await AddProfileFactsAsync(id, facts).ConfigureAwait(false);
                     }
                     finally
                     {
@@ -266,35 +269,40 @@ public sealed class MatchStatsLoader
                 }
 
                 _steamFacts[id] = facts;
-                _owner._cache.PutSteam(id, facts);
+                if (complete)
+                {
+                    _owner._cache.PutSteam(id, facts);
+                }
             })).ConfigureAwait(false);
         }
 
-        private async Task<SteamFacts> AddProfileFactsAsync(uint id, SteamFacts facts)
+        /// <summary>Adds level, games and friends. <c>Complete</c> is false when a call failed (then the facts are not cached).</summary>
+        private async Task<(SteamFacts Facts, bool Complete)> AddProfileFactsAsync(uint id, SteamFacts facts)
         {
             var steamId = SteamIds.FromAccountId(id);
             var level = await Try(() => _owner._steam.GetSteamLevelAsync(steamId, _ct)).ConfigureAwait(false);
             var games = await Try(() => _owner._steam.GetOwnedGamesAsync(steamId, _ct)).ConfigureAwait(false);
             var friends = await Try(() => _owner._steam.GetFriendCountAsync(steamId, _ct)).ConfigureAwait(false);
-            return facts with
+            var withFacts = facts with
             {
-                Level = level,
-                GameCount = games?.GameCount,
-                DotaHours = games?.DotaMinutes / 60,
-                FriendCount = friends,
+                Level = level.Value,
+                GameCount = games.Value?.GameCount,
+                DotaHours = games.Value?.DotaMinutes / 60,
+                FriendCount = friends.Value,
             };
+            return (withFacts, level.Ok && games.Ok && friends.Ok);
         }
 
-        private async Task<T?> Try<T>(Func<Task<T?>> call)
+        private async Task<(T? Value, bool Ok)> Try<T>(Func<Task<T?>> call)
         {
             try
             {
-                return await call().ConfigureAwait(false);
+                return (await call().ConfigureAwait(false), true);
             }
             catch (SteamApiException e)
             {
                 _owner._logger.LogDebug("Steam profile call failed: {Message}", e.Message);
-                return default;
+                return (default, false);
             }
         }
 
