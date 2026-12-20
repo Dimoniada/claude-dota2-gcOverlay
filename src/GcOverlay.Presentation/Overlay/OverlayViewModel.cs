@@ -356,7 +356,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         }
 
         var names = SamplePlayers.Roster.Players.ToDictionary(p => p.AccountId, p => p.Name);
-        foreach (var stats in SamplePlayers.Stats(_time.GetUtcNow()))
+        foreach (var stats in SamplePlayers.Stats(_time.GetUtcNow(), _settings.Current.GamesToAnalyze))
         {
             _stats[stats.AccountId] = stats;
             _rows[stats.AccountId].Update(stats, _settings.Current.HistorySite, names);

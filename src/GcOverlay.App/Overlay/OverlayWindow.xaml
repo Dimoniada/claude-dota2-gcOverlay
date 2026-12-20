@@ -185,8 +185,8 @@
 
         <!-- The details list that opens under a row while the details key is held -->
         <DataTemplate x:Key="DetailsTemplate" DataType="{x:Type vm:PlayerRowViewModel}">
-            <!-- As wide as its table (no empty space); long reasons text wraps at most 640 wide (owner, 2026-12-20) -->
-            <Border MaxWidth="640" HorizontalAlignment="Left" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,10"
+            <!-- As wide as its table plus its scroll bar (no empty space, nothing covered); long reasons text wraps at 616 wide (owner, 2026-12-20/21) -->
+            <Border HorizontalAlignment="Left" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,10"
                     Background="{StaticResource PanelBrush}" TextElement.FontSize="12">
                 <StackPanel>
                     <Grid>
@@ -213,7 +213,7 @@
                             <ContentPresenter Content="{Binding Carried}" ContentTemplate="{StaticResource BadgeTemplate}" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="{Binding WhyText}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                    <TextBlock Text="{Binding WhyText}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" MaxWidth="616" HorizontalAlignment="Left" Margin="0,6,0,0"
                                Visibility="{Binding WhyText, Converter={StaticResource VisibleWhen}}" />
                     <TextBlock Text="{Binding HiddenNote}" Foreground="{StaticResource WarnBrush}" Margin="0,6,0,0"
                                Visibility="{Binding HiddenNote, Converter={StaticResource VisibleWhen}}" />

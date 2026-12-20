@@ -20,7 +20,8 @@ public static class SamplePlayers
             .Select(i => new RosterPlayer((uint)(900001 + i), $"Player {i + 1}", i < 5 ? 2 : 3, i % 5, Heroes[i], false))
             .ToList());
 
-    public static IReadOnlyList<PlayerStats> Stats(DateTimeOffset now)
+    /// <summary>Sample stats with as many games per public player as "Games to analyze" says, so the preview looks like a real match.</summary>
+    public static IReadOnlyList<PlayerStats> Stats(DateTimeOffset now, int gamesPerPlayer = 10)
     {
         var party = new PartyLink(900003u, 900004u, 6, 6);
         return Roster.Players.Select((p, i) =>
@@ -28,7 +29,7 @@ public static class SamplePlayers
             var hidden = i == 6;
             var games = hidden
                 ? new List<GameRecord>()
-                : Enumerable.Range(0, 10).Select(g => new GameRecord(
+                : Enumerable.Range(0, gamesPerPlayer).Select(g => new GameRecord(
                     (ulong)(7000000000L + (i * 100) + g), now.AddHours(-(g * 5) - 1), p.HeroId ?? 1, p.Team == 2,
                     (g + i) % 3 != 0, g % 2 == 0, 4 + ((g * 7) % 11), 2 + (g % 6), 6 + ((g * 3) % 10), 420 + (g * 37 % 300),
                     35 + ((g * 17 + i * 9) % 60), 1, null)).ToList();

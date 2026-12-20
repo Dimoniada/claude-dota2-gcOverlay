@@ -131,7 +131,7 @@ public sealed class AppRuntime(
         if (DebugSwitches.Sample)
         {
             overlay.OnRoster(SamplePlayers.Roster);
-            foreach (var stats in SamplePlayers.Stats(time.GetUtcNow()))
+            foreach (var stats in SamplePlayers.Stats(time.GetUtcNow(), settings.Current.GamesToAnalyze))
             {
                 overlay.OnStats(stats);
             }
