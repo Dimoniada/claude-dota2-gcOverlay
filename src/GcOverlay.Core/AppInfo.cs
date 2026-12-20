@@ -15,4 +15,10 @@ public static class AppInfo
 
     /// <summary>The only official home and download page (design: proving a download is genuine).</summary>
     public const string ProjectUrl = "https://github.com/Dimoniada/claude-dota2-gcOverlay";
+
+    public const string SteamKeyPage = "https://steamcommunity.com/dev/apikey";
+
+    public const string StratzTokenPage = "https://stratz.com/api";
+
+    public const string OpenDotaKeyPage = "https://www.opendota.com/api-keys";
 }

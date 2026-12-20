@@ -1,5 +1,7 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace GcOverlay.Presentation.Tests;
 
@@ -53,4 +55,20 @@ public class StringKeysTests
     [InlineData("rank.divine")]
     [InlineData("rank.immortal")]
     public void Every_reason_and_error_key_used_by_core_exists(string key) => Assert.Contains(key, EnglishKeys);
+
+    [Fact]
+    public void Every_key_in_the_window_layouts_exists_in_en_json()
+    {
+        var app = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", "..", "src", "GcOverlay.App"));
+        var keys = Directory.GetFiles(app, "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"Binding \[([a-zA-Z]+\.[a-zA-Z.]+)\]").Select(m => m.Groups[1].Value))
+            .Distinct()
+            .ToList();
+
+        Assert.True(keys.Count > 50, $"only {keys.Count} keys found under {app}");
+        Assert.All(keys, key => Assert.Contains(key, EnglishKeys));
+    }
+
+    private static string ThisFile([CallerFilePath] string path = "") => path;
 }

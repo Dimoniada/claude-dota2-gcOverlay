@@ -31,18 +31,6 @@ public class OptionsViewModelTests
         public void SetEnabled(bool enabled) => Enabled = enabled;
     }
 
-    private sealed class FakeUpdates : IUpdateService
-    {
-        public UpdateCheck Result { get; set; } = new(UpdateStatus.NoReleases, null, null);
-
-        public int Checks { get; private set; }
-
-        public Task<UpdateCheck> CheckAsync(CancellationToken ct)
-        {
-            Checks++;
-            return Task.FromResult(Result);
-        }
-    }
 
     private sealed class FakeFeed : IFeedInstaller
     {

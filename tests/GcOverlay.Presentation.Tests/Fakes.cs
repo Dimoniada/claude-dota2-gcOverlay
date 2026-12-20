@@ -1,3 +1,4 @@
+using GcOverlay.Core.Updates;
 using GcOverlay.Core.Settings;
 using GcOverlay.Presentation.Input;
 
@@ -99,5 +100,18 @@ internal sealed class FakeDownloader : GcOverlay.Core.Updates.IUpdateDownloader
 
     public void DeleteDownloads()
     {
+    }
+}
+
+internal sealed class FakeUpdates : IUpdateService
+{
+    public UpdateCheck Result { get; set; } = new(UpdateStatus.NoReleases, null, null);
+
+    public int Checks { get; private set; }
+
+    public Task<UpdateCheck> CheckAsync(CancellationToken ct)
+    {
+        Checks++;
+        return Task.FromResult(Result);
     }
 }

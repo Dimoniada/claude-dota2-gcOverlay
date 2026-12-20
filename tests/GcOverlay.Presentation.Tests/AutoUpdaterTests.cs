@@ -120,16 +120,4 @@ public class AutoUpdaterTests
         Assert.Equal(0, _downloader.Downloads);
     }
 
-    private sealed class FakeUpdates : IUpdateService
-    {
-        public UpdateCheck Result { get; set; } = new(UpdateStatus.UpToDate, new AppVersion(1, 1), null);
-
-        public int Checks { get; private set; }
-
-        public Task<UpdateCheck> CheckAsync(CancellationToken ct)
-        {
-            Checks++;
-            return Task.FromResult(Result);
-        }
-    }
 }

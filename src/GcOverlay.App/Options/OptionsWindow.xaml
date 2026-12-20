@@ -216,7 +216,7 @@
                         <StackPanel VerticalAlignment="Center" Margin="0,5,0,0">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.steamKey], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
-                                <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://steamcommunity.com/dev/apikey">
+                                <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static core:AppInfo.SteamKeyPage}">
                                     <Run Text="{Binding [options.steamKeyHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>
@@ -239,7 +239,7 @@
                         <StackPanel VerticalAlignment="Center" Margin="0,5,0,0">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.stratzToken], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
-                                <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://stratz.com/api">
+                                <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static core:AppInfo.StratzTokenPage}">
                                     <Run Text="{Binding [options.stratzTokenHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>
@@ -262,7 +262,7 @@
                         <StackPanel VerticalAlignment="Center" Margin="0,5,0,0">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.openDotaKey], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}">
-                                <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="https://www.opendota.com/api-keys">
+                                <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static core:AppInfo.OpenDotaKeyPage}">
                                     <Run Text="{Binding [options.openDotaKeyHint], Source={StaticResource L}, Mode=OneWay}" />
                                 </Hyperlink>
                             </TextBlock>

@@ -21,7 +21,7 @@ public static class SamplePlayers
             .ToList());
 
     /// <summary>Sample stats with as many games per public player as "Games to analyze" says, so the preview looks like a real match.</summary>
-    public static IReadOnlyList<PlayerStats> Stats(DateTimeOffset now, int gamesPerPlayer = 10)
+    public static IReadOnlyList<PlayerStats> Stats(DateTimeOffset now, int gamesPerPlayer)
     {
         var party = new PartyLink(900003u, 900004u, 6, 6);
         return Roster.Players.Select((p, i) =>

@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using GcOverlay.Core;
 using GcOverlay.Core.Gsi;
 using GcOverlay.Core.Localization;
 
@@ -12,9 +11,6 @@ namespace GcOverlay.Presentation.FirstRun;
 /// </summary>
 public sealed partial class FirstRunViewModel : ObservableObject, IDisposable
 {
-    public const string SteamKeyPage = "https://steamcommunity.com/dev/apikey";
-    public const string StratzPage = "https://stratz.com/api";
-
     private readonly IFeedInstaller _feed;
     private readonly ILocalizer _l;
 
@@ -70,13 +66,13 @@ public sealed partial class FirstRunViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void OpenSteamKeyPage() => OpenUrl?.Invoke(SteamKeyPage);
-
-    [RelayCommand]
-    private void OpenStratzPage() => OpenUrl?.Invoke(StratzPage);
-
-    [RelayCommand]
-    private void OpenProjectPage() => OpenUrl?.Invoke(AppInfo.ProjectUrl);
+    private void OpenLink(string? url)
+    {
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            OpenUrl?.Invoke(url);
+        }
+    }
 
     [RelayCommand]
     private void Done() => RequestClose?.Invoke();

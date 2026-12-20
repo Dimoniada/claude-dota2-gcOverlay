@@ -1,3 +1,4 @@
+using GcOverlay.Core;
 using GcOverlay.Core.Gsi;
 using GcOverlay.Presentation.FirstRun;
 using static GcOverlay.Presentation.Tests.TestData;
@@ -80,9 +81,10 @@ public class FirstRunViewModelTests
         vm.OpenUrl += opened.Add;
         vm.RequestClose += () => closed++;
 
-        vm.OpenSteamKeyPageCommand.Execute(null);
-        vm.OpenStratzPageCommand.Execute(null);
-        vm.OpenProjectPageCommand.Execute(null);
+        vm.OpenLinkCommand.Execute(AppInfo.SteamKeyPage);
+        vm.OpenLinkCommand.Execute(AppInfo.StratzTokenPage);
+        vm.OpenLinkCommand.Execute(AppInfo.ProjectUrl);
+        vm.OpenLinkCommand.Execute("  ");
         vm.DoneCommand.Execute(null);
 
         Assert.Equal([
