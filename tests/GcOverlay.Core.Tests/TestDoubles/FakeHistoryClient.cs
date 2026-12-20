@@ -12,7 +12,19 @@ public sealed class FakeHistoryClient(HistoryProvider provider) : IHistoryClient
     /// <summary>When set, enumerating throws this before yielding anything.</summary>
     public Exception? ThrowWholeBatch { get; set; }
 
-    public List<IReadOnlyList<uint>> Calls { get; } = [];
+    private readonly Lock _gate = new();
+    private readonly List<IReadOnlyList<uint>> _calls = [];
+
+    public IReadOnlyList<IReadOnlyList<uint>> Calls
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return [.. _calls];
+            }
+        }
+    }
 
     public HistoryProvider Provider => provider;
 
@@ -22,7 +34,11 @@ public sealed class FakeHistoryClient(HistoryProvider provider) : IHistoryClient
     public async IAsyncEnumerable<HistoryResult> GetHistoriesAsync(
         IReadOnlyList<uint> accountIds, int games, [EnumeratorCancellation] CancellationToken ct)
     {
-        Calls.Add(accountIds);
+        lock (_gate)
+        {
+            _calls.Add(accountIds);
+        }
+
         await Task.Yield();
         if (ThrowWholeBatch is not null)
         {

@@ -17,7 +17,10 @@ public sealed class FakeSteamWebApi : ISteamWebApi
 
     public Dictionary<ulong, PlayerSummary> Summaries { get; } = [];
 
-    public int SummariesCalls { get; private set; }
+    private int _summariesCalls;
+    private int _factCalls;
+
+    public int SummariesCalls => _summariesCalls;
 
     public Dictionary<ulong, int?> Levels { get; } = [];
 
@@ -25,33 +28,33 @@ public sealed class FakeSteamWebApi : ISteamWebApi
 
     public Dictionary<ulong, int?> Friends { get; } = [];
 
-    public int FactCalls { get; private set; }
+    public int FactCalls => _factCalls;
 
     public Task<PlayerSummary?> GetPlayerSummaryAsync(ulong steamId64, CancellationToken ct) =>
         Task.FromResult(Summaries.GetValueOrDefault(steamId64));
 
     public Task<IReadOnlyList<PlayerSummary>> GetPlayerSummariesAsync(IReadOnlyCollection<ulong> steamIds, CancellationToken ct)
     {
-        SummariesCalls++;
+        Interlocked.Increment(ref _summariesCalls);
         IReadOnlyList<PlayerSummary> found = steamIds.Where(Summaries.ContainsKey).Select(id => Summaries[id]).ToList();
         return Task.FromResult(found);
     }
 
     public Task<int?> GetSteamLevelAsync(ulong steamId64, CancellationToken ct)
     {
-        FactCalls++;
+        Interlocked.Increment(ref _factCalls);
         return Task.FromResult(Levels.GetValueOrDefault(steamId64));
     }
 
     public Task<OwnedGames?> GetOwnedGamesAsync(ulong steamId64, CancellationToken ct)
     {
-        FactCalls++;
+        Interlocked.Increment(ref _factCalls);
         return Task.FromResult(Games.GetValueOrDefault(steamId64));
     }
 
     public Task<int?> GetFriendCountAsync(ulong steamId64, CancellationToken ct)
     {
-        FactCalls++;
+        Interlocked.Increment(ref _factCalls);
         return Task.FromResult(Friends.GetValueOrDefault(steamId64));
     }
 
