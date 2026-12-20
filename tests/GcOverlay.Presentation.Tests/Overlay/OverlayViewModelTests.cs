@@ -167,6 +167,71 @@ public class OverlayViewModelTests
     }
 
     [Fact]
+    public void Click_opens_a_list_and_the_same_click_closes_it()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        Assert.True(_vm.Visible);
+
+        _vm.OnRowClicked(RowOf(2003u));
+        Assert.Same(RowOf(2003u), _vm.DetailsRow);
+
+        _vm.OnRowClicked(RowOf(2003u));
+        Assert.Null(_vm.DetailsRow);
+    }
+
+    [Fact]
+    public void Click_on_another_row_switches_the_list()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        _vm.OnRowClicked(RowOf(2003u));
+
+        _vm.OnRowClicked(RowOf(2007u));
+
+        Assert.Same(RowOf(2007u), _vm.DetailsRow);
+    }
+
+    [Fact]
+    public void Click_anywhere_else_closes_the_list()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        Assert.True(_vm.Visible);
+
+        _vm.OnRowClicked(RowOf(2003u));
+        _vm.OnRowClicked(null);
+        Assert.Null(_vm.DetailsRow);
+
+        _vm.OnRowClicked(RowOf(2003u));
+        _vm.OnClickedOutside();
+        Assert.Null(_vm.DetailsRow);
+    }
+
+    [Fact]
+    public void Hiding_the_overlay_closes_a_clicked_list()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        _vm.OnRowClicked(RowOf(2003u));
+
+        _vm.OnEsc();
+        _vm.OnShowHotkey();
+        Assert.True(_vm.Visible);
+
+        Assert.Null(_vm.DetailsRow);
+    }
+
+    [Fact]
+    public void Held_details_key_shows_its_row_then_the_clicked_list_returns()
+    {
+        _vm.OnRoster(SpectatorRoster());
+        _vm.OnRowClicked(RowOf(2003u));
+
+        _vm.OnDetails(true, RowOf(2005u), true);
+        Assert.Same(RowOf(2005u), _vm.DetailsRow);
+
+        _vm.OnDetails(false, RowOf(2005u), true);
+        Assert.Same(RowOf(2003u), _vm.DetailsRow);
+    }
+
+    [Fact]
     public void Releasing_the_key_unlocks_the_list_for_the_next_row()
     {
         _vm.OnRoster(SpectatorRoster());

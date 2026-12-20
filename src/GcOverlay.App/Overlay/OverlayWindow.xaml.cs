@@ -25,6 +25,8 @@ public partial class OverlayWindow : Window
     private readonly ISettingsService _settings;
     private readonly HotkeyWatcher _keys;
     private readonly DispatcherTimer _poll;
+    private const int LeftButton = 0x01;
+    private bool _leftWasDown;
     private IntPtr _hwnd;
 
     public OverlayWindow(OverlayViewModel vm, ISettingsService settings, ILocalizer l)
@@ -110,6 +112,7 @@ public partial class OverlayWindow : Window
 
         NativeMethods.SetWindowPos(_hwnd, NativeMethods.HwndTopmost, (int)top.X, (int)top.Y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoActivate);
         RaiseDetails();
+        RaiseDetails();
         NativeMethods.SetWindowPos(otherHwnd, IntPtr.Zero, (int)bottom.X, (int)bottom.Y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoZOrder);
         var (left, topShare) = OverlayPlacement.ToSaved(workArea, new ScreenPoint((int)top.X, (int)top.Y));
         _vm.OnDragged(left, topShare);
@@ -164,9 +167,35 @@ public partial class OverlayWindow : Window
 
         NativeMethods.GetCursorPos(out var cursor);
         NativeMethods.GetWindowRect(_hwnd, out var rect);
-        var over = cursor.X >= rect.Left && cursor.X < rect.Right && cursor.Y >= rect.Top && cursor.Y < rect.Bottom;
+        var over = Contains(rect, cursor);
         _vm.OnDetails(_keys.DetailsHeld, over ? RowAt(cursor) : null, over);
+        WatchClicksElsewhere(cursor, over);
     }
+
+    /// <summary>
+    /// While a list opened by a click is showing, a left click anywhere else closes it: outside the overlay and the
+    /// list, or on the overlay while it lets clicks through to the game. Clicks the overlay takes are OnPanelDrag's.
+    /// Reads the button state by polling, like the keys (no hooks).
+    /// </summary>
+    private void WatchClicksElsewhere(NativeMethods.Point cursor, bool overOverlay)
+    {
+        var down = (NativeMethods.GetAsyncKeyState(LeftButton) & 0x8000) != 0;
+        var pressed = down && !_leftWasDown;
+        _leftWasDown = down;
+        if (!pressed || !_vm.HasClickedList)
+        {
+            return;
+        }
+
+        var overList = DetailsHandle() is var popup && popup != IntPtr.Zero && NativeMethods.GetWindowRect(popup, out var listRect) && Contains(listRect, cursor);
+        if (!overList && !(overOverlay && _vm.Clickable))
+        {
+            _vm.OnClickedOutside();
+        }
+    }
+
+    private static bool Contains(NativeMethods.Rect rect, NativeMethods.Point point) =>
+        point.X >= rect.Left && point.X < rect.Right && point.Y >= rect.Top && point.Y < rect.Bottom;
 
     /// <summary>The player row under a screen point (physical pixels), found by hit-testing the window's visuals.</summary>
     private PlayerRowViewModel? RowAt(NativeMethods.Point cursor)
@@ -274,40 +303,51 @@ public partial class OverlayWindow : Window
 
         NativeMethods.SetWindowPos(_hwnd, NativeMethods.HwndTopmost, (int)target.X, (int)target.Y, 0, 0,
             NativeMethods.SwpNoSize | NativeMethods.SwpNoActivate);
+        RaiseDetails();
     }
 
     /// <summary>
-    /// Dragging the panel anywhere except on a button, icon or link moves the overlay. It catches the mouse only while
-    /// opened with the show hotkey or while the details key is held over it; otherwise clicks go to the game.
+    /// A press on the panel (not on an icon or link). With a details list open it is a click: it opens, switches or
+    /// closes the list. Otherwise it may drag the overlay; if the overlay did not move, it counts as a click too.
     /// </summary>
     private void OnPanelDrag(object sender, MouseButtonEventArgs e)
     {
-        // A drag would bring the overlay in front of the open details list.
-        if (DetailsPopup.IsOpen)
-        {
-            return;
-        }
-
         if (e.OriginalSource is not Visual source || FindParent<System.Windows.Controls.Primitives.ButtonBase>(source) is not null)
         {
             return;
         }
 
+        var clicked = FindParent<FrameworkElement>(source, element => element is { Tag: "Row", DataContext: PlayerRowViewModel })?.DataContext as PlayerRowViewModel;
+
+        // No drag while a list is open: a drag would bring the overlay in front of it.
+        if (DetailsPopup.IsOpen || e.LeftButton != MouseButtonState.Pressed || Mouse.LeftButton != MouseButtonState.Pressed)
+        {
+            _vm.OnRowClicked(clicked);
+            return;
+        }
+
+        NativeMethods.GetWindowRect(_hwnd, out var before);
         DragMove();
+        NativeMethods.GetWindowRect(_hwnd, out var after);
+        if (before.Left == after.Left && before.Top == after.Top)
+        {
+            _vm.OnRowClicked(clicked);
+            return;
+        }
+
         var (workArea, _) = DotaWindow.Monitor();
-        NativeMethods.GetWindowRect(_hwnd, out var rect);
-        var (left, top) = OverlayPlacement.ToSaved(workArea, new ScreenPoint(rect.Left, rect.Top));
+        var (left, top) = OverlayPlacement.ToSaved(workArea, new ScreenPoint(after.Left, after.Top));
         _vm.OnDragged(left, top);
     }
 
-    private static T? FindParent<T>(DependencyObject node)
+    private static T? FindParent<T>(DependencyObject node, Func<T, bool>? match = null)
         where T : DependencyObject
     {
         for (var current = node; current is not null; current = VisualTreeHelper.GetParent(current))
         {
-            if (current is T match)
+            if (current is T found && (match is null || match(found)))
             {
-                return match;
+                return found;
             }
         }
 

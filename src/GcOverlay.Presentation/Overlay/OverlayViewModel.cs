@@ -28,6 +28,8 @@ public sealed partial class OverlayViewModel : ObservableObject
     private bool _autoShowDone;
     private bool _detailsHeld;
     private bool _cursorOver;
+    private PlayerRowViewModel? _heldRow;
+    private PlayerRowViewModel? _clickedRow;
     private bool _previewing;
     private bool _visibleBeforePreview;
 
@@ -119,15 +121,39 @@ public sealed partial class OverlayViewModel : ObservableObject
         _cursorOver = cursorOverOverlay;
         if (!held || !Visible)
         {
-            DetailsRow = null;
+            _heldRow = null;
         }
-        else if (DetailsRow is null && rowUnderCursor is not null)
+        else if (_heldRow is null && rowUnderCursor is not null)
         {
-            DetailsRow = rowUnderCursor;
+            _heldRow = rowUnderCursor;
         }
 
+        UpdateDetails();
         UpdateClickable();
     }
+
+    /// <summary>
+    /// A click on the overlay (owner, 2026-12-20): on a row it opens that row's list, or closes it if it is the open
+    /// one; on another row it switches; anywhere else on the overlay (<paramref name="row"/> null) it closes.
+    /// </summary>
+    public void OnRowClicked(PlayerRowViewModel? row)
+    {
+        _clickedRow = row is null || ReferenceEquals(row, _clickedRow) ? null : row;
+        UpdateDetails();
+    }
+
+    /// <summary>A click outside the overlay and its list closes a list opened by a click.</summary>
+    public void OnClickedOutside()
+    {
+        _clickedRow = null;
+        UpdateDetails();
+    }
+
+    /// <summary>True while a list opened by a click is showing; the window then watches for clicks elsewhere.</summary>
+    public bool HasClickedList => _clickedRow is not null && ReferenceEquals(DetailsRow, _clickedRow);
+
+    /// <summary>The held details key wins while it is down; otherwise the clicked row, if any.</summary>
+    private void UpdateDetails() => DetailsRow = Visible ? _heldRow ?? _clickedRow : null;
 
     public void OnPhase(MatchPhase phase, int? clock)
     {
@@ -294,6 +320,8 @@ public sealed partial class OverlayViewModel : ObservableObject
         Visible = false;
         _openedByHotkey = false;
         _autoShown = false;
+        _heldRow = null;
+        _clickedRow = null;
         DetailsRow = null;
         UpdateClickable();
     }
@@ -325,6 +353,8 @@ public sealed partial class OverlayViewModel : ObservableObject
         _rows.Clear();
         _stats.Clear();
         ShowingSample = false;
+        _heldRow = null;
+        _clickedRow = null;
         DetailsRow = null;
         LeftRows.Clear();
         RightRows.Clear();
