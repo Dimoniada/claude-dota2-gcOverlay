@@ -31,9 +31,9 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -81,10 +81,11 @@ jobs:
           "Installer: $file" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
           "SHA-256: $hash" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
 
-      - uses: actions/upload-artifact@v5
+      # Uploaded unzipped: the artifact is the .exe itself, named after the file.
+      - uses: actions/upload-artifact@v7
         with:
-          name: gcOverlay-Setup-${{ steps.version.outputs.version }}
           path: artifacts/installer/gcOverlay-Setup-${{ steps.version.outputs.version }}.exe
+          archive: false
           if-no-files-found: error
 
   release:
@@ -94,9 +95,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
-          name: gcOverlay-Setup-${{ needs.build.outputs.version }}
+          name: gcOverlay-Setup-${{ needs.build.outputs.version }}.exe
 
       - name: Create a draft release
         env:
