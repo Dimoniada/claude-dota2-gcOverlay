@@ -47,7 +47,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         HeaderText = string.Empty;
         ApplySettings(settings.Current);
         UpdateHeader();
-        settings.Changed += (_, next) => OnSettingsChanged(next);
+        settings.Changed += (previous, next) => OnSettingsChanged(next, previous);
         l.LanguageChanged += OnLanguageChanged;
     }
 
@@ -473,9 +473,16 @@ public sealed partial class OverlayViewModel : ObservableObject
         OnSettingsChanged(_settings.Current);
     }
 
-    private void OnSettingsChanged(AppSettings next)
+    private void OnSettingsChanged(AppSettings next, AppSettings? previous = null)
     {
         ApplySettings(next);
+        if (ShowingSample && previous is not null && previous.GamesToAnalyze != next.GamesToAnalyze)
+        {
+            // The preview shows as many sample games as the setting says (owner, 2026-12-21).
+            ShowSamples();
+            return;
+        }
+
         var names = Names();
         foreach (var (id, stats) in _stats)
         {

@@ -483,6 +483,18 @@ public class OverlayViewModelTests
     }
 
     [Fact]
+    public void Sample_players_follow_games_to_analyze_while_options_is_open()
+    {
+        _vm.BeginOptionsPreview();
+        Assert.Equal(10, _vm.LeftRows[0].Games.Count);
+
+        _settings.Apply(_settings.Current with { GamesToAnalyze = 20 });
+
+        Assert.Equal(20, _vm.LeftRows[0].Games.Count);
+        Assert.True(_vm.ShowingSample);
+    }
+
+    [Fact]
     public void Example_title_goes_away_with_the_preview()
     {
         _vm.BeginOptionsPreview();
