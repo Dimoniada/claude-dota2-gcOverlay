@@ -201,10 +201,16 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
     - **During hero selection** it returns no `teams`, only `match`, because Valve hides the players during picks, as expected. 8 answers came back this way.
     - **About 7 seconds after strategy time began** it listed **all 10 players**: `accountid`, `name`, `team_number`, `team_slot`, with `heroid` 0. Its `match_id` equals GSI's `matchid`, and the owner's own account is in the list, so "your team" is known.
     - **The other players' heroes** arrived only about 30 seconds after the horn. Steam's live data runs about 2 minutes behind the game; only the player list comes right away.
+  - **Better source found, no launch option needed (2026-12-20):**
+    - At the same moment it joins the match, Dota writes its reconnect file: `<Steam>\userdata\<own account ID>\570\remote\scripts\dota_local_disk_lobby_data.txt`.
+    - The file is small KeyValues: `"lobby" { "version" "1" "timestamp" "<unix>" "connect" "=[A:1:<account>:<instance>]" }`.
+    - In the test it held exactly the server ID the console log printed, written at the same second, 06:27:40.
+    - It is Dota's own lobby logic (`WriteSteamRemoteStorageFileAsync`), not console logging, so it shouldn't need `-condebug`. **To confirm,** check the file's time after one match played without `-condebug`.
+    - The own account ID comes from GSI (`player.accountid`). `HKCU\Software\Valve\Steam\ActiveProcess\ActiveUser` matched it in the test, as a fallback.
+  - **Rejected source: Steam's "recently played with" file** (`<Steam>\config\coplay_<steamid64>.vdf`, binary). Steam updated it during hero selection (06:28:42) with the players of the match. Reading it would reveal the players *during picks*, which Valve hides on purpose and the owner agreed not to do. It's also an undocumented binary format. Not used.
   - **Consequences for Plan 2:**
-    - **The app needs Dota started with `-condebug`.** It can't set launch options itself without editing Steam's own config files, which is not done. Instead:
-      - the first-run screen tells the user how to add it;
-      - the Data sources section shows whether the console log is being written, as "Dota launch option -condebug: active / missing".
+    - **Main route:** watch the reconnect file; when its `connect` value changes, poll `GetRealtimeStats` for that server.
+    - **Backup route:** `console.log` when `-condebug` happens to be on. The app doesn't require the launch option; it only shows "Dota launch option -condebug: active / not needed" for information.
     - **Polling plan:**
       - every 3 s from connect until the player list appears, normally at the start of strategy time;
       - then every 10 s until the heroes appear;
