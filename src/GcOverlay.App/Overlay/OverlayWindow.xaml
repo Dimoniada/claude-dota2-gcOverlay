@@ -150,10 +150,11 @@
                     <ColumnDefinition SharedSizeGroup="Party" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
+                <!-- Every cell starts at its column's left edge, like the header (owner, 2026-12-20): the trophy follows the time -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,10,0" VerticalAlignment="Center">
-                    <Path Data="{StaticResource TrophyGeometry}" Fill="{StaticResource GoldBrush}" Width="10" Height="10" Margin="0,0,4,0"
-                          Visibility="{Binding IsRanked, Converter={StaticResource BoolToVisibility}}" />
                     <TextBlock Text="{Binding When}" Foreground="{StaticResource MutedBrush}" />
+                    <Path Data="{StaticResource TrophyGeometry}" Fill="{StaticResource GoldBrush}" Width="10" Height="10" Margin="5,0,0,0" VerticalAlignment="Center"
+                          Visibility="{Binding IsRanked, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" Text="{Binding Hero}" Foreground="{StaticResource TextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                 <Grid Grid.Column="2" Margin="0,0,10,0" VerticalAlignment="Center">
@@ -165,7 +166,7 @@
                 <TextBlock Grid.Column="3" Text="{Binding Kda}" Foreground="{StaticResource TextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="4" Text="{Binding Gpm}" Foreground="{StaticResource TextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="5" Orientation="Horizontal" Margin="0,0,10,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Performance}" Foreground="{StaticResource TextBrush}" Width="32" TextAlignment="Right" />
+                    <TextBlock Text="{Binding Performance}" Foreground="{StaticResource TextBrush}" Width="36" TextAlignment="Left" />
                     <Grid Width="60" Height="6" Margin="6,0,0,0" VerticalAlignment="Center">
                         <Border Background="{StaticResource TrackBrush}" CornerRadius="2" />
                         <Border HorizontalAlignment="Left" CornerRadius="2"
