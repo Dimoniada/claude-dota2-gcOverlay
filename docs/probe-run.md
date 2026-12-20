@@ -21,11 +21,10 @@ This makes Dota write its console to a file, which may contain the game server's
 ## 3. Start the probe
 
 1. The recording is saved in the folder you start the probe from. We use the project's `recordings` folder; git ignores it, because recordings contain other players' Steam IDs.
-2. Open PowerShell, go to that folder and start the probe:
+2. Open PowerShell and run this one line. It works from any folder, because it switches to `recordings` first and uses the full path to the probe:
 
    ```powershell
-   Set-Location D:\Data\Work\Vlad\Claude-Dota2-gcOverlay\recordings
-   & ..\artifacts\probe\GcOverlay.Probe.exe
+   Set-Location D:\Data\Work\Vlad\Claude-Dota2-gcOverlay\recordings; & D:\Data\Work\Vlad\Claude-Dota2-gcOverlay\artifacts\probe\GcOverlay.Probe.exe
    ```
 
 3. If Windows SmartScreen warns about an unknown app, choose **More info**, then **Run anyway**. The probe isn't signed yet.
