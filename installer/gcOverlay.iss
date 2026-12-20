@@ -98,6 +98,11 @@ Filename: {cmd}; Parameters: "/c move /Y ""{app}\unins000.exe"" ""{app}\{#APP_UN
 ; Run after successful installation
 Filename: "{app}\{#APP_EXE}"; Description: "{cm:LaunchAfterInstall}"; Flags: nowait postinstall skipifsilent
 
+[UninstallDelete]
+; The install log is copied in after setup, so the uninstaller does not know it
+Type: files; Name: "{app}\install_log.txt"
+Type: dirifempty; Name: "{app}"
+
 [UninstallRun]
 ; Remove the game data feed (GSI config) from Dota's folder
 Filename: "{app}\{#APP_EXE}"; Parameters: "--remove-feed"; RunOnceId: "RemoveFeed"; Flags: runhidden waituntilterminated
