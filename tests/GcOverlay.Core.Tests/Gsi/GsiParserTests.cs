@@ -1,0 +1,53 @@
+using GcOverlay.Core.Gsi;
+
+namespace GcOverlay.Core.Tests.Gsi;
+
+public class GsiParserTests
+{
+    private static string Fixture(string name) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "gsi", name));
+
+    [Fact]
+    public void Parses_own_player_strategy_time()
+    {
+        Assert.True(GsiParser.TryParse(Fixture("own-player-strategy.json"), out var snapshot));
+
+        Assert.Equal(76561197960287930UL, snapshot.OwnSteamId64);
+        Assert.False(snapshot.IsSpectating);
+        Assert.Empty(snapshot.Players);
+        Assert.Equal("DOTA_GAMERULES_STATE_STRATEGY_TIME", snapshot.GameState);
+        Assert.Equal(-38, snapshot.ClockTime);
+        Assert.Equal("8640000123", snapshot.MatchId);
+    }
+
+    [Fact]
+    public void Parses_spectator_ten_players()
+    {
+        Assert.True(GsiParser.TryParse(Fixture("spectator-ten-players.json"), out var snapshot));
+
+        Assert.True(snapshot.IsSpectating);
+        Assert.Null(snapshot.OwnSteamId64);
+        Assert.Equal(10, snapshot.Players.Count);
+        Assert.Equal(new GsiPlayer(5, 3, 76561198000000005UL, "x1", 74, "npc_dota_hero_invoker"), snapshot.Players[5]);
+        Assert.Equal(Enumerable.Range(0, 10), snapshot.Players.Select(p => p.Slot));
+    }
+
+    [Fact]
+    public void Empty_object_gives_empty_snapshot()
+    {
+        Assert.True(GsiParser.TryParse("{}", out var snapshot));
+
+        Assert.Equal(GsiSnapshot.Empty.MatchId, snapshot.MatchId);
+        Assert.Null(snapshot.GameState);
+        Assert.Null(snapshot.ClockTime);
+        Assert.Null(snapshot.OwnSteamId64);
+        Assert.False(snapshot.IsSpectating);
+        Assert.Empty(snapshot.Players);
+    }
+
+    [Fact]
+    public void Invalid_json_returns_false()
+    {
+        Assert.False(GsiParser.TryParse("{ not json", out _));
+    }
+}

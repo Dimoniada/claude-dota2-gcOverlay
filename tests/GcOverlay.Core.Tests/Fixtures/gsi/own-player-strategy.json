@@ -1,0 +1,27 @@
+{
+  "provider": { "name": "Dota 2", "appid": 570, "version": 47, "timestamp": 1766241600 },
+  "map": {
+    "name": "start",
+    "matchid": "8640000123",
+    "game_time": 12,
+    "clock_time": -38,
+    "daytime": true,
+    "nightstalker_night": false,
+    "game_state": "DOTA_GAMERULES_STATE_STRATEGY_TIME",
+    "paused": false,
+    "win_team": "none",
+    "customgamename": ""
+  },
+  "player": {
+    "steamid": "76561197960287930",
+    "accountid": "22202",
+    "name": "You",
+    "activity": "playing",
+    "kills": 0,
+    "deaths": 0,
+    "assists": 0,
+    "team_name": "radiant"
+  },
+  "hero": { "id": 8, "name": "npc_dota_hero_juggernaut" },
+  "auth": { "token": "t" }
+}
