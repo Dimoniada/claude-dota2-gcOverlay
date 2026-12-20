@@ -165,15 +165,15 @@
                 </Grid>
                 <TextBlock Grid.Column="3" Text="{Binding Kda}" Foreground="{StaticResource TextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="4" Text="{Binding Gpm}" Foreground="{StaticResource TextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="5" Orientation="Horizontal" Margin="0,0,10,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Performance}" Foreground="{StaticResource TextBrush}" Width="36" TextAlignment="Left" />
-                    <Grid Width="60" Height="6" Margin="6,0,0,0" VerticalAlignment="Center">
-                        <Border Background="{StaticResource TrackBrush}" CornerRadius="2" />
-                        <Border HorizontalAlignment="Left" CornerRadius="2"
-                                Width="{Binding PerformancePct, Converter={StaticResource PercentToWidth}, ConverterParameter=60}"
-                                Background="{Binding PerformanceGood, Converter={StaticResource WinBrushConverter}}" />
-                    </Grid>
-                </StackPanel>
+                <!-- The percentage sits in white inside a bigger bar; the bar starts under the header (owner, 2026-12-20) -->
+                <Grid Grid.Column="5" Width="110" Height="16" Margin="0,0,10,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Border Background="{StaticResource TrackBrush}" CornerRadius="3" />
+                    <Border HorizontalAlignment="Left" CornerRadius="3"
+                            Width="{Binding PerformancePct, Converter={StaticResource PercentToWidth}, ConverterParameter=110}"
+                            Background="{Binding PerformanceGood, Converter={StaticResource WinBrushConverter}}" />
+                    <TextBlock Text="{Binding Performance}" Foreground="White" FontSize="11" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
                 <TextBlock Grid.Column="6" Text="{Binding Party}" Foreground="{StaticResource MutedBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="7" VerticalAlignment="Center">
                     <Hyperlink Command="{StaticResource Open}" CommandParameter="{Binding LinkUrl}" Foreground="{StaticResource LinkBrush}">
