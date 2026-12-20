@@ -1,0 +1,96 @@
+# gcOverlay
+
+A small Windows overlay for Dota 2 that shows, for every player in your match, how their recent games went, and how likely they are to be a **booster** or **carried by a booster**.
+
+![The overlay](docs/images/overlay.png)
+
+## How it works
+
+- In your own match the players appear **right after picks** (strategy time). Valve hides them during picks.
+- While **spectating**, they appear from the first second of the draft.
+- Each player shows: hero, nickname, links to Steam / Dotabuff / OpenDota (a small lock means the profile is hidden there), their last 10 normal games as wins and losses, and two scores:
+  - **booster %**: signs like a very high win rate, playing far above their rank, few matches, a new Steam account.
+  - **carried %**: often queues with a likely booster, wins much more with them, plays below their rank.
+- **Hold Ctrl** over a player, or **click** them, to see their games, with links to each match.
+
+![The games list](docs/images/details-list.png)
+
+The scores are hints, not proof. Each one lists its reasons.
+
+**Safe to use:** gcOverlay reads no game memory and injects nothing. It uses only Valve's official game data feed (Game State Integration), the Steam Web API, OpenDota and STRATZ. It never blocks keys, so Shift+Tab still opens the Steam overlay.
+
+## What you need
+
+- Windows 10 or 11, 64-bit.
+- Dota 2 in **Borderless Window** mode: Settings → Video → Display mode.
+- A free **Steam Web API key**, for your own matches. Your Steam account must have spent at least $5 in the store.
+- Optional: a free **STRATZ token**. With it, players are compared with others on the same hero **at the same rank**; without it, only on the same hero.
+- Optional: an **OpenDota key**, only if you hit OpenDota's free limit (3,000 calls a day).
+
+No Dota Plus or any other subscription is needed.
+
+## Install
+
+1. Download `gcOverlay-Setup-<version>.exe` from the [Releases](https://github.com/Dimoniada/gcOverlay/releases) page. It is the only official download.
+2. Run it. It installs for your Windows user only, no admin rights needed.
+3. In the welcome window, click **Install game data feed** if it says "Not installed", then **restart Dota 2**.
+
+![Welcome window](docs/images/first-run.png)
+
+## Set up
+
+Open Options from the tray icon (double-click it).
+
+**Data sources:** paste your keys and press **Check** next to each one. "✓ Works" in green means it's fine.
+
+| Key | Get it at | What it's for |
+|---|---|---|
+| Steam Web API key | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name, e.g. `gcOverlay`) | Finding the players in your own matches; Steam profile facts |
+| STRATZ token (optional) | [stratz.com/api](https://stratz.com/api) | Comparing players with others at the same rank |
+| OpenDota key (optional) | [opendota.com/api-keys](https://www.opendota.com/api-keys) | More OpenDota calls than the free limit |
+
+![Data sources](docs/images/options-data-sources.png)
+
+Keys are stored encrypted on your PC and sent only to their own service. Paste them only into gcOverlay downloaded from this repository.
+
+**Overlay:**
+
+- **Show or hide overlay:** Shift+Tab, the same keys as the Steam overlay. Works in game or while Options is open.
+- **Details key:** Ctrl.
+- **Show automatically in loaded match:** off by default. When on, the overlay opens after picks and hides at 0:00.
+- **Games to analyze** (1–50), **Size** and **Opacity**.
+
+![Overlay options](docs/images/options-overlay.png)
+
+Changes apply at once. **Save** keeps them, together with where you put the windows; **Cancel** undoes everything.
+
+## Use
+
+- In your match, after picks: press **Shift+Tab**.
+- While spectating: press Shift+Tab any time.
+- Drag the overlay to move it. Esc or × closes it.
+
+## Uninstall
+
+Settings → Apps → **Dota2 gcOverlay** → Uninstall. It also removes the game data feed file from Dota's folder, and asks whether to delete your settings.
+
+## Build from source
+
+You need the .NET 10 SDK and, for the installer, Inno Setup 7.
+
+```powershell
+dotnet test
+powershell -ExecutionPolicy Bypass -File build\build-release.ps1
+```
+
+The installer is written to `artifacts\installer`. See [docs/releasing.md](docs/releasing.md) for signed releases.
+
+## How it was made
+
+gcOverlay was built mainly by AI ([Claude Code](https://claude.com/claude-code)) in one evening, with a human deciding what to build, reviewing every screen and testing it in real Dota matches.
+
+## Support the project
+
+If it helps you, you can support it from Options → Update, or via [Wise](https://wise.com/pay/me/vladyslavd28).
+
+gcOverlay is not affiliated with Valve, Dotabuff, OpenDota or STRATZ.
