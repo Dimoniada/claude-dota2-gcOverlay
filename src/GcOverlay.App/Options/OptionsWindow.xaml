@@ -1,7 +1,7 @@
 <Window x:Class="GcOverlay.App.Options.OptionsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        WindowStyle="None" ResizeMode="NoResize" Width="640" SizeToContent="Height" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="NoResize" Width="660" SizeToContent="Height" WindowStartupLocation="CenterScreen"
         Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
         Icon="/Assets/app.ico" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
     <Window.Resources>
@@ -10,10 +10,12 @@
     </Window.Resources>
     <DockPanel>
         <!-- Header: title, and the × on the shared right edge -->
-        <Grid x:Name="Header" DockPanel.Dock="Top" Height="42" Background="Transparent">
-            <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
-                <Image Source="/Assets/app.ico" Width="18" Height="18" Margin="0,0,8,0" />
-                <TextBlock Text="{Binding [options.title], Source={StaticResource L}}" Foreground="{StaticResource TextBrush}" FontSize="14" FontWeight="SemiBold" />
+        <!-- Header: gear and title on the same left edge as the section buttons -->
+        <Grid x:Name="Header" DockPanel.Dock="Top" Height="38" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                <Path Data="{StaticResource IconGear}" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.3" Width="13" Height="13" Stretch="Uniform"
+                      VerticalAlignment="Center" Margin="0,0,7,0" />
+                <TextBlock Text="{Binding [options.title], Source={StaticResource L}}" Foreground="#c9d1d9" FontSize="12.5" VerticalAlignment="Center" />
             </StackPanel>
             <Button Style="{StaticResource BareButton}" Width="20" Height="20" HorizontalAlignment="Right" Margin="{StaticResource RightEdge}" HorizontalContentAlignment="Right"
                     Click="OnCloseClick" ToolTip="{Binding [overlay.close], Source={StaticResource L}}">
@@ -29,19 +31,19 @@
 
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="176" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- Sections: same-size buttons, one-line labels -->
-            <StackPanel Margin="12,4,10,0">
-                <RadioButton Style="{StaticResource NavButton}" GroupName="Sections" Content="{Binding [section.general], Source={StaticResource L}}"
+            <StackPanel Margin="14,2,12,0">
+                <RadioButton Style="{StaticResource NavButton}" Tag="{StaticResource IconGeneral}" GroupName="Sections" Content="{Binding [section.general], Source={StaticResource L}}"
                              IsChecked="{Binding Section, Converter={StaticResource EnumEquals}, ConverterParameter=General}" />
-                <RadioButton Style="{StaticResource NavButton}" GroupName="Sections" Content="{Binding [section.overlay], Source={StaticResource L}}"
+                <RadioButton Style="{StaticResource NavButton}" Tag="{StaticResource IconOverlay}" GroupName="Sections" Content="{Binding [section.overlay], Source={StaticResource L}}"
                              IsChecked="{Binding Section, Converter={StaticResource EnumEquals}, ConverterParameter=Overlay}" />
-                <RadioButton Style="{StaticResource NavButton}" GroupName="Sections" Content="{Binding [section.dataSources], Source={StaticResource L}}"
+                <RadioButton Style="{StaticResource NavButton}" Tag="{StaticResource IconData}" GroupName="Sections" Content="{Binding [section.dataSources], Source={StaticResource L}}"
                              IsChecked="{Binding Section, Converter={StaticResource EnumEquals}, ConverterParameter=DataSources}" />
-                <RadioButton Style="{StaticResource NavButton}" GroupName="Sections" Content="{Binding [section.update], Source={StaticResource L}}"
+                <RadioButton Style="{StaticResource NavButton}" Tag="{StaticResource IconUpdate}" GroupName="Sections" Content="{Binding [section.update], Source={StaticResource L}}"
                              IsChecked="{Binding Section, Converter={StaticResource EnumEquals}, ConverterParameter=Update}" />
             </StackPanel>
 

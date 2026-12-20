@@ -93,7 +93,7 @@
   "overlay.openProfile": "Open {0} profile",
   "overlay.profileHidden": "{0} profile is hidden",
 
-  "options.title": "Options",
+  "options.title": "Dota2 gcOverlay options",
   "section.general": "General",
   "section.overlay": "Overlay",
   "section.dataSources": "Data sources",

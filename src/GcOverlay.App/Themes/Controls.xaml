@@ -61,18 +61,30 @@
         </Setter>
     </Style>
 
-    <!-- Section buttons on the left: all the same size, label on one line, centered -->
+    <!-- Section icons (16 x 16, stroked) as in the options mockup -->
+    <Geometry x:Key="IconGeneral">M 3,1 V 15 M 8,1 V 15 M 13,1 V 15 M 1,5 H 5 M 6,11 H 10 M 11,4 H 15</Geometry>
+    <Geometry x:Key="IconOverlay">M 1.5,1.5 H 6.5 V 6.5 H 1.5 Z M 9.5,1.5 H 14.5 V 6.5 H 9.5 Z M 1.5,9.5 H 6.5 V 14.5 H 1.5 Z M 9.5,9.5 H 14.5 V 14.5 H 9.5 Z</Geometry>
+    <Geometry x:Key="IconData">M 2,3.5 A 6,2.5 0 1 0 14,3.5 A 6,2.5 0 1 0 2,3.5 Z M 2,3.5 V 12.5 A 6,2.5 0 0 0 14,12.5 V 3.5 M 2,8 A 6,2.5 0 0 0 14,8</Geometry>
+    <Geometry x:Key="IconUpdate">M 13.5,6 A 6,6 0 0 0 3,4.2 M 2.5,10 A 6,6 0 0 0 13,11.8 M 2.8,1.2 V 4.5 H 6.1 M 13.2,14.8 V 11.5 H 9.9</Geometry>
+    <Geometry x:Key="IconGear">M 3,8 A 5,5 0 1 0 13,8 A 5,5 0 1 0 3,8 Z M 6,8 A 2,2 0 1 0 10,8 A 2,2 0 1 0 6,8 Z M 8,0.5 V 3 M 8,13 V 15.5 M 0.5,8 H 3 M 13,8 H 15.5 M 2.7,2.7 L 4.5,4.5 M 11.5,11.5 L 13.3,13.3 M 2.7,13.3 L 4.5,11.5 M 11.5,4.5 L 13.3,2.7</Geometry>
+
+    <!-- Section buttons on the left: bordered, all the same size, icon then label, left-aligned (Tag = icon) -->
     <Style x:Key="NavButton" TargetType="RadioButton">
-        <Setter Property="Height" Value="34" />
-        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Margin" Value="0,0,0,6" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Box" Background="Transparent" CornerRadius="4">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False" />
+                    <Border x:Name="Box" Background="Transparent" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6">
+                        <StackPanel Orientation="Horizontal" Margin="12,0,8,0" VerticalAlignment="Center">
+                            <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}"
+                                  StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="15" Stretch="Uniform"
+                                  VerticalAlignment="Center" />
+                            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False" />
+                        </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -80,6 +92,7 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Box" Property="Background" Value="{StaticResource NavSelectedBrush}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="#4a5868" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
