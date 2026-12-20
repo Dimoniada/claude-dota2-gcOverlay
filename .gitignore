@@ -46,6 +46,8 @@ mono_crash.*
 x64/
 x86/
 [Ww][Ii][Nn]32/
+# ...but the app's own Win32 interop folder is source code
+!src/GcOverlay.App/Win32/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 bld/
