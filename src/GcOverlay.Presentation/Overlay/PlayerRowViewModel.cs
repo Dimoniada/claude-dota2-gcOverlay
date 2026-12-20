@@ -128,7 +128,9 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         var games = history?.Games ?? [];
         Squares = games.Take(MaxSquares).Select(g => g.Won).ToList();
         var wins = games.Count(g => g.Won);
-        RecordText = history is null ? string.Empty : $"{wins}-{games.Count - wins}";
+        RecordText = history is null ? string.Empty
+            : games.Count == 0 ? _l.Get(StringKeys.NoGames)
+            : $"{wins}-{games.Count - wins}";
         PerformanceHeader = _l.Get(history?.Provider == HistoryProvider.Stratz ? StringKeys.DetailsVsSameHeroAndRank : StringKeys.DetailsVsSameHero);
         Games = games.Select(g => Line(g, site)).ToList();
 

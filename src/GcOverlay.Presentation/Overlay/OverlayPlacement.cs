@@ -1,0 +1,44 @@
+namespace GcOverlay.Presentation.Overlay;
+
+/// <summary>A rectangle on screen, in one unit throughout (the app uses device-independent pixels).</summary>
+public readonly record struct ScreenRect(double X, double Y, double Width, double Height)
+{
+    public double Right => X + Width;
+
+    public double Bottom => Y + Height;
+}
+
+public readonly record struct ScreenPoint(double X, double Y);
+
+public readonly record struct ScreenSize(double Width, double Height);
+
+/// <summary>
+/// Where the overlay goes (design 6.4): by default centered horizontally, top edge at 13% of the monitor's height,
+/// 37% of its width (times the size option). A dragged position is saved as fractions of the work area so it survives
+/// resolution changes, and is clamped so the overlay stays on screen.
+/// </summary>
+public static class OverlayPlacement
+{
+    private const double WidthShare = 0.37;
+    private const double TopShare = 0.13;
+
+    /// <summary>Position and width; the height follows the content.</summary>
+    public static ScreenRect Default(ScreenRect workArea, double scale)
+    {
+        var width = Math.Min(workArea.Width * WidthShare * scale, workArea.Width);
+        return new ScreenRect(workArea.X + ((workArea.Width - width) / 2), workArea.Y + (workArea.Height * TopShare), width, 0);
+    }
+
+    public static ScreenRect FromSaved(ScreenRect workArea, double left, double top, ScreenSize size)
+    {
+        var x = workArea.X + (Math.Clamp(left, 0, 1) * workArea.Width);
+        var y = workArea.Y + (Math.Clamp(top, 0, 1) * workArea.Height);
+        x = Math.Clamp(x, workArea.X, Math.Max(workArea.X, workArea.Right - size.Width));
+        y = Math.Clamp(y, workArea.Y, Math.Max(workArea.Y, workArea.Bottom - size.Height));
+        return new ScreenRect(x, y, size.Width, size.Height);
+    }
+
+    public static (double Left, double Top) ToSaved(ScreenRect workArea, ScreenPoint topLeft) => (
+        Math.Clamp((topLeft.X - workArea.X) / workArea.Width, 0, 1),
+        Math.Clamp((topLeft.Y - workArea.Y) / workArea.Height, 0, 1));
+}

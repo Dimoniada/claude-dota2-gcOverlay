@@ -185,6 +185,17 @@ public class PlayerRowViewModelTests
     }
 
     [Fact]
+    public void No_games_says_so_instead_of_a_record()
+    {
+        var row = Row();
+
+        row.Update(Stats(1002u, history: History(1002u, [], isPublic: false)), HistorySite.Dotabuff, Names);
+
+        Assert.Equal("No recent normal games", row.RecordText);
+        Assert.Empty(row.Squares);
+    }
+
+    [Fact]
     public void Public_profile_has_no_investigation()
     {
         var row = Row();

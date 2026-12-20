@@ -1,6 +1,7 @@
 using System.Windows;
 using GcOverlay.Presentation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace GcOverlay.App;
 
@@ -40,6 +41,19 @@ public partial class App : Application
         }
 
         _services = Composition.Build();
+        var crashLog = _services.GetRequiredService<ILogger<App>>();
+        DispatcherUnhandledException += (_, args) =>
+        {
+            // The overlay must never take the game session down with it: log and keep running.
+            crashLog.LogError(args.Exception, "Unexpected UI error");
+            args.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => crashLog.LogCritical(args.ExceptionObject as Exception, "Unhandled error");
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            crashLog.LogError(args.Exception, "Unobserved task error");
+            args.SetObserved();
+        };
         _runtime = _services.GetRequiredService<AppRuntime>();
         _showOptionsWait = ThreadPool.RegisterWaitForSingleObject(
             _showOptions, (_, _) => Dispatcher.BeginInvoke(() => _runtime.ShowOptions()), null, Timeout.Infinite, executeOnlyOnce: false);

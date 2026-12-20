@@ -34,7 +34,10 @@ public static class SamplePlayers
                     35 + ((g * 17 + i * 9) % 60), 1, null)).ToList();
             var history = new PlayerHistory(p.AccountId, p.Name, 60 + i, !hidden, 1500 + (i * 300), games, HistoryProvider.OpenDota);
             var links = p.AccountId is 900003u or 900004u ? new[] { party } : [];
-            var booster = new Score(Boosters[i], [new Reason("reason.record", [games.Count(g => g.Won), games.Count(g => !g.Won)], 0.3)], hidden);
+            Reason reason = hidden
+                ? new Reason("reason.steamAge", [400 + (i * 90)], 0.2)
+                : new Reason("reason.record", [games.Count(g => g.Won), games.Count(g => !g.Won)], 0.3);
+            var booster = new Score(Boosters[i], [reason], hidden);
             var carried = new Score(p.AccountId == 900004u ? 78 : (i * 7) % 25, [], hidden);
             var steam = new SteamFacts(!hidden, now.AddDays(-400 - (i * 90)), 5 + i, 10 + i, 2000 + (i * 300), 20 + i);
             return new PlayerStats(p.AccountId, LoadStage.Complete, history, steam, booster, carried, links, null, null, null);

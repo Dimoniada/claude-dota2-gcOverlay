@@ -89,6 +89,15 @@ public sealed class AppRuntime(
         _timer.Start();
         _ = RefreshAtStartAsync();
 
+        if (DebugSwitches.Sample)
+        {
+            overlay.OnRoster(SamplePlayers.Roster);
+            foreach (var stats in SamplePlayers.Stats(time.GetUtcNow()))
+            {
+                overlay.OnStats(stats);
+            }
+        }
+
         if (settings.IsFirstRun)
         {
             ShowFirstRun();
