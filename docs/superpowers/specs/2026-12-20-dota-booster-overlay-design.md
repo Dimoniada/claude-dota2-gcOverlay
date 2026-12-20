@@ -194,7 +194,24 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - **Console log → realtime stats: works while spectating.** With `-condebug`, `console.log` prints `StartWatchingGame request SteamID: [A:1:<account>:<instance>]`. That ID, converted by `SteamIds`, is accepted by `IDOTA2MatchStats_570/GetRealtimeStats`. The answer has `match` (`server_steam_id`, `match_id`, `game_state` as a number, `lobby_type`, …) and `teams[]` (`team_number` 2/3, `players[]` with `accountid`, `name`, `heroid`, `team_slot`, `net_worth`, …).
     - All 10 account IDs were present already at game state 8 (team showcase), with `heroid` 0 at that point.
     - 3 of 43 calls failed with HTTP 400, so the app must retry.
-  - **Still open: the owner's own match.** Does `console.log` print the game server's ID on connect, and does `GetRealtimeStats` list the players for it, from which game state?
+- **Probe result for the owner's own match (2026-12-20, ranked All Pick). DECIDED: own matches use console.log → GetRealtimeStats.**
+  - **Steam summary route: dead.** `GetPlayerSummaries` never contained `gameserversteamid`, in 0 of 68 calls during the match. That call stays only for the hidden-profile check (6.3).
+  - **Console route: works.** On connect, before hero selection, `console.log` prints `LOBBY STATE RUN: lobby …: Player AccountID … connecting to MatchID … at ServerID [A:1:<account>:<instance>]`. This needs the `-condebug` launch option.
+  - **What `GetRealtimeStats` returns for that server:**
+    - **During hero selection** it returns no `teams`, only `match`, because Valve hides the players during picks, as expected. 8 answers came back this way.
+    - **About 7 seconds after strategy time began** it listed **all 10 players**: `accountid`, `name`, `team_number`, `team_slot`, with `heroid` 0. Its `match_id` equals GSI's `matchid`, and the owner's own account is in the list, so "your team" is known.
+    - **The other players' heroes** arrived only about 30 seconds after the horn. Steam's live data runs about 2 minutes behind the game; only the player list comes right away.
+  - **Consequences for Plan 2:**
+    - **The app needs Dota started with `-condebug`.** It can't set launch options itself without editing Steam's own config files, which is not done. Instead:
+      - the first-run screen tells the user how to add it;
+      - the Data sources section shows whether the console log is being written, as "Dota launch option -condebug: active / missing".
+    - **Polling plan:**
+      - every 3 s from connect until the player list appears, normally at the start of strategy time;
+      - then every 10 s until the heroes appear;
+      - then stop.
+      - HTTP 400 (5 of 36 calls failed this way) is retried on the next poll.
+    - **Hero names during strategy time (Claude's call):** until Steam reports a player's hero, the hero line shows "Hero shows at about 0:30" in muted text and fills in by itself later. The owner's own hero comes from GSI at once. Stats, scores and links don't depend on the current hero, so they show right after picks.
+    - **When spectating,** GSI alone gives players and heroes from the start of the draft (above); no console log is needed.
 
 ### 6.2 Data sources
 
