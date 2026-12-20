@@ -47,6 +47,11 @@ DefaultGroupName={#APP_INFO}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
+; Code signing: build-release.ps1 passes /DSIGN and the "certum" sign tool when a certificate is given
+#ifdef SIGN
+SignTool=certum
+SignedUninstaller=yes
+#endif
 ; Same dark look as the app: forced dark mode, Polar style, the options window's background color
 WizardStyle=modern dark polar
 WizardBackColor=#161b21
