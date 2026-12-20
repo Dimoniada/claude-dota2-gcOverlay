@@ -49,13 +49,27 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
        - At 50% the background is half see-through.
        - Text, badges, win/loss squares and icons always stay fully visible.
        - Opacity never changes whether clicks pass through to the game. That depends only on the show hotkey and the details key (6.4).
-     - **Live preview, Save and Cancel (owner):**
-       - Dragging the Size or Opacity slider changes the overlay instantly, while dragging.
-       - **Save** writes the new values to the settings file.
-       - **Cancel** restores the values the overlay had when the options window opened. So does closing the window with × or Esc, and nothing is written.
+     - **Live changes, Save and Cancel, for every option (owner):**
+       - Every option takes effect as soon as it is changed, not on Save:
+         - Size and Opacity change the overlay while you drag.
+         - A new show hotkey or details key works right away.
+         - Checkboxes act at once. "Start with Windows" adds or removes the startup entry.
+         - A new "Games to analyze" value or data source reloads the overlay's stats.
+         - A different source for game history switches the match links.
+         - A new API key is used for the next requests.
+       - **Save** writes all current values to the settings file and closes the window.
+       - **Cancel** puts every option back to its value from when the window opened, including the startup entry. So does closing the window with × or Esc, and nothing is written.
        - **So the change can be seen (Claude's call):** while the options window is open, the overlay panel stays visible next to it. It shows the last match's players, or sample players if there was no match. When the window closes, the overlay goes back to hidden or shown, as it was before.
-       - **The other options** (hotkeys, games to analyze, data source, keys, checkboxes) take effect only on Save; Cancel discards them.
-       - **Plan 2 tests these in the options view-model:** a slider change reaches the overlay at once; Cancel restores the original size and opacity and writes nothing; Save writes them.
+       - **Details (Claude's call):**
+         - **"Games to analyze" and the data source reload stats only once the value has stopped changing for about 1 second.** Clicking the arrows from 10 to 20 then makes one reload, not ten.
+         - **On Cancel, the stats from before come back from memory,** with no new calls.
+         - **API key fields take effect when you leave the field or press Enter,** not on every keystroke, so a half-typed key is never used.
+         - **Buttons are actions, not settings, so Cancel doesn't undo them.** Reinstall rewrites the feed file, and "Check for updates..." checks once.
+       - **Plan 2 tests these in the options view-model:**
+         - each kind of option takes effect at once;
+         - Cancel restores every option, the startup entry included, and writes nothing;
+         - Save writes everything;
+         - fast changes to "Games to analyze" cause only one reload.
    - **Data sources**, in this order (owner):
      1. Steam Web API key. It is used for:
         - finding the players in the owner's own matches (6.1, both Steam calls need it);
