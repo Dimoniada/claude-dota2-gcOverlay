@@ -64,7 +64,7 @@ Keys are stored encrypted on your PC and sent only to their own service. Paste t
 
 ![Overlay options](docs/images/options-overlay.png)
 
-**Update:** with **Autoupdate** on (the default), gcOverlay checks GitHub at start and every 6 hours. A new version is downloaded quietly and installed only when you're not in a match and Options is closed; it then restarts and says "Updated to X". It installs only releases that GitHub marks as unchangeable (immutable) and only if the file's SHA-256 matches the one GitHub publishes. With Autoupdate off, **Check for updates...** offers **Install X** instead. Version 1.0 can only tell you about a new version, so install 1.1 by hand once.
+**Update:** with **Autoupdate** on (the default), gcOverlay checks GitHub at start and every 6 hours. A new version is downloaded quietly and installed only when you're not in a match and Options and the welcome window are closed; it then restarts and says "Updated to X". It installs only releases that GitHub marks as unchangeable (immutable) and only if the file's SHA-256 matches the one GitHub publishes. With Autoupdate off, **Check for updates...** offers **Install X** instead. Version 1.0 can only tell you about a new version, so install 1.1 by hand once.
 
 Changes apply at once. **Save** keeps them, together with where you put the windows; **Cancel** undoes everything.
 

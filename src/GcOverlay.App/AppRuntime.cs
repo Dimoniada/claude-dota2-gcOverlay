@@ -58,6 +58,7 @@ public sealed class AppRuntime(
     private TrayIcon? _tray;
     private OverlayWindow? _overlayWindow;
     private OptionsWindow? _optionsWindow;
+    private FirstRunWindow? _firstRunWindow;
     private CancellationTokenSource? _loadCts;
     private MatchRoster? _loadedRoster;
     private ServerIdWatcher? _watcher;
@@ -253,9 +254,11 @@ public sealed class AppRuntime(
 
         window.Closed += (_, _) =>
         {
+            _firstRunWindow = null;
             vm.Dispose();
             ShowOptions();
         };
+        _firstRunWindow = window;
         window.Show();
         window.Activate();
     }
@@ -393,8 +396,8 @@ public sealed class AppRuntime(
         _support = await supportProvider.RefreshAsync(_support, _stopping.Token);
     }
 
-    /// <summary>Updates wait for this (design 6.8): not in a match, Options closed.</summary>
-    private bool IsSafeToInstall() => _optionsWindow is null && tracker.Status == TrackerStatus.Idle;
+    /// <summary>Updates wait for this (design 6.8): not in a match, Options and the welcome window closed.</summary>
+    private bool IsSafeToInstall() => _optionsWindow is null && _firstRunWindow is null && tracker.Status == TrackerStatus.Idle;
 
     /// <summary>
     /// Starts the verified installer silently and quits, so it can replace the files; it waits for this copy to close

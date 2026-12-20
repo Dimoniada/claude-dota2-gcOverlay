@@ -104,9 +104,9 @@ public static class Composition
         var updateUrl = DebugSwitches.UpdateUrl;
         services.AddSingleton<IUpdateService>(sp =>
             new GitHubUpdateService(sp.GetRequiredService<HttpClient>(), AppVersion.Current, updateUrl ?? GitHubUpdateService.DefaultLatestUrl));
-        // Its own client: a 50 MB installer takes longer than the 15 s the API calls get.
-        services.AddSingleton<IUpdateDownloader>(_ => new UpdateDownloader(
-            new HttpClient { Timeout = TimeSpan.FromMinutes(10) },
+        // The shared client: its 15 s timeout covers the reply's headers only; the downloader limits each read itself.
+        services.AddSingleton<IUpdateDownloader>(sp => new UpdateDownloader(
+            sp.GetRequiredService<HttpClient>(),
             DebugSwitches.DataFolder is { } testUpdates ? Path.Combine(testUpdates, "updates") : AppPaths.UpdatesFolder,
             updateUrl is null ? AppInfo.ProjectUrl + "/releases/download/" : new Uri(updateUrl).GetLeftPart(UriPartial.Authority) + "/"));
         services.AddSingleton<IKeyChecker>(sp => new KeyChecker(sp.GetRequiredService<HttpClient>()));

@@ -21,8 +21,14 @@ public interface IUpdateDownloader
 /// equals the digest GitHub publishes. Any failure deletes the partial file.
 /// </summary>
 /// <param name="allowedPrefix">The only addresses installers may come from, e.g. the repository's release downloads.</param>
-public sealed class UpdateDownloader(HttpClient http, string folder, string allowedPrefix) : IUpdateDownloader
+/// <param name="readIdleLimit">
+/// How long one read may wait for data (default 60 s). HttpClient's timeout only covers the reply's headers, so without
+/// this a connection that stalls mid-download would wait until it dies, perhaps for hours.
+/// </param>
+public sealed class UpdateDownloader(HttpClient http, string folder, string allowedPrefix, TimeSpan? readIdleLimit = null) : IUpdateDownloader
 {
+    private readonly TimeSpan _idleLimit = readIdleLimit ?? TimeSpan.FromSeconds(60);
+
     public async Task<string> DownloadAsync(UpdateCheck check, IProgress<int>? progress, CancellationToken ct)
     {
         if (check.Installer is not { } installer)
@@ -65,7 +71,7 @@ public sealed class UpdateDownloader(HttpClient http, string folder, string allo
                 long done = 0;
                 var reported = -1;
                 int read;
-                while ((read = await source.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+                while ((read = await ReadWithinLimitAsync(source, buffer, ct).ConfigureAwait(false)) > 0)
                 {
                     hash.AppendData(buffer, 0, read);
                     await file.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
@@ -101,6 +107,21 @@ public sealed class UpdateDownloader(HttpClient http, string folder, string allo
             {
                 TryDelete(part);
             }
+        }
+    }
+
+    /// <summary>One read that gives up when no data arrives within the idle limit.</summary>
+    private async Task<int> ReadWithinLimitAsync(Stream source, byte[] buffer, CancellationToken ct)
+    {
+        using var idle = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        idle.CancelAfter(_idleLimit);
+        try
+        {
+            return await source.ReadAsync(buffer, idle.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new UpdateException($"Download stalled: no data for {_idleLimit.TotalSeconds:F0} s.");
         }
     }
 

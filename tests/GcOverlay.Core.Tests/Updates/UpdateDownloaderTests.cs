@@ -105,6 +105,22 @@ public class UpdateDownloaderTests : IDisposable
         Assert.Empty(Files());
     }
 
+    [Fact(Timeout = 10_000)]
+    public async Task Stalled_download_fails_and_leaves_no_partial_file()
+    {
+        // A connection that sends some bytes and then nothing: HttpClient's own timeout doesn't cover reading the body.
+        var handler = new RoutingHttpHandler().On(_ => true, _ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StreamContent(new StallingStream(Payload[..50_000])),
+        });
+        var downloader = new UpdateDownloader(new HttpClient(handler), _temp.Path, Prefix, readIdleLimit: TimeSpan.FromMilliseconds(200));
+
+        var error = await Assert.ThrowsAsync<UpdateException>(() => downloader.DownloadAsync(Check(), null, TestContext.Current.CancellationToken));
+
+        Assert.Contains("stalled", error.Message);
+        Assert.Empty(Files());
+    }
+
     [Fact]
     public async Task Delete_downloads_empties_the_folder()
     {
@@ -114,6 +130,41 @@ public class UpdateDownloaderTests : IDisposable
         downloader.DeleteDownloads();
 
         Assert.Empty(Files());
+    }
+
+    /// <summary>Serves the first bytes, then waits for data that never comes (until the read is cancelled).</summary>
+    private sealed class StallingStream(byte[] first) : Stream
+    {
+        private bool _sent;
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (!_sent)
+            {
+                _sent = true;
+                var n = Math.Min(buffer.Length, first.Length);
+                first.AsMemory(0, n).CopyTo(buffer);
+                return n;
+            }
+
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     private sealed class SyncProgress(List<int> values) : IProgress<int>
