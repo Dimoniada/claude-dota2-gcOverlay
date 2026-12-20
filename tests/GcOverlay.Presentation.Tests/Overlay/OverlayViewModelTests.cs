@@ -433,6 +433,19 @@ public class OverlayViewModelTests
     }
 
     [Fact]
+    public void Sample_players_bring_no_notices_about_real_data()
+    {
+        // Sample games are marked as OpenDota's; with a STRATZ token that used to claim "STRATZ unavailable".
+        _settings.Apply(_settings.Current with { StratzToken = "token" });
+
+        _vm.BeginOptionsPreview();
+        _settings.Apply(_settings.Current with { OpacityPercent = 60 });
+
+        Assert.True(_vm.ShowingSample);
+        Assert.Null(_vm.Notice);
+    }
+
+    [Fact]
     public void Example_title_goes_away_with_the_preview()
     {
         _vm.BeginOptionsPreview();

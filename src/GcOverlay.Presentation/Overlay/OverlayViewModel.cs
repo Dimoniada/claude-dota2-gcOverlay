@@ -291,6 +291,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         {
             ClearRows();
             UpdateHeader();
+            UpdateNotice();
         }
 
         Visible = _visibleBeforePreview;
@@ -356,6 +357,7 @@ public sealed partial class OverlayViewModel : ObservableObject
 
         LayoutColumns(SamplePlayers.Roster);
         UpdateHeader();
+        UpdateNotice();
     }
 
     private void ClearRows()
@@ -413,6 +415,13 @@ public sealed partial class OverlayViewModel : ObservableObject
 
     private void UpdateNotice()
     {
+        // Sample players are not real data: no notices about them (they would sit under the "example only" title).
+        if (ShowingSample)
+        {
+            Notice = null;
+            return;
+        }
+
         var current = _settings.Current;
         var stratzExpected = HistorySourcePolicy.Resolve(current.HistorySite, current.StratzToken.Length > 0).Provider == HistoryProvider.Stratz;
         var steamIssue = _stats.Values.Select(s => s.SteamIssue).FirstOrDefault(i => i != SteamIssue.None);
