@@ -326,7 +326,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 
 ### 6.5 Tray app, settings and first run
 
-- **Tray icon menu:** Options, show/hide overlay, quit. The menu uses the app's dark colors (owner, 2026-12-20).
+- **Tray icon menu:** Options, show/hide overlay, quit. The menu uses the app's dark colors (owner, 2026-12-20). Tooltips everywhere in the app (site icons, ×, party tag, "1 to 50") use the same dark look: row-gray box, thin border, light text, 4 px corners.
 - **Settings file:** `%AppData%\<AppName>\settings.json`, holding the options from goal 4 and the overlay position. Keys are encrypted for the current Windows user (DPAPI). If the file is missing or broken, the defaults are used and a fresh file is written.
 - **Log file:** `%LocalAppData%\<AppName>\logs\`, rolling and size-capped. It never contains API keys.
 - **First-run screen:**
