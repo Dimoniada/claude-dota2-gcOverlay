@@ -1,0 +1,16 @@
+# Owner's Inno Setup reference project (has its own .git) — never commit
+CoW-Wizard-installer-InnoSetup-example/
+
+# Build output and local tooling
+bin/
+obj/
+.vs/
+*.user
+artifacts/
+TestResults/
+
+# Probe recordings (contain other players' public IDs)
+*.jsonl
+
+# Plan-execution scratch space
+.superpowers/

@@ -1,0 +1,330 @@
+# Dota 2 booster overlay: design
+
+Date: 2026-12-20
+Working name: Dota2 gcOverlay (from the project folder; rename any time)
+Release repository (to be created by the owner after testing, for v1.0): https://github.com/Dimoniada/gcOverlay
+Status: approved by the owner on 2026-12-20, with their changes included
+
+Marks used below:
+- **(owner)**: the project owner decided this.
+- **(Claude's call)**: Claude proposed this. The owner can still change it.
+
+## 1. Intent
+
+The owner wants to know, in each Dota 2 match, whether **boosters** are playing against them, and whether someone is **being carried by a booster**. Overwolf used to do things like this, but it is big, and Valve has blocked much of it. This app does one thing only: a small overlay listing the 10 players in the match with their recent results and a booster suspicion score.
+
+## 2. Goals
+
+1. **Timing (owner).**
+   - In the owner's own matches, the overlay opens automatically after picks end (strategy time).
+   - It can be opened and closed at any time with the show hotkey. The default is **Shift+Tab**, the same keys as the Steam overlay, so both open together. It can be reassigned.
+   - When spectating a live game it works the same way. Spectating is how the owner will test it on real games.
+2. **One row per player** (owner, matches the approved mockups):
+   - Full hero name. It is never cut off or shortened.
+   - Nickname.
+   - Three small round icons: Steam, Dotabuff and OpenDota. Each opens that player's profile on that site in the default browser.
+   - If the profile is hidden on a site, a small lock sits in the bottom-right corner of that site's icon. The link still opens.
+   - Recent results, over the number of games set in options (default **10**, range **1–50**, owner):
+     - win/loss squares for up to the 10 most recent games (Claude's call: more would not fit in a row),
+     - the record over all analyzed games (e.g. 31-19).
+   - A **booster %** badge and a **carried %** badge.
+   - A "party" tag when the player has recently queued with another player in this match.
+   - The owner's own row shows no badges.
+   - **Columns (Claude's call):** "Your team" / "Enemies" in own matches; "Radiant" / "Dire" when spectating, where there is no "you" row.
+   - **Which games count (Claude's call):** normal matches, ranked and unranked. Turbo and custom/arcade games are excluded because they don't show skill the same way. Ranked games are marked in the details list.
+   - **Badge colors** (from the mockup): grey under 30%, amber 30–59%, red 60% and above.
+3. **Details list (owner).** Hold the details key (default **Ctrl**, Claude's call) with the cursor over a row, and a list opens under it:
+   - Header: hero, nickname, the three icons, both badges, and a short "why" text for the scores.
+   - For a public profile, one line per analyzed game: when (ranked games marked with a trophy), hero, result, K/D/A, GPM, performance compared with players on the same hero at the same rank, party (solo / with whom), and a match link. More than 10 lines scroll inside the list.
+     - **Performance column (owner):** the percentage first, then its bar ("19% ▬▬"), with no "better than" text. The column header ("vs same hero and rank") explains the number.
+     - **Bar colors (owner):** two colors split at 50%. Green (the win-square green) means 50% and above, and red (the loss-square red) means below 50%. Exactly 50% counts as green.
+     - **Match link (owner):** it opens the match on the site chosen in options under "Game history data source" (Dotabuff, OpenDota or STRATZ; default Dotabuff). The link text is that site's name.
+   - For a hidden profile, an "investigation" table instead of games (see 6.3).
+   - The list stays open while the key is held, also while the mouse moves into it. Releasing the key closes it.
+4. **Options window (owner)**, opened from the tray icon. Sections:
+   - **General:** "Start with Windows" checkbox; **Language** drop-down showing only **"en"** in v1.0.
+   - **Overlay:** show hotkey (default Shift+Tab), details key (default Ctrl), "Show automatically after picks, hide at 0:00", **games to analyze** (default 10, 1–50), size, opacity.
+     - **Opacity (Claude's call)** applies only to the dark background of the overlay panel and the details list. Range 50–100%, default 92%.
+       - At 100% the background is fully solid and the game doesn't show through it.
+       - At 50% the background is half see-through.
+       - Text, badges, win/loss squares and icons always stay fully visible.
+       - Opacity never changes whether clicks pass through to the game. That depends only on the show hotkey and the details key (6.4).
+   - **Data sources**, in this order (owner):
+     1. Steam Web API key. It is used for:
+        - finding the players in the owner's own matches (6.1, both Steam calls need it);
+        - the hidden-profile check: account age, level, games, Dota hours, friends;
+        - the lock on the Steam icon.
+
+        Without it, spectating and the OpenDota/STRATZ stats still work. Own matches probably won't, and hidden profiles get only the rank medal. The first-run screen explains this.
+     2. STRATZ token (optional).
+     3. OpenDota key (optional).
+     4. **"Game history data source"** drop-down: Dotabuff / OpenDota / STRATZ, default Dotabuff.
+     5. "Dota 2 game data feed": the Game State Integration status, with a Reinstall button.
+     - **What the "Dota 2 game data feed" row means:**
+       - It is the small GSI config file the app puts in Dota's folder (6.1), which makes Dota send live match info to the app.
+       - "Installed" means the file is in place. If Dota or the file is missing, the row says so.
+       - Reinstall rewrites the file, e.g. after Dota is moved or reinstalled. Dota has to be restarted before it reads the file.
+     - The drop-down is the same size as the Language box.
+     - **What each choice does (owner: "keep Dotabuff for links"):**
+
+       | Choice | Games and numbers come from | Match links open on |
+       |---|---|---|
+       | Dotabuff (default) | STRATZ if a token is set, otherwise OpenDota | Dotabuff |
+       | OpenDota | OpenDota | OpenDota |
+       | STRATZ | STRATZ (needs a token) | STRATZ |
+
+     - **STRATZ without a token (Claude's call):** the row shows "Needs a STRATZ token" under its label, in the warning color. Until a token is entered, the app gets games from OpenDota and still opens links on STRATZ.
+     - With OpenDota supplying the numbers, the performance column compares only against the same hero, so its header reads "vs same hero" (6.2).
+   - **Update:** **"Autoupdate"** checkbox and a separate **"Check for updates..."** button, plus the current version.
+   - **Look (owner, from the options mockup):**
+     - The section buttons on the left all have the same size, with each label on one line ("Data sources" must not wrap), so the left panel is a little wider.
+     - Text sits in the exact middle, both vertically and horizontally, of buttons (e.g. Cancel, Save), drop-downs (e.g. the "en" language box) and other text boxes.
+     - The Language drop-down and the "Games to analyze" box have the same width and height as a standard button such as Cancel or Save (84 × 30 px in the mockup). They never stretch across the row. Every other size follows the options mockup.
+     - **Button sizes (owner):**
+       - Change... and Reinstall are exactly the same size as Save and Cancel (84 × 30 px in the mockup).
+       - "Check for updates..." is as wide as Cancel + gap + Save together (176 × 30 px in the mockup), so its left edge lines up with Cancel's.
+     - The "Show or hide overlay" row has no hint line (owner).
+     - **Checkboxes (owner)** are slightly bigger than the Windows default: 18 × 18 px in the mockup. Their right edge still lines up with Save.
+     - **Minimum row height (owner).** A row is never shorter than a row holding a standard 30 px control (44 px in the mockup: 30 px plus 7 px above and below). Rows with only a checkbox or a slider get that height too, and the rows below move down. Rows with a hint or link line under the label may be taller.
+     - **Fixed window height (owner).** The window keeps one height, set by the tallest section (Overlay). Switching sections never resizes it.
+     - **Exact centering (owner).** The value inside these two boxes is centered on the box's full width and full height. The drop-down arrow and the up/down arrows sit on top of the right edge and don't push the text sideways.
+     - **Open drop-down lists (owner):** all items share one left edge, lined up exactly with where the selected text starts in the closed box. This applies to Language and Game history data source. The closed box itself stays centered, so the left edge follows the selected item. In WPF this means custom templates for the ComboBox (closed box and items) and for the number box.
+     - **One right edge (owner).** In every section, the last control of each row ends exactly where the Save button ends. That includes checkboxes, buttons, boxes and the slider values (right-aligned), and the window's × as well. Use one shared right margin for the header, the section area and the footer, and give checkboxes no extra outer margin.
+     - **"Games to analyze" row (owner):**
+       - The row has no hint line, so it is the same height as the other one-line rows.
+       - The up and down arrows sit inside the count box, stacked in its right edge, each taking half the box height.
+       - The 1–50 range shows as a tooltip.
+       - While a typed value is outside 1–50 the box border turns red. On leaving the box, the value is corrected to the nearest allowed number, or to 10 if it isn't a number.
+     - In the Update section, "Check for updates..." sits on the right like every other control. Its result ("No releases yet", etc.) shows as the hint under the row's label, "Updates".
+5. **Installer (owner).** Built with Inno Setup. The owner has Inno Setup 7 installed. Their example script is in `CoW-Wizard-installer-InnoSetup-example/`.
+6. **Tests and clean code (owner).** The code is covered with tests and follows clean patterns (section 8).
+
+## 3. Non-goals
+
+- No pick or ban advice, timers, item builds or any other Overwolf feature.
+- No player data **before picks end** in the owner's own matches. Valve blocks this on purpose: player IDs were removed from `server_log.txt` in June 2022, and profiles are hidden during the pick phase since February 2023. The owner accepted showing data after picks.
+- No server, backend or database of our own. **The app is stateless (owner):** the only files it writes are the settings file and a log file. Each PC calls the public services directly with the user's own keys.
+- **Other UI languages come in v1.1 (owner).** v1.0 prepares the language system but ships English only (section 6.6).
+- **Full auto-update comes later (owner).** v1.0 prepares the update system and implements only the version check (section 6.7).
+- No code signing in v1.0 (Claude's call). An unsigned installer shows a Windows SmartScreen warning the first time it runs.
+- The % numbers are **not true probabilities**. Nobody has a list of confirmed boosters to calibrate against. They are suspicion scores that come with their reasons.
+
+## 4. Anti-goals (would make it a failure even if it "works")
+
+- **Anything that can get the user VAC-banned.** That means reading Dota's memory, injecting DLLs, hooking DirectX, or capturing Dota's network traffic. Only official or public sources are allowed: Game State Integration, the Dota console log file, the Steam Web API, OpenDota, STRATZ and GitHub (for updates).
+- **Getting in the way of the game:**
+  - The overlay must never take keyboard focus from Dota.
+  - It must never swallow keys. Dota and Steam must still receive Shift+Tab, Ctrl and Esc.
+  - It catches mouse clicks only when it was opened with the show hotkey (the Steam overlay is open then, so the game isn't taking input anyway), or while the details key is held over it.
+  - It must not noticeably cost FPS.
+- **Scraping Dotabuff.** It has no public API, sits behind Cloudflare, and its terms forbid scraping. The app only links to it.
+- **Shipping anyone's API key inside the installer.**
+
+## 5. Constraints
+
+- **OS: Windows 10/11, 64-bit only (Claude's call).** The owner first asked for Windows 7–11, 32/64-bit. Claude pointed out that Steam stopped running on Windows 7/8 on 2024-01-01 and on 32-bit Windows on 2026-01-01, so Dota cannot run there. The owner did not object.
+- **Language: C# (owner). UI: WPF on .NET 10 LTS (Claude's call).**
+- **Dota must run in Borderless Window mode.** Exclusive fullscreen hides normal windows drawn on top of it. The first-run screen tells the user this.
+- **Not a Windows service (owner agreed).** Services run in a hidden session ("session 0") and cannot show windows on the user's desktop. The app is a normal per-user tray app.
+- **Start with Windows:** a per-user `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` entry. The installer task and the options checkbox control the same entry.
+- **No admin rights** are needed to install or run the app.
+- **Free-tier rate limits:**
+  - OpenDota has per-minute and per-day limits on free use.
+  - STRATZ's default token was 2,000 calls per hour and 10,000 per day when last published.
+  - The Steam Web API allows 100,000 calls per day.
+  - Budget: at most about 40 outside calls per match, even with 50 games analyzed. That means bulk queries (one call per player for all their games, or one STRATZ query for all 10 players), not one call per game.
+- **Build tools on the owner's PC:** .NET 8 runtime only, so the .NET 10 SDK must be installed. Also present: Visual Studio Build Tools 2022 and Inno Setup 7 (`C:\Program Files\Inno Setup 7`).
+
+## 6. How it works
+
+### 6.1 Finding the 10 players (biggest risk: test it first)
+
+- **When spectating:** Dota's **Game State Integration (GSI)** is Valve's official way to feed game data to local apps. A config file in `<Dota>\game\dota\cfg\gamestate_integration\` makes Dota send JSON to a local address. As a spectator, GSI is expected to include all 10 players (Steam ID, name, hero).
+- **In the owner's own match:** GSI only reports the owner. Candidate ways to get the other 9, tried in this order:
+  1. Steam Web API `ISteamUser/GetPlayerSummaries` for the owner's own Steam ID gives the game server's ID (`gameserversteamid`) while in a match. Then `IDOTA2MatchStats_570/GetRealtimeStats?server_steam_id=…` lists both teams with account IDs and heroes.
+  2. If step 1 gives no server ID: Dota's console log (launch option `-condebug`, file `console.log`) may print the server ID when connecting. Then make the same `GetRealtimeStats` call.
+  3. If neither works: the app works only while spectating. **Stop and bring this back to the owner**; don't invent another method.
+- **First build step: a "probe" tool.** It logs, with timestamps:
+  - every GSI message (game state, players),
+  - the `GetPlayerSummaries` fields,
+  - the `GetRealtimeStats` responses,
+  - new `console.log` lines.
+
+  The owner runs it in one spectated game and one own match, then sends the log. The results decide which source the app uses, and from which game state the players become available.
+- GSI also gives the match ID, the owner's Steam ID and the game state (hero selection, strategy time, pre-game, in progress, post-game). These drive the automatic show and hide.
+
+### 6.2 Data sources
+
+| Source | Key needed | Used for |
+|---|---|---|
+| OpenDota API | No (optional key) | Profile (name, avatar, rank medal); last matches (hero, result, K/D/A, GPM, party size, time); total wins/losses; hero pool; "peers" (who they queue with); per-match benchmarks; hero names list |
+| STRATZ GraphQL API | Yes, free token (log in with Steam at stratz.com/api) | "Performance vs same hero at the same rank" (STRATZ's IMP score); party ID per match; rank per match. One query can fetch all 10 players with all their analyzed games. |
+| Steam Web API | Yes, free key (steamcommunity.com/dev/apikey; the account must have spent $5 on Steam) | Steam profile visibility, account creation date (if public), Steam level, number of games owned and Dota hours (if public), friend count (if public), game server ID (6.1) |
+| GitHub Releases API | No | Update check (6.7) |
+| Dotabuff | — | Links only: `dotabuff.com/players/<id>` and `dotabuff.com/matches/<id>` |
+
+**Match links** follow the "Game history data source" option: `https://www.dotabuff.com/matches/<id>`, `https://www.opendota.com/matches/<id>` or `https://stratz.com/matches/<id>`.
+
+- **Which service supplies the games** follows the "Game history data source" option (goal 4): OpenDota or STRATZ when one of them is chosen; with Dotabuff chosen, STRATZ if a token is set, otherwise OpenDota.
+- **Without a STRATZ token, the app still works.** The performance column falls back to OpenDota's benchmark percentile, which compares against everyone on that hero, not just the same rank. The column header then changes to "vs same hero". This fallback needs one call per match, so it covers only the 10 most recent games (Claude's call, to stay inside the call budget). Older games show "—".
+- **Lock rules (Claude's call):**
+  - The Steam icon is locked when the Steam profile is not public.
+  - The OpenDota and Dotabuff icons are locked when the player's Dota "Expose public match data" setting is off. Both sites get their data from Valve and follow that setting. OpenDota (or STRATZ) is checked; Dotabuff's lock is inferred from the same setting.
+- **Profile links:**
+  - Steam: `steamcommunity.com/profiles/<SteamID64>`
+  - Dotabuff and OpenDota: `.../players/<account ID>`
+  - account ID = SteamID64 − 76561197960265728
+- **Hero names** ship with the app as a file and are refreshed in memory from OpenDota at startup. Nothing is saved back to disk.
+
+### 6.3 Booster % and carried % (Claude's approach)
+
+- **How a score is built.** Each score combines weighted signals into 0–100% and keeps its top 3 reasons as plain sentences, e.g. "10-0 lately". Those sentences appear in the details header.
+- **Starting weights are Claude's guess.** They live in a read-only JSON file shipped next to the app, so they can be tuned after testing on spectated games without rebuilding.
+- **Limited data is marked.** When a score rests on little data, as with hidden profiles, the badge shows that, e.g. "limited data".
+- **Score windows:** the signals use the analyzed games (the options setting). A minimum sample is required before win-rate signals count.
+
+**Booster signals (public profile):**
+- Recent win rate far above 50%.
+- Performance vs same hero and rank consistently high (e.g. average above the 80th percentile).
+- Narrow hero pool in recent games.
+- Few total matches for their rank.
+- A long break, then a return with much stronger play (bought or shared account).
+- K/D/A and GPM far above their rank's normal values.
+- Often queues with the same weaker partner (party boosting).
+- Steam account: new, low level, few games, few friends.
+
+**Booster signals (hidden profile), the "investigation":**
+- Steam account age, Steam level, number of games, Dota hours (if public), friend count, and rank medal (if available).
+- Whether a public player in this match lists them as a frequent partner.
+- The details list shows these as a table, as in the mockup.
+
+**Carried signals:**
+- Has recently queued with a player in this match whose booster score is high.
+- Wins much more with that partner than without.
+- Own performance below their rank.
+- Rank rising fast, if rank history is available.
+
+**"Party" means "played together recently"** (on the same team, found from match history or the peers list). Valve does not tell outside apps who is in a party in the current match.
+
+### 6.4 Overlay window and controls
+
+- **Window style:** borderless, transparent, always on top, no taskbar button, never takes focus.
+- **Reading keys without taking them:** the app checks key states about 30 times per second with `GetAsyncKeyState`. This is a normal Windows call, not a hook into Dota.
+  - It never uses `RegisterHotKey`. That call would take Shift+Tab away from Steam, and the Steam overlay would stop opening.
+- **Show hotkey (default Shift+Tab, owner):**
+  - Pressing it toggles the overlay.
+  - When opened this way, the overlay is clickable, because the Steam overlay is open and the game isn't taking input.
+  - **Esc** also hides it, since Esc closes the Steam overlay too.
+  - The panel has a small × button.
+  - **Known limit:** the app cannot see whether the Steam overlay is open; finding out would mean hooking into the game. If the user closes Steam's overlay with its own × button, ours stays open until Esc, our ×, or the hotkey.
+- **Details key (default Ctrl):**
+  - While it is held and the cursor is over the overlay, the details list opens and the overlay is clickable, also when it opened automatically.
+  - Holding Ctrl alone does nothing in Dota.
+- **Automatic behavior:** in the owner's own matches, the overlay opens at strategy time and hides when the game clock reaches 0:00. It is click-through then, except while Ctrl is held. This can be turned off in options. When spectating, it opens as soon as the players are known.
+- **Position (owner):**
+  - Default is the area the owner marked on the Steam overlay screenshot: centered horizontally, top edge at about 13% of the screen height, width about 37% of the screen width.
+  - It goes on the monitor where the Dota window is.
+  - It can be dragged while the details key is held, and the position is saved in the settings file.
+  - It scales with the screen resolution and the Windows DPI setting.
+- **Loading and errors:**
+  - **Loading circles (owner asked):** players load one by one, and each row moves through these stages:
+    1. As soon as a player is known, the hero name, nickname and three icons appear. The squares line shows a small spinning circle with "Loading games...", and each badge shows a small spinner in place of its number.
+    2. When that player's games arrive, the squares and record appear, and the booster badge gets its number.
+    3. The carried badge gets its number once every player has loaded, because it depends on the other players' booster scores. Only then do the party tags appear.
+  - While loading, the panel header shows a spinner and "Loading players N of 9" in place of "Last 10 games".
+  - If the details list is opened before a player's games arrive, it shows the same spinner and "Loading games...".
+  - Each row shows its own loading state.
+  - Errors are short, sit on the affected row, and retry by themselves, e.g. "OpenDota limit reached, retrying in 30 s".
+  - The overlay never shows a stack trace.
+- **Links** open the default browser.
+- **Look:** follow the approved mockups (dark panel, green/red squares, grey/amber/red badges, round icons with lock corners). The real app uses each site's own small logo instead of letters.
+
+### 6.5 Tray app, settings and first run
+
+- **Tray icon menu:** Options, show/hide overlay, quit.
+- **Settings file:** `%AppData%\<AppName>\settings.json`, holding the options from goal 4 and the overlay position. Keys are encrypted for the current Windows user (DPAPI). If the file is missing or broken, the defaults are used and a fresh file is written.
+- **Log file:** `%LocalAppData%\<AppName>\logs\`, rolling and size-capped. It never contains API keys.
+- **First-run screen:**
+  - Tells the user to switch Dota to Borderless Window.
+  - Explains where to get each key.
+  - Has a button that installs the GSI config file. It finds Dota through Steam's registry entry and `libraryfolders.vdf`. If Dota is missing it shows an error, and the user can choose the folder by hand.
+- **GSI:** the app receives GSI messages on `127.0.0.1` with a fixed port (configurable). It checks the auth token from its config file. Receiving must not need admin rights.
+
+### 6.6 Language system (prepared in v1.0, more languages in v1.1)
+
+- All UI text comes from per-language resource files through one localization service. No hard-coded strings in views or view-models.
+- The Language drop-down lists the languages found among the resource files. In v1.0 that is only **"en"**, which is also the default.
+- Adding a language in v1.1 should mean adding a resource file plus small fixes, with no structural changes.
+
+### 6.7 Update system (prepared in v1.0, full auto-update later)
+
+- One update service, behind an interface, reading GitHub Releases of `Dimoniada/gcOverlay`. Versions have two numbers, `major.minor` (section 7). Release tags look like `v1.0` and `v1.1`. They are compared as numbers, so 1.10 is newer than 1.9.
+- **v1.0 behavior (Claude's call for how much is implemented):**
+  - **"Check for updates..."** asks GitHub for the latest release and shows one of three results:
+    - "You have the latest version".
+    - "Version X is available", with a button that opens the release page in the browser.
+    - "No releases yet", because the repository doesn't exist until v1.0 is published.
+  - **"Autoupdate"** checked: the same check runs once each time the app starts, and a tray notification appears when a newer version exists. No timestamps are stored (stateless).
+- **Later (not in v1.0):** download the installer asset from the release, verify it, and run it silently. The interface already has a place for this; v1.0's implementation reports "not supported yet".
+
+## 7. Installer (Inno Setup)
+
+- **Follow the owner's style** in `Project CoW-Wizard.iss`: a block of `#define`s at the top, `[CustomMessages]` for all text, `PrivilegesRequired=lowest`, a renamed uninstaller, and the install log copied into the app folder.
+- **Differences from the example:**
+  - No service and no NSSM.
+  - No bundled Java. The app is published **self-contained for win-x64**, so users install nothing else.
+  - `ArchitecturesAllowed=x64compatible`, `ArchitecturesInstallIn64BitMode=x64compatible`, `MinVersion=10.0`.
+  - Inno Setup 7's built-in wizard styles can replace the VCL Styles DLL (builder may choose).
+- **Tasks:** start with Windows (the same Run entry as the options checkbox), desktop shortcut, launch after install.
+- **Uninstall:** close the running app, remove the Run entry, and remove the GSI config file from the Dota folder. Ask whether to delete settings and logs.
+- **Version (owner): two numbers only, `major.minor`, e.g. `1.0`.** It is the same for app and installer and is set in one place at build time. The update check compares against it.
+  - Everywhere a person sees it, it reads `1.0`: the options window, the installer, Windows' installed-apps list, the installer file name and the GitHub release tag `v1.0`.
+  - Windows' own file-version fields require four numbers, so there it is padded to `1.0.0.0`. That includes the assembly and file version and Inno Setup's `VersionInfoVersion`. Inno Setup's `AppVersion` stays `1.0`.
+- **Language:** English only; `[Languages]` is ready for more in v1.1.
+
+## 8. Code quality and testing (owner: "cover code with tests, apply clean patterns")
+
+- **Layers:**
+  - A core library with no UI: player discovery, data clients, scoring, settings, localization and update logic.
+  - A WPF app on top: views, view-models and window handling.
+  - The core never references WPF.
+- **Patterns:**
+  - MVVM for the UI and dependency injection for wiring.
+  - Small single-purpose services behind interfaces (player source, each data client, scorer, settings store, localizer, updater, clock, key-state reader).
+  - No static state, and time comes from an injectable clock.
+- **Tests:**
+  - Written first (test-driven).
+  - Unit tests cover the core and the view-models, using saved JSON answers from OpenDota, STRATZ, Steam, GitHub and GSI. No network is needed.
+  - Window behavior (click-through, key reading, links) is wrapped behind interfaces so the logic is testable. The parts that touch Windows directly are kept thin.
+- **Libraries:** free, permissive licenses only. For example, avoid FluentAssertions 8+, which became commercial.
+- **Manual checks:**
+  - Window behavior, first against a plain desktop window, then over Dota in Borderless Window.
+  - End to end: spectate live games, and confirm that all 10 rows fill in, the links open the right profiles, and the reasons match what the profiles show.
+
+## 9. Caching
+
+- Player data is kept **in memory only**, for about 30 minutes. Reopening the overlay, or meeting the same player again soon, costs no new calls. Restarting the app clears it (stateless).
+
+## 10. Build order
+
+1. Probe tool and the owner's two test runs (6.1). **Decision point.**
+2. Core library: data clients, scores, settings, localization and update services, all with tests.
+3. Overlay window and controls.
+4. Tray app, options window, first run, GSI install.
+5. Installer.
+6. Owner tests while spectating real games; tune score weights; fix bugs.
+7. Owner creates `github.com/Dimoniada/gcOverlay`; publish v1.0 as a GitHub release with the installer attached.
+8. v1.1: more languages and bug fixes.
+
+## 11. Left to the builder
+
+- Project layout, libraries and internal structure (beyond C#/WPF/.NET 10 and section 8).
+- Exact endpoints and fields within the listed sources, and how to detect "match data hidden".
+- The score formula and starting weights, inside the signal lists above.
+- Visual polish within the mockups' look.
+- GSI port number, log format, resource file format.
+
+## 12. Still open
+
+- **Player source in the owner's own matches:** decided by the probe (6.1).
+- **App name:** working name until the owner picks one.
