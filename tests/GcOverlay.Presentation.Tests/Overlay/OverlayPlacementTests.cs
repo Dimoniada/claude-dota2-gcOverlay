@@ -64,6 +64,16 @@ public class OverlayPlacementTests
     }
 
     [Fact]
+    public void Saved_window_spot_is_kept_inside_the_work_area()
+    {
+        var size = new ScreenSize(990, 540);
+
+        Assert.Equal(new ScreenPoint(300, 200), OverlayPlacement.KeepOnScreen(FullHd, new ScreenPoint(300, 200), size));
+        Assert.Equal(new ScreenPoint(1920 - 990, 1040 - 540), OverlayPlacement.KeepOnScreen(FullHd, new ScreenPoint(5000, 3000), size));
+        Assert.Equal(new ScreenPoint(0, 0), OverlayPlacement.KeepOnScreen(FullHd, new ScreenPoint(-800, -50), size));
+    }
+
+    [Fact]
     public void Beside_prefers_the_right_side()
     {
         var spot = OverlayPlacement.Beside(new ScreenRect(800, 180, 950, 630), new ScreenSize(960, 550), SecondMonitor, gap: 16);

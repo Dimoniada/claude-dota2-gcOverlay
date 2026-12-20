@@ -31,6 +31,11 @@ public static class OverlayPlacement
         return new ScreenRect(workArea.X + ((workArea.Width - width) / 2), workArea.Y + (workArea.Height * TopShare), width, 0);
     }
 
+    /// <summary>Moves a saved window corner the least needed to keep a window of <paramref name="size"/> inside the work area.</summary>
+    public static ScreenPoint KeepOnScreen(ScreenRect workArea, ScreenPoint corner, ScreenSize size) => new(
+        Math.Clamp(corner.X, workArea.X, Math.Max(workArea.X, workArea.Right - size.Width)),
+        Math.Clamp(corner.Y, workArea.Y, Math.Max(workArea.Y, workArea.Bottom - size.Height)));
+
     public static ScreenRect FromSaved(ScreenRect workArea, double left, double top, ScreenSize size)
     {
         var x = workArea.X + (Math.Clamp(left, 0, 1) * workArea.Width);

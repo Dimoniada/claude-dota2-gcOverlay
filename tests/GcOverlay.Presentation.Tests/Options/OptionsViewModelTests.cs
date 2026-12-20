@@ -255,6 +255,35 @@ public class OptionsViewModelTests
     }
 
     [Fact]
+    public void Save_keeps_where_both_windows_are()
+    {
+        var vm = NewVm();
+        _settings.Apply(_settings.Current with { OverlayLeft = 0.2, OverlayTop = 0.1 });
+        vm.OnWindowMoved(640, 480);
+
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal((640, 480), (_settings.Current.OptionsX, _settings.Current.OptionsY));
+        Assert.Equal((0.2, 0.1), (_settings.Current.OverlayLeft, _settings.Current.OverlayTop));
+        Assert.Equal(1, _settings.Saves);
+    }
+
+    [Fact]
+    public void Cancel_puts_both_windows_back()
+    {
+        _settings.Apply(_settings.Current with { OverlayLeft = 0.5, OverlayTop = 0.5, OptionsX = 10, OptionsY = 20 });
+        var vm = NewVm();
+        _settings.Apply(_settings.Current with { OverlayLeft = 0.2, OverlayTop = 0.1 });
+        vm.OnWindowMoved(640, 480);
+
+        vm.CancelCommand.Execute(null);
+
+        Assert.Equal((0.5, 0.5), (_settings.Current.OverlayLeft, _settings.Current.OverlayTop));
+        Assert.Equal((10, 20), (_settings.Current.OptionsX, _settings.Current.OptionsY));
+        Assert.Equal(0, _settings.Saves);
+    }
+
+    [Fact]
     public void Save_writes_once_including_pending_debounce()
     {
         var vm = NewVm();

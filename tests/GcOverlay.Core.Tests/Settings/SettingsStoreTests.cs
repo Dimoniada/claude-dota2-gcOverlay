@@ -60,6 +60,8 @@ public class SettingsStoreTests : IDisposable
             Autoupdate = false,
             OverlayLeft = 0.25,
             OverlayTop = 0.1,
+            OptionsX = -1200,
+            OptionsY = 340,
             GsiPort = 52800,
             DotaFolder = @"D:\Games\dota 2 beta",
         };

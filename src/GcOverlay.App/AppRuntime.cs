@@ -1,9 +1,11 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using GcOverlay.App.FirstRun;
 using GcOverlay.App.Options;
 using GcOverlay.App.Overlay;
+using GcOverlay.App.Win32;
 using GcOverlay.Core.Dota;
 using GcOverlay.Core.Gsi;
 using GcOverlay.Core.Localization;
@@ -146,8 +148,26 @@ public sealed class AppRuntime(
 
         overlay.BeginOptionsPreview();
         _optionsWindow.Show();
-        _overlayWindow?.PlaceBeside(_optionsWindow);
+        if (settings.Current is { OptionsX: { } x, OptionsY: { } y })
+        {
+            MoveToSavedSpot(_optionsWindow, x, y);
+        }
+        else
+        {
+            _overlayWindow?.PlaceBeside(_optionsWindow);
+        }
+
         _optionsWindow.Activate();
+    }
+
+    /// <summary>Opens a window where Save left it, moved the least needed to stay on screen (e.g. after a monitor change).</summary>
+    private static void MoveToSavedSpot(Window window, int x, int y)
+    {
+        var hwnd = new WindowInteropHelper(window).Handle;
+        NativeMethods.GetWindowRect(hwnd, out var rect);
+        var spot = OverlayPlacement.KeepOnScreen(
+            DotaWindow.WorkAreaNear(x, y), new ScreenPoint(x, y), new ScreenSize(rect.Right - rect.Left, rect.Bottom - rect.Top));
+        NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, (int)spot.X, (int)spot.Y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoZOrder);
     }
 
     public void Dispose()

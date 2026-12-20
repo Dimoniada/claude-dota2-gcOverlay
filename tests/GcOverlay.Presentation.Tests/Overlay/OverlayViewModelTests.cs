@@ -318,6 +318,28 @@ public class OverlayViewModelTests
     }
 
     [Fact]
+    public void Drag_while_options_are_open_waits_for_save()
+    {
+        _vm.BeginOptionsPreview();
+
+        _vm.OnDragged(0.3, 0.4);
+
+        Assert.Equal((0.3, 0.4), (_settings.Current.OverlayLeft, _settings.Current.OverlayTop));
+        Assert.Equal(0, _settings.Saves);
+    }
+
+    [Fact]
+    public void Drag_without_options_is_saved_at_once()
+    {
+        _vm.OnShowHotkey();
+
+        _vm.OnDragged(0.3, 0.4);
+
+        Assert.Equal((0.3, 0.4), (_settings.Current.OverlayLeft, _settings.Current.OverlayTop));
+        Assert.Equal(1, _settings.Saves);
+    }
+
+    [Fact]
     public void Size_and_opacity_follow_settings_live()
     {
         _settings.Apply(_settings.Current with { SizePercent = 125, OpacityPercent = 60 });

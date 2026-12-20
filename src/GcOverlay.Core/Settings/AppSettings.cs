@@ -47,6 +47,14 @@ public sealed record AppSettings
 
     public double? OverlayTop { get; init; }
 
+    /// <summary>
+    /// The options window's top-left corner in screen pixels (any monitor; negative left of the main one), kept on Save;
+    /// null to place it next to the overlay. Kept on screen when it is restored.
+    /// </summary>
+    public int? OptionsX { get; init; }
+
+    public int? OptionsY { get; init; }
+
     public int GsiPort { get; init; } = GsiConfig.DefaultPort;
 
     /// <summary>The Dota folder the user chose by hand when it wasn't found; used before the automatic lookup.</summary>

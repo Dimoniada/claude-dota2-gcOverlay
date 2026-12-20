@@ -55,6 +55,7 @@ public partial class OverlayWindow : Window
         new WindowInteropHelper(this).EnsureHandle();
 
         vm.PropertyChanged += OnViewModelChanged;
+        settings.Changed += OnSettingsChanged;
         Panel.MouseLeftButtonDown += OnPanelDrag;
 
         _poll = new DispatcherTimer(TimeSpan.FromMilliseconds(33), DispatcherPriority.Input, (_, _) => Poll(), Dispatcher);
@@ -85,6 +86,7 @@ public partial class OverlayWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _settings.Changed -= OnSettingsChanged;
         _poll.Stop();
         DetailsPopup.IsOpen = false;
         base.OnClosed(e);
@@ -177,6 +179,15 @@ public partial class OverlayWindow : Window
     /// On Dota's monitor: the saved spot if the user dragged the overlay, otherwise centered at 13% from the top. As wide
     /// as the options window times the size option. Works in physical pixels, then converts the width for WPF.
     /// </summary>
+    /// <summary>Cancel in Options (or a hand-edited file) can move the overlay back: follow the saved spot.</summary>
+    private void OnSettingsChanged(AppSettings old, AppSettings next)
+    {
+        if (old.OverlayLeft != next.OverlayLeft || old.OverlayTop != next.OverlayTop)
+        {
+            Dispatcher.BeginInvoke(Place);
+        }
+    }
+
     private void Place()
     {
         if (_hwnd == IntPtr.Zero)
@@ -214,8 +225,7 @@ public partial class OverlayWindow : Window
         var (workArea, _) = DotaWindow.Monitor();
         NativeMethods.GetWindowRect(_hwnd, out var rect);
         var (left, top) = OverlayPlacement.ToSaved(workArea, new ScreenPoint(rect.Left, rect.Top));
-        _settings.Apply(_settings.Current with { OverlayLeft = left, OverlayTop = top });
-        _settings.Save();
+        _vm.OnDragged(left, top);
     }
 
     private static T? FindParent<T>(DependencyObject node)

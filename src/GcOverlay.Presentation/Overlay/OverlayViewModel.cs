@@ -208,6 +208,19 @@ public sealed partial class OverlayViewModel : ObservableObject
         UpdateNotice();
     }
 
+    /// <summary>
+    /// The user dropped the overlay at a new spot (fractions of the work area). With the options window open it waits
+    /// for Save or Cancel there; otherwise it is kept at once.
+    /// </summary>
+    public void OnDragged(double left, double top)
+    {
+        _settings.Apply(_settings.Current with { OverlayLeft = left, OverlayTop = top });
+        if (!_previewing)
+        {
+            _settings.Save();
+        }
+    }
+
     /// <summary>While the options window is open the overlay stays visible, with sample players if there is no match.</summary>
     public void BeginOptionsPreview()
     {

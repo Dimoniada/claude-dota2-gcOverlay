@@ -62,6 +62,16 @@ internal static class DotaWindow
         return _lastPidIsDota;
     }
 
+    /// <summary>The work area (physical pixels) of the monitor nearest to a screen point.</summary>
+    public static ScreenRect WorkAreaNear(int x, int y)
+    {
+        var monitor = NativeMethods.MonitorFromPoint(new NativeMethods.Point { X = x, Y = y }, NativeMethods.MonitorDefaultToNearest);
+        var info = new NativeMethods.MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.MonitorInfo>() };
+        NativeMethods.GetMonitorInfo(monitor, ref info);
+        var w = info.Work;
+        return new ScreenRect(w.Left, w.Top, w.Right - w.Left, w.Bottom - w.Top);
+    }
+
     /// <summary>The work area of Dota's monitor in physical pixels, or of the primary monitor when Dota isn't running.</summary>
     public static (ScreenRect WorkArea, double Scale) Monitor()
     {

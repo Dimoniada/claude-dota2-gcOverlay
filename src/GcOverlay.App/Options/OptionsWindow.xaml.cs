@@ -2,8 +2,10 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using GcOverlay.App.Overlay;
+using GcOverlay.App.Win32;
 using GcOverlay.Core.Localization;
 using GcOverlay.Core.Settings;
 using GcOverlay.Presentation;
@@ -34,6 +36,10 @@ public partial class OptionsWindow : Window
             _closedByViewModel = true;
             Close();
         };
+
+        // Save keeps where this window is (screen pixels), so it opens there next time.
+        LocationChanged += (_, _) => ReportSpot();
+        ContentRendered += (_, _) => ReportSpot();
 
         Header.MouseLeftButtonDown += (_, e) =>
         {
@@ -91,6 +97,15 @@ public partial class OptionsWindow : Window
         }
 
         base.OnPreviewKeyDown(e);
+    }
+
+    private void ReportSpot()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero && NativeMethods.GetWindowRect(hwnd, out var rect))
+        {
+            _vm.OnWindowMoved(rect.Left, rect.Top);
+        }
     }
 
     protected override void OnClosing(CancelEventArgs e)

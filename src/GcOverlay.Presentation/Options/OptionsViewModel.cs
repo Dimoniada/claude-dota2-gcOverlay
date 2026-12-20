@@ -35,6 +35,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     private readonly ILocalizer _l;
     private readonly Action<Action> _dispatch;
     private readonly AppSettings _snapshot;
+    private (int X, int Y)? _windowSpot;
     private readonly bool _startupSnapshot;
     private readonly ITimer _debounceTimer;
     private readonly bool _ready;
@@ -271,11 +272,19 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>The options window moved; its spot (screen pixels) is kept on Save.</summary>
+    public void OnWindowMoved(int x, int y) => _windowSpot = (x, y);
+
     [RelayCommand]
     private void Save()
     {
         CommitKeys();
         FlushPending();
+        if (_windowSpot is { } spot)
+        {
+            _settings.Apply(_settings.Current with { OptionsX = spot.X, OptionsY = spot.Y });
+        }
+
         _settings.Save();
         RequestClose?.Invoke();
     }

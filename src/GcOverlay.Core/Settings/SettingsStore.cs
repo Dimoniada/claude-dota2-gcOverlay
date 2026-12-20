@@ -72,6 +72,8 @@ public sealed class SettingsStore(string path, ISecretProtector protector, ILogg
             ["autoupdate"] = s.Autoupdate,
             ["overlayLeft"] = s.OverlayLeft,
             ["overlayTop"] = s.OverlayTop,
+            ["optionsX"] = s.OptionsX,
+            ["optionsY"] = s.OptionsY,
             ["gsiPort"] = s.GsiPort,
             ["dotaFolder"] = s.DotaFolder,
         };
@@ -111,6 +113,8 @@ public sealed class SettingsStore(string path, ISecretProtector protector, ILogg
             Autoupdate = JsonRead.Bool(root, "autoupdate") ?? defaults.Autoupdate,
             OverlayLeft = JsonRead.Double(root, "overlayLeft"),
             OverlayTop = JsonRead.Double(root, "overlayTop"),
+            OptionsX = JsonRead.Int(root, "optionsX"),
+            OptionsY = JsonRead.Int(root, "optionsY"),
             GsiPort = JsonRead.Int(root, "gsiPort") ?? defaults.GsiPort,
             DotaFolder = JsonRead.String(root, "dotaFolder"),
         };
