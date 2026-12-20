@@ -267,7 +267,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,6">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.feed], Source={StaticResource L}}" />
-                            <TextBlock Style="{StaticResource RowHint}" Text="{Binding FeedStatusText}" />
+                            <TextBlock Style="{StaticResource FeedStatusText}" Text="{Binding FeedStatusText}" />
                             <TextBlock Style="{StaticResource RowHint}" Text="{Binding CondebugText}" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource StdButton}" VerticalAlignment="Center"

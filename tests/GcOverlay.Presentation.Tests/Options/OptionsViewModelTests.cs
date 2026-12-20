@@ -322,8 +322,10 @@ public class OptionsViewModelTests
         var vm = NewVm();
         Assert.Equal("Not installed", vm.FeedStatusText);
 
+        Assert.Equal(FeedStatus.NotInstalled, vm.FeedState);
         vm.ReinstallFeedCommand.Execute(null);
         Assert.Equal("Installed", vm.FeedStatusText);
+        Assert.Equal(FeedStatus.Installed, vm.FeedState);
         vm.CancelCommand.Execute(null);
 
         Assert.Equal(1, _feed.Reinstalls);

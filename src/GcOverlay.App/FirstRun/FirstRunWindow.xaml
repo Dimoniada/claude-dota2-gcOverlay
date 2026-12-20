@@ -31,7 +31,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.feed], Source={StaticResource L}}" />
-                    <TextBlock Style="{StaticResource RowHint}" Text="{Binding FeedStatusText}" />
+                    <TextBlock Style="{StaticResource FeedStatusText}" Text="{Binding FeedStatusText}" />
                     <TextBlock Style="{StaticResource RowHint}" Foreground="{StaticResource WarnBrush}" Text="{Binding [firstrun.restartDota], Source={StaticResource L}}"
                                Visibility="{Binding RestartDotaVisible, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>

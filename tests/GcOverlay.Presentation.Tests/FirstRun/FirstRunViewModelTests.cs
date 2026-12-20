@@ -45,6 +45,7 @@ public class FirstRunViewModelTests
 
         Assert.Equal("Installed", vm.FeedStatusText);
         Assert.True(vm.RestartDotaVisible);
+        Assert.Equal(FeedStatus.Installed, vm.FeedState);
     }
 
     [Fact]
@@ -54,6 +55,7 @@ public class FirstRunViewModelTests
 
         Assert.True(vm.DotaNotFound);
         Assert.Equal("Dota 2 not found", vm.FeedStatusText);
+        Assert.Equal(FeedStatus.DotaNotFound, vm.FeedState);
     }
 
     [Fact]

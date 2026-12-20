@@ -36,6 +36,10 @@ public sealed partial class FirstRunViewModel : ObservableObject
     [ObservableProperty]
     public partial string FeedStatusText { get; set; }
 
+    /// <summary>Colors the status: installed green, not installed amber, Dota not found red.</summary>
+    [ObservableProperty]
+    public partial FeedStatus FeedState { get; set; }
+
     [ObservableProperty]
     public partial bool DotaNotFound { get; set; }
 
@@ -65,6 +69,7 @@ public sealed partial class FirstRunViewModel : ObservableObject
 
     private void Show(FeedStatus status, bool justInstalled)
     {
+        FeedState = status;
         DotaNotFound = status == FeedStatus.DotaNotFound;
         RestartDotaVisible = justInstalled && status == FeedStatus.Installed;
         FeedStatusText = _l.Get(status switch

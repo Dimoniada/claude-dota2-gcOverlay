@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:gsi="clr-namespace:GcOverlay.Core.Gsi;assembly=GcOverlay.Core">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Theme.xaml" />
     </ResourceDictionary.MergedDictionaries>
@@ -254,6 +255,21 @@
         <Setter Property="Margin" Value="0,2,0,0" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <!-- Game data feed status: installed green, not installed amber, Dota not found red -->
+    <Style x:Key="FeedStatusText" TargetType="TextBlock" BasedOn="{StaticResource RowHint}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding FeedState}" Value="{x:Static gsi:FeedStatus.Installed}">
+                <Setter Property="Foreground" Value="{StaticResource WinBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding FeedState}" Value="{x:Static gsi:FeedStatus.NotInstalled}">
+                <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding FeedState}" Value="{x:Static gsi:FeedStatus.DotaNotFound}">
+                <Setter Property="Foreground" Value="{StaticResource LossBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="OptionRow" TargetType="Grid">
         <Setter Property="MinHeight" Value="44" />
         <Setter Property="Margin" Value="0,0,0,0" />

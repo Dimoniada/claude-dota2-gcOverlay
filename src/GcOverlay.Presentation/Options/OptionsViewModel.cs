@@ -77,7 +77,8 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         OpenDotaKeyText = current.OpenDotaKey;
         Support = support;
         UpdateHint = string.Empty;
-        FeedStatusText = FeedText(feed.Status());
+        FeedState = feed.Status();
+        FeedStatusText = FeedText(FeedState);
         CondebugText = l.Get(feed.CondebugActive() == true ? StringKeys.OptionsCondebugActive : StringKeys.OptionsCondebugNotNeeded);
         _ready = true;
     }
@@ -148,6 +149,10 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial string FeedStatusText { get; set; }
+
+    /// <summary>Colors the status: installed green, not installed amber, Dota not found red.</summary>
+    [ObservableProperty]
+    public partial FeedStatus FeedState { get; set; }
 
     public string CondebugText { get; }
 
@@ -225,7 +230,11 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void ReinstallFeed() => FeedStatusText = FeedText(_feed.Reinstall());
+    private void ReinstallFeed()
+    {
+        FeedState = _feed.Reinstall();
+        FeedStatusText = FeedText(FeedState);
+    }
 
     [RelayCommand]
     private async Task CheckUpdatesAsync()
