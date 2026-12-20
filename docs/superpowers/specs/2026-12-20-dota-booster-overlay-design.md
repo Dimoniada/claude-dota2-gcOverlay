@@ -353,6 +353,24 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - **"Autoupdate"** checked: the same check runs once each time the app starts, and a tray notification appears when a newer version exists. No timestamps are stored (stateless).
 - **Later (not in v1.0):** download the installer asset from the release, verify it, and run it silently. The interface already has a place for this; v1.0's implementation reports "not supported yet".
 
+### 6.8 v1.1: languages and automatic updates (owner, 2026-12-20)
+
+**Languages**
+- Russian (`ru`), Ukrainian (`uk`), Spanish for Latin America (`es`), Portuguese for Brazil (`pt-BR`) and Chinese Simplified (`zh-CN`), next to English. Hero names stay English, as most of the community uses them.
+- The picker shows native names, sorted alphabetically: English, Español (Latinoamérica), Português (Brasil), Русский, Українська, 简体中文 (owner).
+- The language switches live, like every option; Cancel brings the old one back everywhere (overlay, Options, tray).
+- On first run the language follows Windows' display language when it's one of these, else English.
+- Plural forms come from the text files (`{N:p:one|few|many}`), so "1 game / 2 games" and Russian "1 игра / 2 игры / 5 игр" are right.
+- Badges: Russian «бустер» / «на бусте», Ukrainian «бустер» / «на бусті» (owner). «тащат» was rejected: in Russian Dota it reads as "plays carry".
+- Longer translations must fit: all buttons of a window share one width, set by the widest label (at least 84 px), and every window is checked in every language.
+- The installer wizard follows the Windows language too (Inno Setup's own translations).
+
+**Automatic updates (from 1.1 on; 1.0 can only notify)**
+- With "Autoupdate" on: checks at start and every 6 hours while the app runs, one GitHub request each. Off: no background checks; "Check for updates..." offers **Install now** for a newer version.
+- A newer version is downloaded quietly to `%LocalAppData%\gcOverlay\updates` as a `.part` file. It's installed only if the release is immutable and the file's SHA-256 equals the `digest` GitHub publishes for it (from the signed 1.x versions, also the Certum signature). Anything else deletes the file, is logged, and is tried again at the next check.
+- It waits for a safe moment: never during a match (from loading into it until leaving it) and never while Options is open. Then a tray message says "Updating to X", the app starts the installer silently and exits. The installer waits for the app to close, installs over it (settings, keys and the "Start with Windows" choice are kept) and starts the new version, which says "Updated to X" and deletes the download.
+- No connection or GitHub down: nothing visible, logged, tried at the next check. A partial download is deleted; a partial or damaged file can never be installed. If the installer itself fails, Inno Setup rolls back and the old version stays; it then has to be started by hand.
+
 ## 7. Installer (Inno Setup)
 
 - **Follow the owner's style** in `Project CoW-Wizard.iss`: a block of `#define`s at the top, `[CustomMessages]` for all text, `PrivilegesRequired=lowest`, a renamed uninstaller, and the install log copied into the app folder.
