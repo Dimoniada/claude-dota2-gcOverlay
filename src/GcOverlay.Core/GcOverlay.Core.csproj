@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\heroes.json" LogicalName="GcOverlay.Core.Data.heroes.json" />
+    <None Update="Scoring\score-weights.json" CopyToOutputDirectory="PreserveNewest" Link="score-weights.json" />
   </ItemGroup>
 
   <ItemGroup>

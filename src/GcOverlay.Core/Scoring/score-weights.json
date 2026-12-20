@@ -1,0 +1,24 @@
+{
+  "minGames": 5,
+  "stratzImpScale": 12,
+  "booster": {
+    "winRate": { "weight": 0.45, "from": 0.55, "span": 0.30 },
+    "performance": { "weight": 0.45, "from": 60, "span": 25, "minValues": 3 },
+    "heroPool": { "weight": 0.20, "from": 0.5, "span": 0.3, "minGames": 8 },
+    "lowMatchCount": { "weight": 0.30, "from": 1500, "span": 1200, "minRankTier": 50 },
+    "returnAfterBreak": { "weight": 0.35, "minGapDays": 45, "minGamesAfter": 4, "minWinRate": 0.75 },
+    "kda": { "weight": 0.20, "from": 4, "span": 4 },
+    "partyShare": { "weight": 0.15, "from": 0.5, "span": 0.4 },
+    "steamNew": { "weight": 0.20, "from": 730, "span": 670 },
+    "steamLevel": { "weight": 0.10, "from": 10, "span": 10 },
+    "fewGames": { "weight": 0.10, "from": 5, "span": 4 },
+    "fewFriends": { "weight": 0.10, "from": 10, "span": 10 },
+    "lowDotaHours": { "weight": 0.25, "from": 1500, "span": 1200, "minRankTier": 60 },
+    "partnerOfPublic": { "weight": 0.20 }
+  },
+  "carried": {
+    "queuesWithBooster": { "weight": 0.60, "fullAtGames": 3 },
+    "winsWithPartner": { "weight": 0.30, "from": 0.1, "span": 0.3, "minGames": 3 },
+    "performanceLow": { "weight": 0.25, "from": 45, "span": 25, "minValues": 3 }
+  }
+}
