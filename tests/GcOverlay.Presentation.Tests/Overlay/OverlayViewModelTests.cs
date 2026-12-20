@@ -71,6 +71,33 @@ public class OverlayViewModelTests
     }
 
     [Fact]
+    public void Closed_overlay_stays_closed_when_the_own_roster_arrives_later()
+    {
+        // Real order in an own match: strategy time first, Steam's player list about 7 s later.
+        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+        Assert.True(_vm.Visible);
+        _vm.OnEsc();
+
+        _vm.OnRoster(OwnRoster());
+        _vm.OnPhase(MatchPhase.StrategyTime, -22);
+
+        Assert.False(_vm.Visible);
+    }
+
+    [Fact]
+    public void Next_match_auto_shows_again()
+    {
+        _vm.OnRoster(OwnRoster());
+        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+        _vm.OnEsc();
+
+        _vm.OnRoster(OwnRoster("8000000009"));
+        _vm.OnPhase(MatchPhase.StrategyTime, -30);
+
+        Assert.True(_vm.Visible);
+    }
+
+    [Fact]
     public void Auto_show_off_keeps_hidden()
     {
         _settings.Apply(_settings.Current with { AutoShow = false });

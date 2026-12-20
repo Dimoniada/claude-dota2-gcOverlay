@@ -143,7 +143,9 @@ public sealed partial class OverlayViewModel : ObservableObject
             ClearRows();
         }
 
-        if (_roster?.MatchId != roster.MatchId)
+        // Only a different match starts a new auto-show; the first roster of a match often arrives after strategy
+        // time already showed (and the user maybe closed) the overlay. OnMatchEnded resets it too.
+        if (_roster is not null && _roster.MatchId != roster.MatchId)
         {
             _autoShowDone = false;
         }
