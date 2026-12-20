@@ -49,6 +49,13 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
        - At 50% the background is half see-through.
        - Text, badges, win/loss squares and icons always stay fully visible.
        - Opacity never changes whether clicks pass through to the game. That depends only on the show hotkey and the details key (6.4).
+     - **Live preview, Save and Cancel (owner):**
+       - Dragging the Size or Opacity slider changes the overlay instantly, while dragging.
+       - **Save** writes the new values to the settings file.
+       - **Cancel** restores the values the overlay had when the options window opened. So does closing the window with × or Esc, and nothing is written.
+       - **So the change can be seen (Claude's call):** while the options window is open, the overlay panel stays visible next to it. It shows the last match's players, or sample players if there was no match. When the window closes, the overlay goes back to hidden or shown, as it was before.
+       - **The other options** (hotkeys, games to analyze, data source, keys, checkboxes) take effect only on Save; Cancel discards them.
+       - **Plan 2 tests these in the options view-model:** a slider change reaches the overlay at once; Cancel restores the original size and opacity and writes nothing; Save writes them.
    - **Data sources**, in this order (owner):
      1. Steam Web API key. It is used for:
         - finding the players in the owner's own matches (6.1, both Steam calls need it);
