@@ -72,6 +72,11 @@ public sealed class AppRuntime(
             settings.Apply(settings.Current with { Language = UiLanguage.Pick(CultureInfo.CurrentUICulture, l.Languages) });
         }
 
+        if (DebugSwitches.Language is { } debugLanguage)
+        {
+            settings.Apply(settings.Current with { Language = debugLanguage });
+        }
+
         _languageSync = new LanguageSync(settings, l);
         _tray = new TrayIcon(l, ShowOptions, overlay.OnShowHotkey, Quit);
         _overlayWindow = new OverlayWindow(overlay, settings, l);

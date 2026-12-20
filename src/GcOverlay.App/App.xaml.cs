@@ -1,4 +1,5 @@
 using System.Windows;
+using GcOverlay.App.Overlay;
 using GcOverlay.Presentation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -31,8 +32,10 @@ public partial class App : Application
             return;
         }
 
-        _mutex = new Mutex(initiallyOwned: true, MutexName, out _ownsMutex);
-        _showOptions = new EventWaitHandle(false, EventResetMode.AutoReset, ShowOptionsEventName);
+        // A Debug test copy with its own data folder (GCO_DATA_DIR) runs next to the installed copy; Release never does.
+        var instance = DebugSwitches.DataFolder is null ? string.Empty : ".Test";
+        _mutex = new Mutex(initiallyOwned: true, MutexName + instance, out _ownsMutex);
+        _showOptions = new EventWaitHandle(false, EventResetMode.AutoReset, ShowOptionsEventName + instance);
         if (!_ownsMutex)
         {
             _showOptions.Set();

@@ -85,7 +85,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
        - It is the small GSI config file the app puts in Dota's folder (6.1), which makes Dota send live match info to the app.
        - "Installed" means the file is in place. If Dota or the file is missing, the row says so.
        - Reinstall rewrites the file, e.g. after Dota is moved or reinstalled. Dota has to be restarted before it reads the file.
-     - The drop-down is the same size as the Language box.
+     - The drop-down is the size of a standard button (84 × 30 px).
      - **What each choice does (owner: "keep Dotabuff for links"):**
 
        | Choice | Games and numbers come from | Match links open on |
@@ -116,7 +116,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
    - **Look (owner, from the options mockup):**
      - The section buttons on the left all have the same size, with each label on one line ("Data sources" must not wrap), so the left panel is a little wider.
      - Text sits in the exact middle, both vertically and horizontally, of buttons (e.g. Cancel, Save), drop-downs (e.g. the "en" language box) and other text boxes.
-     - The Language drop-down and the "Games to analyze" box have the same width and height as a standard button such as Cancel or Save (84 × 30 px in the mockup). They never stretch across the row. Every other size follows the options mockup.
+     - The "Games to analyze" box has the same width and height as a standard button such as Cancel or Save (84 × 30 px in the mockup). Since v1.1 the Language drop-down is as wide as Cancel + gap + Save (176 px), so native names such as "Español (Latinoamérica)" fit (Claude's call, 2026-12-20; it was 84 px while English was the only language). Neither stretches across the row. Every other size follows the options mockup.
      - **Button sizes (owner):**
        - Change... and Reinstall are exactly the same size as Save and Cancel (84 × 30 px in the mockup).
        - "Check for updates..." is as wide as Cancel + gap + Save together (176 × 30 px in the mockup), so its left edge lines up with Cancel's.

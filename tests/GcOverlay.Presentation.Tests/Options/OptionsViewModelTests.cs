@@ -501,6 +501,8 @@ public class OptionsViewModelTests
             ["English", "Español (Latinoamérica)", "Português (Brasil)", "Русский", "Українська", "简体中文"],
             vm.Languages.Select(x => x.Name));
         Assert.Equal("en", vm.Languages[0].Code);
+        // The language box's style shows each item as text, so an item must read as its name.
+        Assert.Equal("Русский", vm.Languages[3].ToString());
     }
 
     [Fact]

@@ -391,6 +391,9 @@ public static class DebugSwitches
 
     /// <summary>GCO_SAMPLE_CHECKS=1: Options shows sample Check results (works, rejected, no connection).</summary>
     public static bool SampleChecks { get; } = Environment.GetEnvironmentVariable("GCO_SAMPLE_CHECKS") == "1";
+
+    /// <summary>GCO_LANG=ru: start in that language, to check every window in every language.</summary>
+    public static string? Language { get; } = Environment.GetEnvironmentVariable("GCO_LANG") is { Length: > 0 } lang ? lang : null;
 #else
     public static bool Sample => false;
 
@@ -407,6 +410,8 @@ public static class DebugSwitches
     public static bool SampleChecks => false;
 
     public static string? DataFolder => null;
+
+    public static string? Language => null;
 #endif
 
     /// <summary>Saves a window's own rendering to a PNG (Debug checks only; never reads the screen).</summary>
