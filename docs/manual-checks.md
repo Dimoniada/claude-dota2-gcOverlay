@@ -66,6 +66,15 @@ Set Dota to **Borderless window** (Settings → Video → Display mode). Restart
 
 ## 7. Uninstall
 
-- [ ] Settings → Apps → **Dota2 gcOverlay 1.0** → Uninstall. The app closes by itself.
+- [ ] Settings → Apps → **Dota2 gcOverlay 1.1** → Uninstall. The app closes by itself.
 - [ ] It asks whether to delete your settings and logs. **No** keeps `%AppData%\gcOverlay`; **Yes** removes it.
 - [ ] The game data feed file is gone from Dota's `game\dota\cfg\gamestate_integration` folder.
+
+## 8. Version 1.1: upgrade, languages and updates
+
+- [ ] With 1.0 installed and running, run `gcOverlay-Setup-1.1.exe`. It closes 1.0, installs over it, and keeps your keys, options and window positions. **Installed apps** shows **Dota2 gcOverlay 1.1**; there is still only one entry.
+- [ ] "Start with Windows" is as you had it before the upgrade.
+- [ ] Options → General → **Language**: the list reads English, Español (Latinoamérica), Português (Brasil), Русский, Українська, 简体中文. Pick Русский: Options, the overlay and the tray menu switch at once. **Cancel** brings English back everywhere; **Save** keeps Russian after a restart.
+- [ ] In Russian, nothing is cut off in any Options section, the overlay or the games list (hold Ctrl over a player).
+- [ ] Options → Update → **Check for updates...** says "You have the latest version" while 1.1 is the newest release.
+- [ ] The installer wizard is in your Windows language (if it's one of the six).

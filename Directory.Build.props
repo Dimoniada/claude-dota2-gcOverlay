@@ -9,7 +9,7 @@
   <!-- The app's version, set only here (design 7): two numbers wherever a person sees it,
        padded to four only in Windows' file-version fields. -->
   <PropertyGroup>
-    <AppVersion>1.0</AppVersion>
+    <AppVersion>1.1</AppVersion>
     <Version>$(AppVersion)</Version>
     <FileVersion>$(AppVersion).0.0</FileVersion>
     <AssemblyVersion>$(AppVersion).0.0</AssemblyVersion>

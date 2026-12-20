@@ -41,6 +41,8 @@ No Dota Plus or any other subscription is needed.
 
 Open Options from the tray icon (double-click it).
 
+**General:** gcOverlay speaks English, Español (Latinoamérica), Português (Brasil), Русский, Українська and 简体中文. It starts in your Windows language when it has it; you can change it under **Language**, and it switches at once.
+
 **Data sources:** paste your keys and press **Check** next to each one. "✓ Works" in green means it's fine.
 
 | Key | Get it at | What it's for |
@@ -61,6 +63,8 @@ Keys are stored encrypted on your PC and sent only to their own service. Paste t
 - **Games to analyze** (1–50), **Size** and **Opacity**.
 
 ![Overlay options](docs/images/options-overlay.png)
+
+**Update:** with **Autoupdate** on (the default), gcOverlay checks GitHub at start and every 6 hours. A new version is downloaded quietly and installed only when you're not in a match and Options is closed; it then restarts and says "Updated to X". It installs only releases that GitHub marks as unchangeable (immutable) and only if the file's SHA-256 matches the one GitHub publishes. With Autoupdate off, **Check for updates...** offers **Install X** instead. Version 1.0 can only tell you about a new version, so install 1.1 by hand once.
 
 Changes apply at once. **Save** keeps them, together with where you put the windows; **Cancel** undoes everything.
 
