@@ -39,6 +39,19 @@ public class ProbeSessionTests
             return Task.FromResult("{\"teams\":[]}");
         }
 
+        public bool HasKey => true;
+
+        public Task<IReadOnlyList<PlayerSummary>> GetPlayerSummariesAsync(IReadOnlyCollection<ulong> steamIds, CancellationToken ct) =>
+            throw new NotSupportedException();
+
+        public Task<int?> GetSteamLevelAsync(ulong steamId64, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<OwnedGames?> GetOwnedGamesAsync(ulong steamId64, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<int?> GetFriendCountAsync(ulong steamId64, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<RealtimeMatch?> GetRealtimeStatsAsync(ulong serverSteamId, CancellationToken ct) => throw new NotSupportedException();
+
         public static PlayerSummary InGame(string raw = "{\"response\":{}}") =>
             new(OwnId, "You", 3, null, "570", ServerId, raw);
     }

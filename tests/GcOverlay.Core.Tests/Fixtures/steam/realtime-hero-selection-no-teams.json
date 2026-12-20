@@ -1,0 +1,16 @@
+{
+  "match": {
+    "server_steam_id": "90071996842377339",
+    "match_id": "8000000001",
+    "timestamp": 1797760000,
+    "game_time": 0,
+    "game_mode": 0,
+    "league_id": 0,
+    "league_node_id": 0,
+    "game_state": 0,
+    "lobby_type": 0,
+    "start_timestamp": 0,
+    "is_player_draft": false
+  },
+  "delta_frame": true
+}
