@@ -1,0 +1,30 @@
+{
+  "_comment": "UNVERIFIED: written from STRATZ's public GraphQL schema, not captured from a real answer (STRATZ refuses requests without a token). Replace with a real capture during the owner's STRATZ check (Plan 2, Task 17).",
+  "data": {
+    "p0": {
+      "steamAccountId": 1002,
+      "matchCount": 812,
+      "steamAccount": { "name": "Player 2", "isAnonymous": false, "seasonRank": 75 },
+      "matches": [
+        {
+          "id": 8000000201, "didRadiantWin": true, "startDateTime": 1797700000, "durationSeconds": 2400, "lobbyType": "RANKED",
+          "players": [ { "heroId": 53, "isRadiant": true, "isVictory": true, "kills": 10, "deaths": 2, "assists": 8, "goldPerMinute": 700, "imp": 24, "partyId": 555 } ]
+        },
+        {
+          "id": 8000000202, "didRadiantWin": true, "startDateTime": 1797690000, "durationSeconds": 2100, "lobbyType": "UNRANKED",
+          "players": [ { "heroId": 21, "isRadiant": false, "isVictory": false, "kills": 3, "deaths": 7, "assists": 9, "goldPerMinute": 410, "imp": 0, "partyId": null } ]
+        },
+        {
+          "id": 8000000203, "didRadiantWin": false, "startDateTime": 1797680000, "durationSeconds": 1900, "lobbyType": 7,
+          "players": [ { "heroId": 53, "isRadiant": true, "isVictory": false, "kills": 5, "deaths": 5, "assists": 5, "goldPerMinute": 520, "imp": -12, "partyId": null } ]
+        }
+      ]
+    },
+    "p1": {
+      "steamAccountId": 1003,
+      "matchCount": 0,
+      "steamAccount": { "name": "Player 3", "isAnonymous": true, "seasonRank": null },
+      "matches": []
+    }
+  }
+}
