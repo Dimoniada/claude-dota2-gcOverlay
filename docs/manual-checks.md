@@ -1,0 +1,66 @@
+# Manual checks before v1.0
+
+These are the checks only a person at the PC can do: real keys and mouse, a real Dota window, and how things look on screen.
+Everything else is covered by the automated tests (`dotnet test`) and by the silent install/uninstall check.
+
+Build the installer first (or use the one already in `artifacts\installer`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\Data\Work\Vlad\Claude-Dota2-gcOverlay\build\build-release.ps1
+```
+
+Tick each box. If something is off, note what you saw.
+
+## 1. Install
+
+- [ ] Run `artifacts\installer\gcOverlay-Setup-1.0.exe`. SmartScreen warns once (unsigned): **More info → Run anyway**.
+- [ ] No admin (UAC) prompt appears.
+- [ ] The wizard is dark and matches the app's colors.
+- [ ] "Start Dota2 gcOverlay with Windows" is ticked; "Create a desktop shortcut" is not.
+- [ ] After Finish, the app starts: the tray icon appears and the first-run window opens.
+
+## 2. First run and options
+
+- [ ] First-run window: "Dota 2 game data feed" shows **Installed** in green.
+- [ ] Get a **new** Steam Web API key (revoke the one from the probe test first) and paste it in Options → Data sources.
+- [ ] Options: the section buttons, the title and the × line up as in the screenshots; the window keeps its height in every section.
+- [ ] Drag the Size and Opacity sliders: the overlay next to Options changes at once.
+- [ ] **Cancel** puts the overlay back as it was; open Options again and the old values are there.
+- [ ] Change something and **Save**; close and reopen Options: the new values are kept.
+- [ ] Untick "Start with Windows", then Cancel: Windows still starts the app (Settings → Apps → Startup lists it).
+- [ ] Start the app again from the Start menu while it runs: Options opens, no second tray icon.
+
+## 3. Overlay in Dota
+
+Set Dota to **Borderless window** (Settings → Video → Display mode). Restart Dota once after installing.
+
+- [ ] Spectate a live game (Watch → Live) in the draft: the overlay opens with **Shift+Tab** and shows all 10 players; heroes fill in as they are picked.
+- [ ] **Shift+Tab** again, **Esc**, and the **×** each close it.
+- [ ] Shift+Tab does **not** open it while another app (not Dota) is in front.
+- [ ] While it is open with Shift+Tab, drag it by any empty spot; it stays where you drop it next time.
+- [ ] Hold **Ctrl** over a player: the games list opens; release Ctrl and it closes.
+- [ ] While holding Ctrl, click a match link and a Steam / Dotabuff / OpenDota icon: each opens in your browser.
+- [ ] When the overlay opened by itself (after picks), clicks pass through to the game, and Dota never loses focus.
+- [ ] The overlay is as wide as the Options window and has the same rounded corners.
+
+## 4. Your own match
+
+- [ ] With `-condebug` in Dota's launch options: the overlay opens at strategy time with all 10 players; other players' heroes show at about 0:30.
+- [ ] **Without** `-condebug` (remove it, restart Dota): the same happens. This confirms the reconnect-file route.
+- [ ] The overlay hides at 0:00.
+
+## 5. STRATZ (optional)
+
+- [ ] Paste a STRATZ token in Options → Data sources and pick **STRATZ** as the game history data source.
+- [ ] Spectate a game: no "STRATZ unavailable, using OpenDota" notice, and the performance column says "vs same hero and rank".
+
+## 6. Tray
+
+- [ ] The tray icon is the brown GraphCapture-style icon.
+- [ ] Its menu has **Options**, **Show or hide overlay** and **Quit**, and each works.
+
+## 7. Uninstall
+
+- [ ] Settings → Apps → **Dota2 gcOverlay 1.0** → Uninstall. The app closes by itself.
+- [ ] It asks whether to delete your settings and logs. **No** keeps `%AppData%\GcOverlay`; **Yes** removes it.
+- [ ] The game data feed file is gone from Dota's `game\dota\cfg\gamestate_integration` folder.
