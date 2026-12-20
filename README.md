@@ -4,14 +4,16 @@ A small Windows overlay for Dota 2 that shows, for every player in your match, h
 
 ![The overlay](docs/images/overlay.png)
 
+*Sample players, as the overlay shows them while Options is open.*
+
 ## How it works
 
 - In your own match the players appear **right after picks** (strategy time). Valve hides them during picks.
 - While **spectating**, they appear from the first second of the draft.
-- Each player shows: hero, nickname, links to Steam / Dotabuff / OpenDota (a small lock means the profile is hidden there), their last 10 normal games as wins and losses, and two scores:
+- Each player shows: hero, nickname, links to Steam / Dotabuff / OpenDota (a small lock means the profile is hidden there), their last normal games as wins and losses (10 by default, up to 50), and two scores:
   - **booster %**: signs like a very high win rate, playing far above their rank, few matches, a new Steam account.
   - **carried %**: often queues with a likely booster, wins much more with them, plays below their rank.
-- **Hold Ctrl** over a player, or **click** them, to see their games, with links to each match.
+- **Hold Ctrl** over a player, or **click** them, to see their games, with links to each match. A long list scrolls.
 
 ![The games list](docs/images/details-list.png)
 
@@ -39,7 +41,7 @@ No Dota Plus or any other subscription is needed.
 
 ## Set up
 
-Open Options from the tray icon (double-click it).
+Open Options from the tray icon: double-click it, or right-click it and choose **Options**. The tray menu also has **Show or hide overlay** and **Check for updates...**.
 
 **General:** gcOverlay speaks English, Español (Latinoamérica), Português (Brasil), Русский, Українська and 简体中文. It starts in your Windows language when it has it; you can change it under **Language**, and it switches at once.
 
@@ -64,7 +66,7 @@ Keys are stored encrypted on your PC and sent only to their own service. Paste t
 
 ![Overlay options](docs/images/options-overlay.png)
 
-**Update:** with **Autoupdate** on (the default), gcOverlay checks GitHub at start and every 6 hours. A new version is downloaded quietly and installed only when you're not in a match and Options and the welcome window are closed; it then restarts and says "Updated to X". It installs only releases that GitHub marks as unchangeable (immutable) and only if the file's SHA-256 matches the one GitHub publishes. With Autoupdate off, **Check for updates...** offers **Install X** instead. Version 1.0 can only tell you about a new version, so install 1.1 by hand once.
+**Update:** with **Autoupdate** on (the default), gcOverlay checks GitHub at start and every 6 hours. A new version is downloaded quietly and installed only when you're not in a match and Options and the welcome window are closed; it then restarts and says "Updated to X". It installs only releases that GitHub marks as unchangeable (immutable) and only if the file's SHA-256 matches the one GitHub publishes. With Autoupdate off, **Check for updates...** (in Options → Update or the tray menu) offers **Install X** instead. Version 1.0 can only tell you about a new version, so from 1.0 install the latest version by hand once.
 
 Changes apply at once. **Save** keeps them, together with where you put the windows; **Cancel** undoes everything.
 

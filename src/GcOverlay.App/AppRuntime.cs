@@ -113,8 +113,11 @@ public sealed class AppRuntime(
         catch (GsiListenerException e)
         {
             logger.LogError("Game data feed can't start: {Message}", e.Message);
-            _feedPortTaken = settings.Current.GsiPort;
-            overlay.OnFeedPortTaken(settings.Current.GsiPort);
+            if (DebugSwitches.DataFolder is null)
+            {
+                _feedPortTaken = settings.Current.GsiPort;
+                overlay.OnFeedPortTaken(settings.Current.GsiPort);
+            }
         }
 
         _timer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, async (_, _) => await TickAsync(), _ui);
