@@ -112,7 +112,7 @@
   "options.size": "Size",
   "options.opacity": "Opacity",
   "options.steamKey": "Steam Web API key",
-  "options.steamKeyHint": "Get a key",
+  "options.steamKeyHint": "Get or revoke a key",
   "options.stratzToken": "STRATZ token (optional)",
   "options.stratzTokenHint": "Get a token",
   "options.openDotaKey": "OpenDota key (optional)",
@@ -158,5 +158,7 @@
   "firstrun.install": "Install game data feed",
   "firstrun.chooseFolder": "Choose Dota folder...",
   "firstrun.restartDota": "Restart Dota 2 so it reads the feed file.",
-  "firstrun.done": "Done"
+  "firstrun.done": "Done",
+  "keys.safety": "Paste your keys only into gcOverlay from",
+  "keys.officialSite": "github.com/Dimoniada/gcOverlay"
 }

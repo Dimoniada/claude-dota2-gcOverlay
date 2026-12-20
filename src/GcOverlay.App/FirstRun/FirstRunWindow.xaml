@@ -24,6 +24,12 @@
                     <Run Text="{Binding [firstrun.stratzLink], Source={StaticResource L}, Mode=OneWay}" />
                 </Hyperlink>
             </TextBlock>
+            <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap">
+                <Run Text="{Binding [keys.safety], Source={StaticResource L}, Mode=OneWay}" />
+                <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenProjectPageCommand}">
+                    <Run Text="{Binding [keys.officialSite], Source={StaticResource L}, Mode=OneWay}" />
+                </Hyperlink>
+            </TextBlock>
 
             <Grid Style="{StaticResource OptionRow}" Margin="0,14,0,0">
                 <Grid.ColumnDefinitions>

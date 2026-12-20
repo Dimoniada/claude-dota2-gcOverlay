@@ -148,4 +148,8 @@ public static class StringKeys
     public const string FirstRunChooseFolder = "firstrun.chooseFolder";
     public const string FirstRunRestartDota = "firstrun.restartDota";
     public const string FirstRunDone = "firstrun.done";
+
+    // Where keys are safe to paste (design: proving a download is genuine)
+    public const string KeysSafety = "keys.safety";
+    public const string KeysOfficialSite = "keys.officialSite";
 }

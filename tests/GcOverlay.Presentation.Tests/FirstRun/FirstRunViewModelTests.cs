@@ -82,9 +82,12 @@ public class FirstRunViewModelTests
 
         vm.OpenSteamKeyPageCommand.Execute(null);
         vm.OpenStratzPageCommand.Execute(null);
+        vm.OpenProjectPageCommand.Execute(null);
         vm.DoneCommand.Execute(null);
 
-        Assert.Equal(["https://steamcommunity.com/dev/apikey", "https://stratz.com/api"], opened);
+        Assert.Equal([
+            "https://steamcommunity.com/dev/apikey", "https://stratz.com/api", "https://github.com/Dimoniada/gcOverlay"
+        ], opened);
         Assert.Equal(1, closed);
     }
 }

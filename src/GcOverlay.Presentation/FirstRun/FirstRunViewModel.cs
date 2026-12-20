@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GcOverlay.Core;
 using GcOverlay.Core.Gsi;
 using GcOverlay.Core.Localization;
 
@@ -63,6 +64,9 @@ public sealed partial class FirstRunViewModel : ObservableObject
 
     [RelayCommand]
     private void OpenStratzPage() => OpenUrl?.Invoke(StratzPage);
+
+    [RelayCommand]
+    private void OpenProjectPage() => OpenUrl?.Invoke(AppInfo.ProjectUrl);
 
     [RelayCommand]
     private void Done() => RequestClose?.Invoke();

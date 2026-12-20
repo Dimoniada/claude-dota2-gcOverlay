@@ -143,7 +143,9 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 - No server, backend or database of our own. **The app is stateless (owner):** the only files it writes are the settings file and a log file. Each PC calls the public services directly with the user's own keys.
 - **Other UI languages come in v1.1 (owner).** v1.0 prepares the language system but ships English only (section 6.6).
 - **Full auto-update comes later (owner).** v1.0 prepares the update system and implements only the version check (section 6.7).
-- No code signing in v1.0 (Claude's call). An unsigned installer shows a Windows SmartScreen warning the first time it runs.
+- **Code signing in v1.0 (owner, 2026-12-20): Certum Open Source Code Signing, cloud version (SimplySign).** The owner can reuse it for other Windows apps. Signing happens on the owner's PC in `build/build-release.ps1`: it signs `GcOverlay.exe`, and Inno Setup signs the installer and uninstaller (`SignTool`), with a Certum timestamp. Without a certificate the script still builds, unsigned, for testing only.
+- **Proving a download is genuine:** the only official download is GitHub Releases of `Dimoniada/gcOverlay`, with immutable releases on (GitHub shows each file's SHA-256 and signs a proof). Options → Data sources and the first-run window say to paste keys only into gcOverlay from that page; the Steam key link also leads to the page where the key can be revoked.
+- **v1.1 auto-update must check the downloaded installer's signature (same publisher as the running app) and SHA-256 before running it.**
 - The % numbers are **not true probabilities**. Nobody has a list of confirmed boosters to calibrate against. They are suspicion scores that come with their reasons.
 
 ## 4. Anti-goals (would make it a failure even if it "works")

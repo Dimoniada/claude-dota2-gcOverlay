@@ -1,6 +1,7 @@
 <Window x:Class="GcOverlay.App.Options.OptionsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:GcOverlay.Core;assembly=GcOverlay.Core"
         WindowStyle="None" ResizeMode="NoResize" Width="660" SizeToContent="Height" WindowStartupLocation="CenterScreen"
         AllowsTransparency="True" Background="Transparent"
         Icon="/Assets/app.ico" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
@@ -277,6 +278,13 @@
                         <Button Grid.Column="1" Style="{StaticResource StdButton}" VerticalAlignment="Center"
                                 Content="{Binding [options.reinstall], Source={StaticResource L}}" Command="{Binding ReinstallFeedCommand}" />
                     </Grid>
+                    <!-- Where keys are safe to paste (design: proving a download is genuine) -->
+                    <TextBlock Style="{StaticResource RowHint}" Margin="0,10,0,0" TextWrapping="Wrap">
+                        <Run Text="{Binding [keys.safety], Source={StaticResource L}, Mode=OneWay}" />
+                        <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static core:AppInfo.ProjectUrl}">
+                            <Run Text="{Binding [keys.officialSite], Source={StaticResource L}, Mode=OneWay}" />
+                        </Hyperlink>
+                    </TextBlock>
                 </StackPanel>
 
                 <!-- Update -->
