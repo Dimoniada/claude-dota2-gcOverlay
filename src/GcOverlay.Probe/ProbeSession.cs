@@ -1,0 +1,158 @@
+using System.Text.RegularExpressions;
+using GcOverlay.Core.Dota;
+using GcOverlay.Core.Gsi;
+using GcOverlay.Core.Steam;
+
+namespace GcOverlay.Probe;
+
+/// <summary>
+/// Collects everything that might reveal the players of a match: GSI payloads, the owner's Steam summary
+/// (every 5 s), realtime stats for a known game server (every 10 s) and interesting console.log lines.
+/// <see cref="OnGsiPayload"/> may be called from any thread; <see cref="TickAsync"/> is called once per second.
+/// </summary>
+public sealed partial class ProbeSession(
+    ISteamWebApi? steam,
+    ConsoleLogTailer? console,
+    IProbeRecorder recorder,
+    TimeProvider time,
+    string? steamKeyForRedaction)
+{
+    private static readonly TimeSpan SummaryInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan RealtimeInterval = TimeSpan.FromSeconds(10);
+
+    private readonly Lock _gate = new();
+    private readonly HashSet<ulong> _consoleServers = [];
+    private ulong? _ownSteamId;
+    private ulong? _serverId;
+    private DateTimeOffset _nextSummary = DateTimeOffset.MinValue;
+    private DateTimeOffset _nextRealtime = DateTimeOffset.MinValue;
+
+    public void OnGsiPayload(string json)
+    {
+        Record("gsi", json);
+        if (GsiParser.TryParse(json, out var snapshot) && snapshot.OwnSteamId64 is { } own)
+        {
+            lock (_gate)
+            {
+                if (_ownSteamId != own)
+                {
+                    _ownSteamId = own;
+                    _nextSummary = DateTimeOffset.MinValue;
+                }
+            }
+        }
+    }
+
+    public async Task TickAsync(CancellationToken ct)
+    {
+        ReadConsole();
+        await MaybeGetSummaryAsync(ct).ConfigureAwait(false);
+        await MaybeGetRealtimeAsync(ct).ConfigureAwait(false);
+    }
+
+    private void ReadConsole()
+    {
+        if (console is null)
+        {
+            return;
+        }
+
+        foreach (var line in console.ReadNewLines())
+        {
+            if (!InterestingLine().IsMatch(line))
+            {
+                continue;
+            }
+
+            Record("console", line);
+            foreach (Match match in ServerIdText().Matches(line))
+            {
+                if (SteamIds.TryParseBracketed(match.Value, out var serverId) && _consoleServers.Add(serverId))
+                {
+                    SetServer(serverId);
+                }
+            }
+        }
+    }
+
+    private async Task MaybeGetSummaryAsync(CancellationToken ct)
+    {
+        ulong own;
+        lock (_gate)
+        {
+            if (steam is null || _ownSteamId is null || time.GetUtcNow() < _nextSummary)
+            {
+                return;
+            }
+
+            own = _ownSteamId.Value;
+            _nextSummary = time.GetUtcNow() + SummaryInterval;
+        }
+
+        try
+        {
+            var summary = await steam.GetPlayerSummaryAsync(own, ct).ConfigureAwait(false);
+            Record("steam.summary", summary?.RawJson ?? "null");
+            if (summary?.GameServerSteamId is { } serverId)
+            {
+                SetServer(serverId);
+            }
+        }
+        catch (Exception e) when (e is SteamApiException or HttpRequestException)
+        {
+            Record("error", "GetPlayerSummaries: " + e.Message);
+        }
+    }
+
+    private async Task MaybeGetRealtimeAsync(CancellationToken ct)
+    {
+        ulong serverId;
+        lock (_gate)
+        {
+            if (steam is null || _serverId is null || time.GetUtcNow() < _nextRealtime)
+            {
+                return;
+            }
+
+            serverId = _serverId.Value;
+            _nextRealtime = time.GetUtcNow() + RealtimeInterval;
+        }
+
+        try
+        {
+            Record("steam.realtime", await steam.GetRealtimeStatsRawAsync(serverId, ct).ConfigureAwait(false));
+        }
+        catch (Exception e) when (e is SteamApiException or HttpRequestException)
+        {
+            Record("error", "GetRealtimeStats: " + e.Message);
+        }
+    }
+
+    private void SetServer(ulong serverId)
+    {
+        lock (_gate)
+        {
+            if (_serverId != serverId)
+            {
+                _serverId = serverId;
+                _nextRealtime = DateTimeOffset.MinValue;
+            }
+        }
+    }
+
+    private void Record(string source, string payload)
+    {
+        if (!string.IsNullOrEmpty(steamKeyForRedaction))
+        {
+            payload = payload.Replace(steamKeyForRedaction, "***", StringComparison.Ordinal);
+        }
+
+        recorder.Record(source, payload);
+    }
+
+    [GeneratedRegex(@"\[A:1:\d+:\d+\]|lobby|server|steamid", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex InterestingLine();
+
+    [GeneratedRegex(@"\[A:1:\d+:\d+\]", RegexOptions.CultureInvariant)]
+    private static partial Regex ServerIdText();
+}
