@@ -5,13 +5,13 @@ using Microsoft.Extensions.Logging;
 namespace GcOverlay.Core.Logging;
 
 /// <summary>
-/// A rolling, size-capped log file (design 6.5): <c>gcoverlay.log</c>, then <c>gcoverlay.1.log</c> … up to
+/// A rolling, size-capped log file (design 6.5): <c>gcOverlay.log</c>, then <c>gcOverlay.1.log</c> … up to
 /// <paramref name="maxFiles"/> files. Every current secret (API keys) is replaced with *** before a line is written.
 /// </summary>
 public sealed class FileLoggerProvider(string folder, long maxBytes, int maxFiles, Func<IEnumerable<string>> secrets, LogLevel minLevel = LogLevel.Information)
     : ILoggerProvider
 {
-    private const string BaseName = "gcoverlay";
+    private const string BaseName = "gcOverlay";
     private readonly Lock _gate = new();
 
     private LogLevel MinLevel => minLevel;

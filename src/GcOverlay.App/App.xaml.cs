@@ -11,8 +11,8 @@ namespace GcOverlay.App;
 /// </summary>
 public partial class App : Application
 {
-    private const string MutexName = "GcOverlay.SingleInstance";
-    private const string ShowOptionsEventName = "GcOverlay.ShowOptions";
+    private const string MutexName = "gcOverlay.SingleInstance";
+    private const string ShowOptionsEventName = "gcOverlay.ShowOptions";
 
     private Mutex? _mutex;
     private bool _ownsMutex;

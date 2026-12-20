@@ -1,7 +1,7 @@
 # Dota 2 booster overlay: design
 
 Date: 2026-12-20
-Working name: Dota2 gcOverlay (from the project folder; rename any time)
+Name: Dota2 gcOverlay. Wherever the name appears on its own (exe, folders, registry, installer, uninstaller, web requests) it is written **gcOverlay**, with a small "g" (owner, 2026-12-20). Only C# code names (`GcOverlay.Core` …) keep the capital, per .NET naming rules.
 Release repository (to be created by the owner after testing, for v1.0): https://github.com/Dimoniada/gcOverlay
 Status: approved by the owner on 2026-12-20, with their changes included
 
@@ -143,7 +143,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 - No server, backend or database of our own. **The app is stateless (owner):** the only files it writes are the settings file and a log file. Each PC calls the public services directly with the user's own keys.
 - **Other UI languages come in v1.1 (owner).** v1.0 prepares the language system but ships English only (section 6.6).
 - **Full auto-update comes later (owner).** v1.0 prepares the update system and implements only the version check (section 6.7).
-- **Code signing in v1.0 (owner, 2026-12-20): Certum Open Source Code Signing, cloud version (SimplySign).** The owner can reuse it for other Windows apps. Signing happens on the owner's PC in `build/build-release.ps1`: it signs `GcOverlay.exe`, and Inno Setup signs the installer and uninstaller (`SignTool`), with a Certum timestamp. Without a certificate the script still builds, unsigned, for testing only.
+- **Code signing in v1.0 (owner, 2026-12-20): Certum Open Source Code Signing, cloud version (SimplySign).** The owner can reuse it for other Windows apps. Signing happens on the owner's PC in `build/build-release.ps1`: it signs `gcOverlay.exe`, and Inno Setup signs the installer and uninstaller (`SignTool`), with a Certum timestamp. Without a certificate the script still builds, unsigned, for testing only.
 - **Proving a download is genuine:** the only official download is GitHub Releases of `Dimoniada/gcOverlay`, with immutable releases on (GitHub shows each file's SHA-256 and signs a proof). Options → Data sources and the first-run window say to paste keys only into gcOverlay from that page; the Steam key link also leads to the page where the key can be revoked.
 - **v1.1 auto-update must check the downloaded installer's signature (same publisher as the running app) and SHA-256 before running it.**
 - The % numbers are **not true probabilities**. Nobody has a list of confirmed boosters to calibrate against. They are suspicion scores that come with their reasons.
@@ -414,4 +414,4 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 ## 12. Still open
 
 - **Player source in the owner's own matches:** decided by the probe (6.1).
-- **App name:** working name until the owner picks one.
+- **App name:** gcOverlay, small "g" everywhere users or Windows see it (owner, 2026-12-20).

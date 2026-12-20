@@ -24,7 +24,7 @@ public class GitHubUpdateServiceTests
 
         Assert.Equal(UpdateStatus.NoReleases, check.Status);
         Assert.Equal(LatestUrl, handler.Urls.Single());
-        Assert.StartsWith("GcOverlay/", handler.Requests.Single().Headers.UserAgent.ToString());
+        Assert.StartsWith("gcOverlay/", handler.Requests.Single().Headers.UserAgent.ToString());
     }
 
     [Fact]

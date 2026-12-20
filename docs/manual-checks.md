@@ -63,5 +63,5 @@ Set Dota to **Borderless window** (Settings → Video → Display mode). Restart
 ## 7. Uninstall
 
 - [ ] Settings → Apps → **Dota2 gcOverlay 1.0** → Uninstall. The app closes by itself.
-- [ ] It asks whether to delete your settings and logs. **No** keeps `%AppData%\GcOverlay`; **Yes** removes it.
+- [ ] It asks whether to delete your settings and logs. **No** keeps `%AppData%\gcOverlay`; **Yes** removes it.
 - [ ] The game data feed file is gone from Dota's `game\dota\cfg\gamestate_integration` folder.

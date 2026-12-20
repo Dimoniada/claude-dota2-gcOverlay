@@ -38,7 +38,7 @@ public sealed class RegistryStartupRegistration(string valueName, string exePath
 /// <summary>Where the app keeps its files (design 6.5).</summary>
 public static class AppPaths
 {
-    public const string AppFolderName = "GcOverlay";
+    public const string AppFolderName = "gcOverlay";
 
     public static string SettingsFile { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppFolderName, "settings.json");

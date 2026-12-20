@@ -47,7 +47,7 @@ public static class Composition
         services.AddSingleton(sp => new SettingsStore(AppPaths.SettingsFile, sp.GetRequiredService<ISecretProtector>(), sp.GetRequiredService<ILogger<SettingsStore>>()));
         services.AddSingleton(sp => settingsForSecrets = new SettingsService(sp.GetRequiredService<SettingsStore>()));
         services.AddSingleton<ISettingsService>(sp => sp.GetRequiredService<SettingsService>());
-        services.AddSingleton<IStartupRegistration>(_ => new RegistryStartupRegistration("GcOverlay", Environment.ProcessPath ?? Path.Combine(AppPaths.AppFolder, "GcOverlay.exe")));
+        services.AddSingleton<IStartupRegistration>(_ => new RegistryStartupRegistration(AppPaths.AppFolderName, Environment.ProcessPath ?? Path.Combine(AppPaths.AppFolder, "gcOverlay.exe")));
         services.AddSingleton<ILocalizer>(sp => new JsonLocalizer(
             Path.Combine(AppPaths.AppFolder, "Strings"), sp.GetRequiredService<ISettingsService>().Current.Language, sp.GetRequiredService<ILogger<JsonLocalizer>>()));
 

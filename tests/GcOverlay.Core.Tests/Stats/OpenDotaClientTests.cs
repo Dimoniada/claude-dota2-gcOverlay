@@ -274,6 +274,6 @@ public class OpenDotaClientTests
 
         await NewClient(handler).GetPeersAsync(1002u, 10, Ct);
 
-        Assert.StartsWith("GcOverlay/", handler.Requests.Single().Headers.UserAgent.ToString());
+        Assert.StartsWith("gcOverlay/", handler.Requests.Single().Headers.UserAgent.ToString());
     }
 }

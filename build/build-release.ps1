@@ -57,15 +57,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
 
     # The copy-to-output files must sit next to the exe.
-    foreach ($file in 'GcOverlay.exe', 'score-weights.json', 'Strings\en.json', 'support\support-link-ing.txt', 'support\support-link-wise.txt', 'support\support-qr-ing.jpg') {
+    foreach ($file in 'gcOverlay.exe', 'score-weights.json', 'Strings\en.json', 'support\support-link-ing.txt', 'support\support-link-wise.txt', 'support\support-qr-ing.jpg') {
         if (-not (Test-Path (Join-Path $app $file))) { throw "Published app is missing $file." }
     }
 
-    $exe = Join-Path $app 'GcOverlay.exe'
+    $exe = Join-Path $app 'gcOverlay.exe'
     if ($sign) {
         Write-Host '3/5 Signing the app...'
         & $signTool sign /sha1 $CertThumbprint /fd sha256 /tr $TimestampUrl /td sha256 /d $product $exe
-        if ($LASTEXITCODE -ne 0) { throw 'Signing GcOverlay.exe failed.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Signing gcOverlay.exe failed.' }
         Assert-SignedBy $exe $CertThumbprint
     }
     else {

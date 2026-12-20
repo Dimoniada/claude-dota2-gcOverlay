@@ -11,7 +11,7 @@ public static class AppInfo
         .Split('+')[0];
 
     /// <summary>The User-Agent sent to outside services.</summary>
-    public static string UserAgent { get; } = $"GcOverlay/{Version}";
+    public static string UserAgent { get; } = $"gcOverlay/{Version}";
 
     /// <summary>The only official home and download page (design: proving a download is genuine).</summary>
     public const string ProjectUrl = "https://github.com/Dimoniada/gcOverlay";

@@ -7,10 +7,10 @@
 #endif
 
 #define APP_ID "{{6F2B8D41-3C7A-4E59-9B1D-2A8E5C7F0D34}"  ;(note, the beginning is '{{' to escape single '{')
-#define APP_NAME "GcOverlay"
+#define APP_NAME "gcOverlay"
 #define APP_INFO "Dota2 gcOverlay"
-#define APP_EXE "GcOverlay.exe"
-#define APP_MUTEX "GcOverlay.SingleInstance"
+#define APP_EXE "gcOverlay.exe"
+#define APP_MUTEX "gcOverlay.SingleInstance"
 #define APP_INSTALLER_NAME ("gcOverlay-Setup-" + AppVersion)
 #define APP_UNINSTALLER_NAME ("Uninstaller_" + APP_NAME)
 #define PUBLISHER "Dimoniada"
@@ -18,8 +18,8 @@
 #define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 #define HKCU_UNINSTALLER ("Software\Microsoft\Windows\CurrentVersion\Uninstall\" + APP_ID + "_is1")
 #define SOURCE_DIR "..\artifacts\app"
-#define SETTINGS_DIR "{userappdata}\GcOverlay"
-#define LOGS_DIR "{localappdata}\GcOverlay"
+#define SETTINGS_DIR "{userappdata}\gcOverlay"
+#define LOGS_DIR "{localappdata}\gcOverlay"
 
 ;------------------------------------------------------------------------------
 ;   Setup parameters
@@ -38,7 +38,7 @@ AppCopyright={#PUBLISHER}
 AppPublisherURL={#URL}
 AppSupportURL={#URL}
 AppUpdatesURL={#URL}/releases
-; Per user, no admin rights: installs into %LocalAppData%\Programs\GcOverlay
+; Per user, no admin rights: installs into %LocalAppData%\Programs\gcOverlay
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\{#APP_NAME}
 DisableProgramGroupPage=yes

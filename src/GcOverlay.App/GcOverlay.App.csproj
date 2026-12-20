@@ -5,7 +5,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>GcOverlay</AssemblyName>
+    <AssemblyName>gcOverlay</AssemblyName>
     <RootNamespace>GcOverlay.App</RootNamespace>
     <Product>Dota2 gcOverlay</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>

@@ -43,7 +43,7 @@ public class FileLoggerProviderTests : IDisposable
         }
 
         Assert.Equal(
-            ["gcoverlay.1.log", "gcoverlay.2.log", "gcoverlay.log"],
+            ["gcOverlay.1.log", "gcOverlay.2.log", "gcOverlay.log"],
             Directory.GetFiles(_temp.Path).Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
