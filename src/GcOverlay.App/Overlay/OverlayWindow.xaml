@@ -55,8 +55,8 @@
             <Border Tag="Row" Background="{StaticResource RowBrush}" CornerRadius="5" Margin="0,0,0,4" Padding="8,5">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="RankColumn" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="RowLeft" />
+                        <ColumnDefinition Width="*" MinWidth="64" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
@@ -91,10 +91,12 @@
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                             </ItemsControl>
-                            <Border Background="{StaticResource PartyBrush}" CornerRadius="3" Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Center"
-                                    ToolTip="{Binding PartyTooltip}" Visibility="{Binding PartyText, Converter={StaticResource VisibleWhen}}">
-                                <TextBlock Text="{Binding PartyText}" Foreground="#a9c6f0" FontSize="10" />
-                            </Border>
+                            <Canvas Width="0" Height="16" VerticalAlignment="Center">
+                                <Border Canvas.Left="6" Canvas.Top="1" Background="{StaticResource PartyBrush}" CornerRadius="3" Padding="5,0"
+                                        ToolTip="{Binding PartyTooltip}" Visibility="{Binding PartyText, Converter={StaticResource VisibleWhen}}">
+                                    <TextBlock Text="{Binding PartyText}" Foreground="#a9c6f0" FontSize="10" />
+                                </Border>
+                            </Canvas>
                         </StackPanel>
                         <Grid Margin="0,4,0,0">
                             <StackPanel Orientation="Horizontal" Visibility="{Binding RecordText, Converter={StaticResource VisibleWhen}}">
@@ -118,11 +120,11 @@
                                 <TextBlock Text="{Binding [row.loadingGames], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}"
                                            FontSize="11" Margin="5,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource WarnBrush}" FontSize="11" TextWrapping="Wrap"
+                            <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource WarnBrush}" FontSize="11" TextWrapping="Wrap" MaxWidth="180" HorizontalAlignment="Left"
                                        Visibility="{Binding ErrorText, Converter={StaticResource VisibleWhen}}" />
                         </Grid>
                     </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Background="Transparent" ToolTip="{Binding RankTooltip}"
+                    <StackPanel Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Background="Transparent" ToolTip="{Binding RankTooltip}"
                                 Visibility="{Binding ShowRank, Converter={StaticResource BoolToVisibility}}">
                         <local:RankMedal Width="28" Height="28" Margin="0,-2,0,-2" HorizontalAlignment="Center" RankTier="{Binding RankTier}" LeaderboardPlace="{Binding LeaderboardPlace}" />
                         <TextBlock Text="{Binding MmrText}" Foreground="{StaticResource MutedBrush}" FontSize="10" HorizontalAlignment="Center" Margin="0,-1,0,-2" />
