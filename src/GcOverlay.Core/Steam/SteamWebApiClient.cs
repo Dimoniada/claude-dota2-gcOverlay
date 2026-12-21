@@ -108,7 +108,8 @@ public sealed partial class SteamWebApiClient(HttpClient http, Func<string?> api
     private static PlayerSummary ToSummary(JsonElement p, ulong id) => new(
         SteamId64: id,
         CommunityVisibilityState: JsonRead.Child(p, "communityvisibilitystate") is { ValueKind: JsonValueKind.Number } vis && vis.TryGetInt32(out var v) ? v : 0,
-        TimeCreated: JsonRead.Child(p, "timecreated") is { ValueKind: JsonValueKind.Number } created && created.TryGetInt64(out var t) ? t : null);
+        TimeCreated: JsonRead.Child(p, "timecreated") is { ValueKind: JsonValueKind.Number } created && created.TryGetInt64(out var t) ? t : null,
+        PersonaName: JsonRead.String(p, "personaname"));
 
     private static ulong? ParseIdString(JsonElement element, string name) =>
         ulong.TryParse(JsonRead.String(element, name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n != 0 ? n : null;

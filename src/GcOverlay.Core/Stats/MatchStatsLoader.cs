@@ -246,7 +246,8 @@ public sealed class MatchStatsLoader
                 var facts = new SteamFacts(
                     summary?.CommunityVisibilityState == 3,
                     summary?.TimeCreated is { } created ? DateTimeOffset.FromUnixTimeSeconds(created) : null,
-                    null, null, null, null);
+                    null, null, null, null,
+                    summary?.PersonaName);
                 var complete = true;
                 await gate.WaitAsync(_ct).ConfigureAwait(false);
                 try

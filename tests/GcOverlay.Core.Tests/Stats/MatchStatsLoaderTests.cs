@@ -405,4 +405,15 @@ public class MatchStatsLoaderTests
         Assert.All(Ids, id => Assert.NotNull(_progress.Last(id)!.Booster));
         Assert.Null(_progress.Last(1002u)!.Steam);
     }
+
+    [Fact]
+    public async Task Steam_facts_carry_the_current_steam_name()
+    {
+        _steam.Summaries[SteamIds.FromAccountId(1003u)] = new PlayerSummary(SteamIds.FromAccountId(1003u), 3, null, "Давиче");
+
+        await Load();
+
+        Assert.Equal("Давиче", _progress.Last(1003u)!.Steam!.Name);
+        Assert.Null(_progress.Last(1004u)!.Steam!.Name);
+    }
 }

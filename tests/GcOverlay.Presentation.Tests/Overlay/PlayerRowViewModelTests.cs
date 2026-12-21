@@ -363,4 +363,29 @@ public class PlayerRowViewModelTests
         Assert.Null(row.PartyText);
         Assert.Null(row.PartyTooltip);
     }
+
+    [Fact]
+    public void Current_steam_name_replaces_the_feeds_name_and_stays()
+    {
+        var row = Row();
+        Assert.Equal("P1002", row.Nickname);
+
+        row.Update(Stats(1002u, history: History(1002u, []), steam: new SteamFacts(true, null, null, null, null, null, "Давиче")), HistorySite.Dotabuff, Names);
+        Assert.Equal("Давиче", row.Nickname);
+
+        row.UpdatePlayer(Player(hero: 8));
+        Assert.Equal("Давиче", row.Nickname);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public void Without_a_steam_name_the_feeds_name_stays(string? steamName)
+    {
+        var row = Row();
+
+        row.Update(Stats(1002u, history: History(1002u, []), steam: new SteamFacts(true, null, null, null, null, null, steamName)), HistorySite.Dotabuff, Names);
+
+        Assert.Equal("P1002", row.Nickname);
+    }
 }

@@ -144,6 +144,8 @@ public class SteamWebApiClientTests
         Assert.Equal(1500000000L, summaries[0].TimeCreated);
         Assert.Equal(1, summaries[1].CommunityVisibilityState);
         Assert.Null(summaries[1].TimeCreated);
+        Assert.Equal("Player 1", summaries[0].PersonaName);
+        Assert.Equal("Player 2", summaries[1].PersonaName);
     }
 
     [Fact]

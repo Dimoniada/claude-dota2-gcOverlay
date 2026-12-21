@@ -16,6 +16,8 @@ public sealed partial class PlayerRowViewModel : ObservableObject
     private readonly HeroCatalog _heroes;
     private readonly ILocalizer _l;
     private readonly TimeProvider _time;
+    private string _feedName = string.Empty;
+    private string? _steamName;
     private PlayerStats? _stats;
 
     public PlayerRowViewModel(RosterPlayer player, HeroCatalog heroes, ILocalizer l, TimeProvider time)
@@ -25,6 +27,7 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         _time = time;
         AccountId = player.AccountId;
         IsOwn = player.IsOwn;
+        _feedName = player.Name;
         Nickname = player.Name;
         Team = player.Team;
         Slot = player.Slot;
@@ -125,7 +128,8 @@ public sealed partial class PlayerRowViewModel : ObservableObject
 
     public void UpdatePlayer(RosterPlayer player)
     {
-        Nickname = player.Name;
+        _feedName = player.Name;
+        Nickname = _steamName ?? _feedName;
         Team = player.Team;
         Slot = player.Slot;
         HeroPending = player.HeroId is null;
@@ -143,6 +147,12 @@ public sealed partial class PlayerRowViewModel : ObservableObject
 
     public void Update(PlayerStats stats, HistorySite site, IReadOnlyDictionary<uint, string> names)
     {
+        if (stats.Steam?.Name is { } steamName && !string.IsNullOrWhiteSpace(steamName))
+        {
+            _steamName = steamName;
+            Nickname = steamName;
+        }
+
         _stats = stats;
         var history = stats.History;
         var gaveUp = stats is { Stage: LoadStage.Failed, RetryAt: null };
