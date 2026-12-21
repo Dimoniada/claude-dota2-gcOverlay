@@ -106,6 +106,7 @@
   "notice.feedPortTaken": "端口 {0} 被其他程序或 Windows 占用：关闭该程序并重启 gcOverlay，或重启 Windows",
   "notice.waitingForPlayers": "选完英雄后立即显示玩家",
   "notice.customGameNoPlayers": "活动和自定义游戏不提供玩家列表",
+  "notice.spectatingNoSteamKey": "没有 Steam 密钥时，部分名称可能与 Dota 记分板不同",
 
   "overlay.close": "关闭",
   "overlay.sampleBanner": "仅为示例：不是真实比赛",
@@ -187,7 +188,7 @@
 
   "firstrun.title": "欢迎使用 Dota2 gcOverlay",
   "firstrun.borderless": "将 Dota 2 设为无边框窗口：设置 → 视频 → 显示模式",
-  "firstrun.keys": "Steam Web API 密钥让覆盖层能找到你比赛中的玩家并检查隐藏的资料。STRATZ 令牌（可选）会将玩家与同英雄同段位的其他玩家比较。两者都可以稍后在选项中添加。",
+  "firstrun.keys": "Steam Web API 密钥让覆盖层能找到你比赛中的玩家、显示他们当前的 Steam 名称并检查隐藏的资料。STRATZ 令牌（可选）会将玩家与同英雄同段位的其他玩家比较。两者都可以稍后在选项中添加。",
   "firstrun.steamKeyLink": "获取 Steam Web API 密钥",
   "firstrun.stratzLink": "获取 STRATZ 令牌",
   "firstrun.install": "安装游戏数据接口",

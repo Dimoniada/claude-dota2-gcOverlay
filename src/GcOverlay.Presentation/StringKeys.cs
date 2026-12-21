@@ -61,6 +61,7 @@ public static class StringKeys
     public const string NoticeFeedPortTaken = "notice.feedPortTaken";
     public const string NoticeWaitingForPlayers = "notice.waitingForPlayers";
     public const string NoticeCustomGameNoPlayers = "notice.customGameNoPlayers";
+    public const string NoticeSpectatingNoSteamKey = "notice.spectatingNoSteamKey";
 
     public const string OptionsTitle = "options.title";
     public const string OptionsCheck = "options.check";

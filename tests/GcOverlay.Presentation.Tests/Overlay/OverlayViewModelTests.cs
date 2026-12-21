@@ -421,7 +421,7 @@ public class OverlayViewModelTests
     [Fact]
     public void One_player_from_opendota_does_not_say_stratz_is_unavailable()
     {
-        _settings.Apply(_settings.Current with { HistorySite = HistorySite.Stratz, StratzToken = "token" });
+        _settings.Apply(_settings.Current with { HistorySite = HistorySite.Stratz, StratzToken = "token", SteamApiKey = "K" });
         _vm.OnRoster(SpectatorRoster());
 
         _vm.OnStats(Stats(2002u, history: History(2002u, [], provider: HistoryProvider.Stratz)));
@@ -648,5 +648,33 @@ public class OverlayViewModelTests
 
         Assert.Equal(2, tagged.Count);
         Assert.All(tagged, r => Assert.Equal("party 1", r.PartyText));
+    }
+
+    [Fact]
+    public void Spectating_without_a_steam_key_says_names_may_differ()
+    {
+        _vm.OnRoster(SpectatorRoster());
+
+        Assert.Equal("Without a Steam key, some names may differ from Dota's scoreboard", _vm.Notice);
+    }
+
+    [Fact]
+    public void Spectating_with_a_steam_key_needs_no_name_notice()
+    {
+        _settings.Apply(_settings.Current with { SteamApiKey = "K" });
+
+        _vm.OnRoster(SpectatorRoster());
+
+        Assert.Null(_vm.Notice);
+    }
+
+    [Fact]
+    public void Adding_a_steam_key_while_spectating_clears_the_name_notice()
+    {
+        _vm.OnRoster(SpectatorRoster());
+
+        _settings.Apply(_settings.Current with { SteamApiKey = "K" });
+
+        Assert.Null(_vm.Notice);
     }
 }

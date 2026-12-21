@@ -436,6 +436,7 @@ public sealed partial class OverlayViewModel : ObservableObject
             _ when daily is not null => _l.Get(StringKeys.NoticeDailyLimit, daily.ErrorSource ?? string.Empty),
             _ when stratzExpected && fellBack.Any(h => h.FallbackAfterLimit) => _l.Get(StringKeys.NoticeStratzLimited),
             _ when stratzExpected && stratzDown => _l.Get(StringKeys.NoticeStratzFallback),
+            _ when _roster is { IsSpectating: true } && current.SteamApiKey.Length == 0 => _l.Get(StringKeys.NoticeSpectatingNoSteamKey),
             TrackerStatus.WaitingForPlayers when _rows.Count == 0 => _l.Get(StringKeys.NoticeWaitingForPlayers),
             TrackerStatus.CustomGameNoPlayers when _rows.Count == 0 => _l.Get(StringKeys.NoticeCustomGameNoPlayers),
             _ => null,

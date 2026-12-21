@@ -52,7 +52,7 @@ Open Options from the tray icon: double-click it, or right-click it and choose *
 
 | Key | Get it at | What it's for |
 |---|---|---|
-| Steam Web API key | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name, e.g. `gcOverlay`) | Finding the players in your own matches; Steam profile facts |
+| Steam Web API key | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name, e.g. `gcOverlay`) | Finding the players in your own matches; Steam profile facts; players' current Steam names (without it, some names may differ from Dota's scoreboard) |
 | STRATZ token (optional) | [stratz.com/api](https://stratz.com/api) | Comparing players at the same rank; Trophy level, leaderboard place, smurf flag |
 | OpenDota key (optional) | [opendota.com/api-keys](https://www.opendota.com/api-keys) | More OpenDota calls than the free limit |
 

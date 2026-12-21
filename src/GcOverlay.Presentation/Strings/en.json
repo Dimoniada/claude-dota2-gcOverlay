@@ -106,6 +106,7 @@
   "notice.feedPortTaken": "Port {0} is blocked by another program or by Windows: close that program and restart gcOverlay, or restart Windows",
   "notice.waitingForPlayers": "Players appear right after picks",
   "notice.customGameNoPlayers": "Event and custom games don't share their player list",
+  "notice.spectatingNoSteamKey": "Without a Steam key, some names may differ from Dota's scoreboard",
 
   "overlay.close": "Close",
   "overlay.sampleBanner": "EXAMPLE ONLY: sample players, not a real match",
@@ -187,7 +188,7 @@
 
   "firstrun.title": "Welcome to Dota2 gcOverlay",
   "firstrun.borderless": "Set Dota 2 to Borderless Window: Settings → Video → Display mode",
-  "firstrun.keys": "A Steam Web API key lets the overlay find the players in your own matches and check hidden profiles. A STRATZ token (optional) compares players with others on the same hero at the same rank. You can add both later in Options.",
+  "firstrun.keys": "A Steam Web API key lets the overlay find the players in your own matches, show their current Steam names and check hidden profiles. A STRATZ token (optional) compares players with others on the same hero at the same rank. You can add both later in Options.",
   "firstrun.steamKeyLink": "Get a Steam Web API key",
   "firstrun.stratzLink": "Get a STRATZ token",
   "firstrun.install": "Install game data feed",
