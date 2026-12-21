@@ -10,10 +10,11 @@ A small Windows overlay for Dota 2 that shows, for every player in your match, h
 
 - In your own match the players appear **right after picks** (strategy time). Valve hides them during picks.
 - While **spectating**, they appear from the first second of the draft.
-- Each player shows: hero, nickname, links to Steam / Dotabuff / OpenDota (a small lock means the profile is hidden there), their last normal games as wins and losses (10 by default, up to 50), and two scores:
+- Each player card shows: hero, nickname, links to Steam / Dotabuff / OpenDota (a small lock means the profile is hidden there), the official **rank medal** with the estimated MMR ("~3620 mmr", or the leaderboard place "№1240" for Immortals), their last normal games as squares (filled = win, hollow = loss; 10 by default, up to 50; hover for the details), and two scores:
   - **booster %**: signs like a very high win rate, playing far above their rank, few matches, a new Steam account.
   - **carried %**: often queues with a likely booster, wins much more with them, plays below their rank.
-- **Hold Ctrl** over a player, or **click** them, to see their games, with links to each match. A long list scrolls.
+- **Hold Ctrl** over a player, or **click** them, to see their last games, with links to each match. A long list scrolls. With a STRATZ token it also shows the player's **Trophy level**.
+- Long nicknames are cut with "…"; hover them for the full text.
 
 ![The games list](docs/images/details-list.png)
 
@@ -26,7 +27,7 @@ The scores are hints, not proof. Each one lists its reasons.
 - Windows 10 or 11, 64-bit.
 - Dota 2 in **Borderless Window** mode: Settings → Video → Display mode.
 - A free **Steam Web API key**, for your own matches. Your Steam account must have spent at least $5 in the store.
-- Optional: a free **STRATZ token**. With it, players are compared with others on the same hero **at the same rank**; without it, only on the same hero.
+- Optional: a free **STRATZ token**. With it, players are compared with others on the same hero **at the same rank** (without it, only on the same hero), and you also get the Trophy level, the leaderboard place and STRATZ's smurf flag.
 - Optional: an **OpenDota key**, only if you hit OpenDota's free limit (3,000 calls a day).
 
 No Dota Plus or any other subscription is needed.
@@ -50,7 +51,7 @@ Open Options from the tray icon: double-click it, or right-click it and choose *
 | Key | Get it at | What it's for |
 |---|---|---|
 | Steam Web API key | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name, e.g. `gcOverlay`) | Finding the players in your own matches; Steam profile facts |
-| STRATZ token (optional) | [stratz.com/api](https://stratz.com/api) | Comparing players with others at the same rank |
+| STRATZ token (optional) | [stratz.com/api](https://stratz.com/api) | Comparing players at the same rank; Trophy level, leaderboard place, smurf flag |
 | OpenDota key (optional) | [opendota.com/api-keys](https://www.opendota.com/api-keys) | More OpenDota calls than the free limit |
 
 ![Data sources](docs/images/options-data-sources.png)
