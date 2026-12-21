@@ -57,5 +57,5 @@ Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Format-List Subject, Thumb
 powershell -ExecutionPolicy Bypass -File build\build-release.ps1 -CertThumbprint <thumbprint>
 ```
 
-How signing joins the GitHub workflow (signing on this PC, or in the workflow with SimplySign) is decided in 1.x.
+Decided (2026-12-21): signing happens on this PC, never on GitHub (option A). The steps come with the first signed release; see `docs/superpowers/plans/2026-12-21-plan-4-signed-releases.md`.
 A signed file shows "Open Source Developer, …" under right-click → Properties → Digital Signatures.
