@@ -2,7 +2,7 @@
 
 A small Windows overlay for Dota 2 that shows, for every player in your match, how their recent games went, and how likely they are to be a **booster** or **carried by a booster**.
 
-Author: **Vladyslav Dubov** ([Dimoniada](https://github.com/Dimoniada))
+Author: **Vladyslav Dubov**
 
 ![The overlay](docs/images/overlay.png)
 
