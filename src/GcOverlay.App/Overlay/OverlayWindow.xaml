@@ -126,7 +126,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <TextBlock Text="{Binding RecordText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="3,0,0,0" VerticalAlignment="Center"
-                                           MaxWidth="132" TextTrimming="CharacterEllipsis" />
+                                           MaxWidth="132" TextTrimming="CharacterEllipsis" ToolTip="{Binding RecordTooltip}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Visibility="{Binding IsLoadingGames, Converter={StaticResource BoolToVisibility}}">
                                 <local:Spinner VerticalAlignment="Center" />
