@@ -382,7 +382,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         HeaderLoading = others.Count > 0 && done < others.Count;
         HeaderText = HeaderLoading
             ? _l.Get(StringKeys.HeaderLoadingPlayers, done, others.Count)
-            : _l.Get(StringKeys.HeaderLastGames, _settings.Current.GamesToAnalyze);
+            : string.Empty;
     }
 
     private void UpdateNotice()

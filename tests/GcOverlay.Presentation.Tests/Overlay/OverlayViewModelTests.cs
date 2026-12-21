@@ -322,7 +322,7 @@ public class OverlayViewModelTests
     }
 
     [Fact]
-    public void Header_shows_loading_count_then_last_games()
+    public void Header_shows_loading_count_then_nothing()
     {
         _vm.OnRoster(OwnRoster());
         Assert.True(_vm.HeaderLoading);
@@ -337,7 +337,7 @@ public class OverlayViewModelTests
         }
 
         Assert.False(_vm.HeaderLoading);
-        Assert.Equal("Last 10 games", _vm.HeaderText);
+        Assert.Equal(string.Empty, _vm.HeaderText);
     }
 
     [Fact]
@@ -624,7 +624,7 @@ public class OverlayViewModelTests
 
         Assert.Equal("Ваша команда", vm.LeftTitle);
         Assert.Equal("Противники", vm.RightTitle);
-        Assert.Equal("Последние 10 игр", vm.HeaderText);
+        Assert.Equal("Последние 2 игры", vm.RightRows.Single().LastGamesText);
         Assert.Equal("Герой появится около 0:30", vm.RightRows.Single().HeroText);
     }
 }

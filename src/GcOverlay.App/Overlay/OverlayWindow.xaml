@@ -205,13 +205,22 @@
             <Border HorizontalAlignment="Left" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,10"
                     Background="{StaticResource PanelBrush}" TextElement.FontSize="12">
                 <StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Background="Transparent"
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding LastGamesText}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Visibility="{Binding LastGamesText, Converter={StaticResource VisibleWhen}}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Background="Transparent"
                                     ToolTip="{Binding [details.levelTip], Source={StaticResource L}}" Visibility="{Binding AccountLevelText, Converter={StaticResource VisibleWhen}}">
                             <TextBlock Text="{Binding [details.level], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0" />
                             <Border CornerRadius="9" Padding="7,1" MinWidth="44" Height="18" Background="{StaticResource GreyBadgeBrush}">
                                 <TextBlock Text="{Binding AccountLevelText}" Foreground="White" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </StackPanel>
+                    </Grid>
                     <TextBlock Text="{Binding WhyText}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" MaxWidth="616" HorizontalAlignment="Left" Margin="0,6,0,0"
                                Visibility="{Binding WhyText, Converter={StaticResource VisibleWhen}}" />
                     <TextBlock Text="{Binding HiddenNote}" Foreground="{StaticResource WarnBrush}" Margin="0,6,0,0"

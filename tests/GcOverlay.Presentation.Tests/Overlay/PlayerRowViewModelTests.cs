@@ -169,6 +169,19 @@ public class PlayerRowViewModelTests
     }
 
     [Fact]
+    public void Details_list_names_how_many_games_it_shows()
+    {
+        var row = Row();
+        Assert.Null(row.LastGamesText);
+
+        row.Update(Stats(1002u, history: History(1002u, [Game(100, won: true), Game(101, won: false), Game(102, won: true)])), HistorySite.Dotabuff, Names);
+        Assert.Equal("Last 3 games", row.LastGamesText);
+
+        row.Update(Stats(1002u, history: History(1002u, [])), HistorySite.Dotabuff, Names);
+        Assert.Null(row.LastGamesText);
+    }
+
+    [Fact]
     public void Rank_medal_waits_for_the_player_stats()
     {
         var row = Row();
