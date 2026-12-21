@@ -55,7 +55,7 @@
             <Border Tag="Row" Background="{StaticResource RowBrush}" CornerRadius="5" Margin="0,0,0,4" Padding="8,5">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="RowLeft" />
+                        <ColumnDefinition Width="132" />
                         <ColumnDefinition Width="*" MinWidth="64" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
@@ -63,7 +63,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.ColumnSpan="2" Text="{Binding HeroText}" TextWrapping="Wrap">
+                        <TextBlock Grid.ColumnSpan="3" Text="{Binding HeroText}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,1">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -80,10 +80,21 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <StackPanel Grid.Row="1">
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock Text="{Binding Nickname}" Foreground="{StaticResource TextBrush}" FontSize="12" MaxWidth="170"
-                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Nickname}" />
+                            <TextBlock Text="{Binding Nickname}" Foreground="{StaticResource TextBrush}" FontSize="12"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Nickname}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="MaxWidth" Value="45" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding PartyText}" Value="{x:Null}">
+                                                <Setter Property="MaxWidth" Value="74" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <ItemsControl ItemsSource="{Binding Links}" ItemTemplate="{StaticResource SiteIconTemplate}" Margin="3,0,0,0" VerticalAlignment="Center">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -98,7 +109,7 @@
                                 </Border>
                             </Canvas>
                         </StackPanel>
-                        <Grid Margin="0,4,0,0">
+                        <Grid Margin="0,5,0,0">
                             <StackPanel Orientation="Horizontal" Visibility="{Binding RecordText, Converter={StaticResource VisibleWhen}}">
                                 <ItemsControl ItemsSource="{Binding Squares}" VerticalAlignment="Center">
                                     <ItemsControl.ItemsPanel>
@@ -113,14 +124,15 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <TextBlock Text="{Binding RecordText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding RecordText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center"
+                                           MaxWidth="132" TextTrimming="CharacterEllipsis" ToolTip="{Binding RecordText}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Visibility="{Binding IsLoadingGames, Converter={StaticResource BoolToVisibility}}">
                                 <local:Spinner VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding [row.loadingGames], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}"
                                            FontSize="11" Margin="5,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource WarnBrush}" FontSize="11" TextWrapping="Wrap" MaxWidth="180" HorizontalAlignment="Left"
+                            <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource WarnBrush}" FontSize="11" TextWrapping="Wrap" MaxWidth="132" HorizontalAlignment="Left"
                                        Visibility="{Binding ErrorText, Converter={StaticResource VisibleWhen}}" />
                         </Grid>
                     </StackPanel>
@@ -129,14 +141,14 @@
                         <local:RankMedal Width="28" Height="28" Margin="0,-2,0,-2" HorizontalAlignment="Center" RankTier="{Binding RankTier}" LeaderboardPlace="{Binding LeaderboardPlace}" />
                         <TextBlock Text="{Binding MmrText}" Foreground="{StaticResource MutedBrush}" FontSize="10" HorizontalAlignment="Center" Margin="0,-1,0,-2" />
                     </StackPanel>
-                    <StackPanel Grid.Column="2" Grid.RowSpan="2" VerticalAlignment="Center" Margin="8,0,0,0"
+                    <StackPanel Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0"
                                 Visibility="{Binding ShowBadges, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBlock Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10"
                                        VerticalAlignment="Center" Margin="0,0,5,0" />
                             <ContentPresenter Content="{Binding Booster}" ContentTemplate="{StaticResource BadgeTemplate}" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,1,0,0">
                             <TextBlock Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10"
                                        VerticalAlignment="Center" Margin="0,0,5,0" />
                             <ContentPresenter Content="{Binding Carried}" ContentTemplate="{StaticResource BadgeTemplate}" />
@@ -312,7 +324,7 @@
                         <Path Data="M 0,0 L 8,8 M 8,0 L 0,8" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.6" />
                     </Button>
                 </Grid>
-                <Grid Grid.IsSharedSizeScope="True">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="10" />
