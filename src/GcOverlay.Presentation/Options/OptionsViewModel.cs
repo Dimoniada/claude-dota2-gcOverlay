@@ -124,7 +124,10 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     public string VersionText => AppVersion.Current.ToString();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WantsPreview))]
     public partial OptionsSection Section { get; set; }
+
+    public bool WantsPreview => Section != OptionsSection.Update;
 
     [ObservableProperty]
     public partial bool StartWithWindows { get; set; }

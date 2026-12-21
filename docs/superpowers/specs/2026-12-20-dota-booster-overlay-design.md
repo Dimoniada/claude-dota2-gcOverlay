@@ -334,7 +334,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 
 ### 6.5 Tray app, settings and first run
 
-- **Tray icon menu:** show/hide overlay, Options, Check for updates..., quit, in that order (owner, 2026-12-20). "Check for updates..." opens Options on the Update section and presses its button; with a check already running it only switches the section. No About section anywhere: the version is shown in Options → Update (owner, 2026-12-20). The menu uses the app's dark colors (owner, 2026-12-20). Tooltips everywhere in the app (site icons, ×, party tag, "1 to 50") use the same dark look: row-gray box, thin border, light text, 4 px corners.
+- **Tray icon menu:** show/hide overlay, Options, Check for updates..., quit, in that order (owner, 2026-12-20). "Check for updates..." opens Options on the Update section and presses its button; with a check already running it only switches the section. Opened this way, Options comes alone, without the sample overlay; the sample appears once the user switches to another section (owner, 2026-12-21). No About section anywhere: the version is shown in Options → Update (owner, 2026-12-20). The menu uses the app's dark colors (owner, 2026-12-20). Tooltips everywhere in the app (site icons, ×, party tag, "1 to 50") use the same dark look: row-gray box, thin border, light text, 4 px corners.
 - **Settings file:** `%AppData%\<AppName>\settings.json`, holding the options from goal 4 and the overlay position. Keys are encrypted for the current Windows user (DPAPI). If the file is missing or broken, the defaults are used and a fresh file is written.
 - **Log file:** `%LocalAppData%\<AppName>\logs\`, rolling and size-capped. It never contains API keys.
 - **First-run screen:**

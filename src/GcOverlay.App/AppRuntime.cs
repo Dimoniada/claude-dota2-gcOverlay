@@ -138,11 +138,13 @@ public sealed class AppRuntime(
 
     private void ShowUpdates()
     {
-        ShowOptions();
+        ShowOptions(OptionsSection.Update);
         _ = _optionsVm?.ShowUpdateAndCheckAsync();
     }
 
-    public void ShowOptions()
+    public void ShowOptions() => ShowOptions(null);
+
+    private void ShowOptions(OptionsSection? startAt)
     {
         if (_optionsWindow is not null)
         {
@@ -159,6 +161,11 @@ public sealed class AppRuntime(
             vm.SteamCheck.Show(KeyCheckResult.Works);
             vm.StratzCheck.Show(KeyCheckResult.Rejected);
             vm.OpenDotaCheck.Show(KeyCheckResult.Unreachable);
+        }
+
+        if (startAt is { } start)
+        {
+            vm.Section = start;
         }
 
         if (DebugSwitches.OptionsSection is { } section)
@@ -206,7 +213,18 @@ public sealed class AppRuntime(
             overlayWindow.RecordingKey = () => vm.CapturingShowHotkey || vm.CapturingDetailsKey;
         }
 
-        overlay.BeginOptionsPreview();
+        if (vm.WantsPreview)
+        {
+            overlay.BeginOptionsPreview();
+        }
+
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(OptionsViewModel.WantsPreview) && vm.WantsPreview)
+            {
+                overlay.BeginOptionsPreview();
+            }
+        };
         _optionsWindow.Show();
         if (settings.Current is { OptionsX: { } x, OptionsY: { } y })
         {
