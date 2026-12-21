@@ -53,7 +53,6 @@ public sealed class MatchStatsLoader
         private readonly CancellationToken _ct;
         private readonly HistorySource _source;
         private readonly IReadOnlyList<uint> _ids;
-        private readonly uint? _ownId;
         private readonly Dictionary<uint, string> _names;
         private readonly Lock _gate = new();
         private readonly Dictionary<uint, PlayerStats> _stats = [];
@@ -73,7 +72,6 @@ public sealed class MatchStatsLoader
             _ct = ct;
             _source = HistorySourcePolicy.Resolve(request.Site, request.HasStratzToken);
             _ids = request.Roster.Players.Select(p => p.AccountId).ToList();
-            _ownId = request.Roster.Players.FirstOrDefault(p => p.IsOwn)?.AccountId;
             _names = request.Roster.Players.ToDictionary(p => p.AccountId, p => p.Name);
         }
 
@@ -250,17 +248,14 @@ public sealed class MatchStatsLoader
                     summary?.TimeCreated is { } created ? DateTimeOffset.FromUnixTimeSeconds(created) : null,
                     null, null, null, null);
                 var complete = true;
-                if (id != _ownId)
+                await gate.WaitAsync(_ct).ConfigureAwait(false);
+                try
                 {
-                    await gate.WaitAsync(_ct).ConfigureAwait(false);
-                    try
-                    {
-                        (facts, complete) = await AddProfileFactsAsync(id, facts).ConfigureAwait(false);
-                    }
-                    finally
-                    {
-                        gate.Release();
-                    }
+                    (facts, complete) = await AddProfileFactsAsync(id, facts).ConfigureAwait(false);
+                }
+                finally
+                {
+                    gate.Release();
                 }
 
                 _steamFacts[id] = facts;
@@ -367,19 +362,17 @@ public sealed class MatchStatsLoader
                 _firstRoundDone = true;
                 var links = PartyDetector.Find(_histories, _peers);
                 var boosters = _histories.Keys
-                    .Where(id => id != _ownId)
-                    .ToDictionary(id => id, id => BoosterOf(id, links)!);
+                    .ToDictionary(id => id, id => BoosterOf(id, links));
                 foreach (var id in _histories.Keys)
                 {
-                    var isOwn = id == _ownId;
                     Set(id, s => s with
                     {
                         Stage = LoadStage.Complete,
                         History = _histories[id],
                         Steam = _steamFacts.GetValueOrDefault(id),
                         SteamIssue = _steamIssue,
-                        Booster = isOwn ? null : boosters[id],
-                        Carried = isOwn ? null : _owner._carried.Score(id, _histories[id], links, boosters, _names),
+                        Booster = boosters[id],
+                        Carried = _owner._carried.Score(id, _histories[id], links, boosters, _names),
                         Party = links.Where(l => l.Involves(id)).ToList(),
                         ErrorKey = null,
                         ErrorSource = null,
@@ -389,13 +382,8 @@ public sealed class MatchStatsLoader
             }
         }
 
-        private Score? BoosterOf(uint id, IReadOnlyList<PartyLink> links)
+        private Score BoosterOf(uint id, IReadOnlyList<PartyLink> links)
         {
-            if (id == _ownId)
-            {
-                return null;
-            }
-
             var toPublic = links
                 .Where(l => l.Involves(id) && _histories.TryGetValue(l.Other(id), out var other) && other.IsMatchDataPublic)
                 .ToList();

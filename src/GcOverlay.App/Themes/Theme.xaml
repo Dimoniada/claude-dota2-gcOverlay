@@ -15,6 +15,7 @@
     <SolidColorBrush x:Key="AmberBadgeBrush" Color="#c88a1e" />
     <SolidColorBrush x:Key="RedBadgeBrush" Color="#c0392b" />
     <SolidColorBrush x:Key="GoldBrush" Color="#c9a227" />
+    <SolidColorBrush x:Key="OwnFrameBrush" Color="#f2c230" />
     <SolidColorBrush x:Key="LinkBrush" Color="#6cb4ff" />
     <SolidColorBrush x:Key="PartyBrush" Color="#2b3a52" />
     <SolidColorBrush x:Key="TrackBrush" Color="#2a323c" />

@@ -40,8 +40,6 @@ public sealed partial class PlayerRowViewModel : ObservableObject
 
     public bool IsOwn { get; }
 
-    public bool ShowBadges => !IsOwn;
-
     public int Team { get; private set; }
 
     public int Slot { get; private set; }
@@ -141,8 +139,8 @@ public sealed partial class PlayerRowViewModel : ObservableObject
 
         IsLoadingGames = history is null && stats.Stage != LoadStage.Failed;
         Links = BuildLinks(stats);
-        Booster.Show(stats.Booster, stillLoading: ShowBadges && !gaveUp);
-        Carried.Show(stats.Carried, stillLoading: ShowBadges && !gaveUp);
+        Booster.Show(stats.Booster, stillLoading: !gaveUp);
+        Carried.Show(stats.Carried, stillLoading: !gaveUp);
 
         var games = history?.Games ?? [];
         Squares = games.Take(MaxSquares).Select(g => g.Won).ToList();

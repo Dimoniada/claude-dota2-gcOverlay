@@ -101,14 +101,14 @@ public class MatchStatsLoaderTests
     }
 
     [Fact]
-    public async Task Own_player_gets_no_scores()
+    public async Task Own_player_gets_scores_like_everyone()
     {
         await Load();
 
         var own = _progress.Last(Own)!;
         Assert.NotNull(own.History);
-        Assert.Null(own.Booster);
-        Assert.Null(own.Carried);
+        Assert.NotNull(own.Booster);
+        Assert.NotNull(own.Carried);
         Assert.NotNull(_progress.Last(1002u)!.Booster);
         Assert.NotNull(_progress.Last(1002u)!.Carried);
     }
@@ -157,7 +157,7 @@ public class MatchStatsLoaderTests
     }
 
     [Fact]
-    public async Task Steam_facts_fetched_for_every_player_but_owner()
+    public async Task Steam_facts_fetched_for_every_player_including_owner()
     {
         _steam.Levels[SteamIds.FromAccountId(1003u)] = 0;
         _steam.Games[SteamIds.FromAccountId(1003u)] = new OwnedGames(1, 600);
@@ -165,7 +165,7 @@ public class MatchStatsLoaderTests
 
         await Load();
 
-        Assert.Equal(9 * 3, _steam.FactCalls);
+        Assert.Equal(10 * 3, _steam.FactCalls);
         var facts = _progress.Last(1003u)!.Steam!;
         Assert.Equal((0, 1, 10, 2), (facts.Level, facts.GameCount, facts.DotaHours, facts.FriendCount));
         Assert.Contains(_progress.Last(1003u)!.Booster!.Reasons, r => r.Key == "reason.steamLevel");
@@ -223,7 +223,7 @@ public class MatchStatsLoaderTests
         Assert.Equal(LoadStage.Complete, carried.Stage);
         Assert.Contains(carried.Party, l => l.Involves(1002u));
         Assert.Contains(carried.Carried!.Reasons, r => r.Key == "reason.queuesWith");
-        Assert.DoesNotContain(_progress.Reports, r => r.Stage == LoadStage.Complete && r.Carried is null && r.AccountId != Own);
+        Assert.DoesNotContain(_progress.Reports, r => r.Stage == LoadStage.Complete && r.Carried is null);
     }
 
     [Fact]
@@ -402,7 +402,7 @@ public class MatchStatsLoaderTests
 
         Assert.Equal(0, _steam.SummariesCalls);
         Assert.Equal(0, _steam.FactCalls);
-        Assert.All(Ids.Where(id => id != Own), id => Assert.NotNull(_progress.Last(id)!.Booster));
+        Assert.All(Ids, id => Assert.NotNull(_progress.Last(id)!.Booster));
         Assert.Null(_progress.Last(1002u)!.Steam);
     }
 }

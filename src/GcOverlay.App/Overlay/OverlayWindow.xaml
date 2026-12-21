@@ -52,10 +52,20 @@
         </DataTemplate>
 
         <DataTemplate x:Key="RowTemplate" DataType="{x:Type vm:PlayerRowViewModel}">
-            <Border Tag="Row" Background="{StaticResource RowBrush}" CornerRadius="5" Margin="0,0,0,4" Padding="8,5">
+            <Border Tag="Row" Background="{StaticResource RowBrush}" CornerRadius="5" Margin="0,0,0,4" Padding="5,3.5" BorderThickness="1.5">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource OwnFrameBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="132" />
+                        <ColumnDefinition Width="140" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
@@ -126,14 +136,14 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <TextBlock Text="{Binding RecordText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="3,0,0,0" VerticalAlignment="Center"
-                                           MaxWidth="132" TextTrimming="CharacterEllipsis" ToolTip="{Binding RecordTooltip}" />
+                                           MaxWidth="140" TextTrimming="CharacterEllipsis" ToolTip="{Binding RecordTooltip}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Visibility="{Binding IsLoadingGames, Converter={StaticResource BoolToVisibility}}">
                                 <local:Spinner VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding [row.loadingGames], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}"
                                            FontSize="11" Margin="5,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource WarnBrush}" FontSize="11" TextWrapping="Wrap" MaxWidth="132" HorizontalAlignment="Left"
+                            <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource WarnBrush}" FontSize="11" TextWrapping="Wrap" MaxWidth="140" HorizontalAlignment="Left"
                                        Visibility="{Binding ErrorText, Converter={StaticResource VisibleWhen}}" />
                         </Grid>
                     </StackPanel>
@@ -142,10 +152,9 @@
                         <local:RankMedal Width="28" Height="28" Margin="0,-2,0,-2" HorizontalAlignment="Center" RankTier="{Binding RankTier}" LeaderboardPlace="{Binding LeaderboardPlace}" />
                         <TextBlock Text="{Binding MmrText}" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,-1,0,-2" />
                     </StackPanel>
-                    <StackPanel Grid.RowSpan="2" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
-                                Visibility="{Binding ShowBadges, Converter={StaticResource BoolToVisibility}}">
-                        <ContentPresenter Width="52" Content="{Binding Booster}" ContentTemplate="{StaticResource BadgeTemplate}" HorizontalAlignment="Center" />
-                        <ContentPresenter Width="52" Content="{Binding Carried}" ContentTemplate="{StaticResource BadgeTemplate}" HorizontalAlignment="Center" />
+                    <StackPanel Grid.RowSpan="2" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ContentPresenter Width="44" Content="{Binding Booster}" ContentTemplate="{StaticResource BadgeTemplate}" HorizontalAlignment="Center" />
+                        <ContentPresenter Width="44" Content="{Binding Carried}" ContentTemplate="{StaticResource BadgeTemplate}" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -316,21 +325,21 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <DockPanel>
-                        <Grid DockPanel.Dock="Top" Margin="2,0,8,4">
+                        <Grid DockPanel.Dock="Top" Margin="2,0,6.5,4">
                             <TextBlock Text="{Binding LeftTitle}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <TextBlock Width="52" Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
-                                <TextBlock Width="52" Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
+                                <TextBlock Width="56" Margin="-6,0" Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
+                                <TextBlock Width="56" Margin="-6,0" Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
                             </StackPanel>
                         </Grid>
                         <ItemsControl x:Name="LeftList" ItemsSource="{Binding LeftRows}" ItemTemplate="{StaticResource RowTemplate}" />
                     </DockPanel>
                     <DockPanel Grid.Column="2">
-                        <Grid DockPanel.Dock="Top" Margin="2,0,8,4">
+                        <Grid DockPanel.Dock="Top" Margin="2,0,6.5,4">
                             <TextBlock Text="{Binding RightTitle}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <TextBlock Width="52" Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
-                                <TextBlock Width="52" Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
+                                <TextBlock Width="56" Margin="-6,0" Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
+                                <TextBlock Width="56" Margin="-6,0" Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
                             </StackPanel>
                         </Grid>
                         <ItemsControl x:Name="RightList" ItemsSource="{Binding RightRows}" ItemTemplate="{StaticResource RowTemplate}" />

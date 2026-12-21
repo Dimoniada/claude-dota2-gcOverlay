@@ -381,12 +381,12 @@ public sealed partial class OverlayViewModel : ObservableObject
 
     private void UpdateHeader()
     {
-        var others = _rows.Values.Where(r => !r.IsOwn).ToList();
-        var done = others.Count(r => _stats.GetValueOrDefault(r.AccountId) is { } s
+        var players = _rows.Values.ToList();
+        var done = players.Count(r => _stats.GetValueOrDefault(r.AccountId) is { } s
             && (s.History is not null || s is { Stage: LoadStage.Failed, RetryAt: null }));
-        HeaderLoading = others.Count > 0 && done < others.Count;
+        HeaderLoading = players.Count > 0 && done < players.Count;
         HeaderText = HeaderLoading
-            ? _l.Get(StringKeys.HeaderLoadingPlayers, done, others.Count)
+            ? _l.Get(StringKeys.HeaderLoadingPlayers, done, players.Count)
             : string.Empty;
     }
 

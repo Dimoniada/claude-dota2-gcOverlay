@@ -35,7 +35,8 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
    - **Win/loss squares (owner, 2026-12-21):** 8 px with 2 px gaps, so a record like "33-17" (up to 50 games) fits beside them within the fixed player-line width.
    - A **booster %** badge and a **carried %** badge.
    - A "party" tag when the player has recently queued with another player in this match.
-   - The owner's own row shows no badges.
+   - **The owner's own row (owner, 2026-12-21)** is scored and shown exactly like every other row (badges, Steam facts, loading count), inside a 1.5 px yellow frame (#f2c230).
+   - **Row columns (owner, 2026-12-21):** name and site icons 140 px (fits a 74 px nickname plus three icons), each badge slot 44 px with the column title centered over it, and the medal centered in the space between. Portuguese "carried" is "upado" so the two titles don't touch.
    - **Columns (Claude's call):** "Your team" / "Enemies" in own matches; "Radiant" / "Dire" when spectating, where there is no "you" row.
    - **Which games count (Claude's call):** normal matches, ranked and unranked. Turbo and custom/arcade games are excluded because they don't show skill the same way. Ranked games are marked in the details list.
    - **Badge colors** (from the mockup): grey under 30%, amber 30–59%, red 60% and above.

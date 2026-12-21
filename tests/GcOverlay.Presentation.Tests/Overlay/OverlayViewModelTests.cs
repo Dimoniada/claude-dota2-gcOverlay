@@ -327,11 +327,12 @@ public class OverlayViewModelTests
         _vm.OnRoster(OwnRoster());
         Assert.True(_vm.HeaderLoading);
         Assert.True(_vm.ShowHeader);
-        Assert.Equal("Loading players 0 of 9", _vm.HeaderText);
+        Assert.Equal("Loading players 0 of 10", _vm.HeaderText);
 
         _vm.OnStats(Stats(1002u, LoadStage.GamesLoaded, History(1002u, [])));
-        Assert.Equal("Loading players 1 of 9", _vm.HeaderText);
+        Assert.Equal("Loading players 1 of 10", _vm.HeaderText);
 
+        _vm.OnStats(Stats(1001u, LoadStage.Complete, History(1001u, [])));
         foreach (var id in Enumerable.Range(1003, 8).Select(i => (uint)i))
         {
             _vm.OnStats(Stats(id, LoadStage.Complete, History(id, [])));

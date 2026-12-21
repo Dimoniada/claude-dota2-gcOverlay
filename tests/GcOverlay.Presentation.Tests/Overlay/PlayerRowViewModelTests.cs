@@ -75,10 +75,14 @@ public class PlayerRowViewModelTests
     public void Badge_levels_split_at_30_and_60(int percent, BadgeLevel level) => Assert.Equal(level, BadgeLevels.For(percent));
 
     [Fact]
-    public void Own_row_hides_badges()
+    public void Own_row_shows_badges_while_loading_like_others()
     {
-        Assert.False(Row(own: true).ShowBadges);
-        Assert.True(Row().ShowBadges);
+        var own = Row(own: true);
+        own.Update(Stats(1001u, LoadStage.GamesLoaded, History(1001u, [])), HistorySite.Dotabuff, Names);
+
+        Assert.True(own.Booster.IsLoading);
+        Assert.True(own.Carried.IsLoading);
+        Assert.True(own.IsOwn);
     }
 
     [Fact]
