@@ -25,7 +25,8 @@
   "column.yourTeam": "Seu time",
   "column.enemies": "Inimigos",
   "column.radiant": "Radiant",
-  "column.badges": "booster / boostado",
+  "badge.booster": "booster",
+  "badge.carried": "boostado",
   "column.dire": "Dire",
 
 

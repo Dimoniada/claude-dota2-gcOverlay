@@ -25,7 +25,8 @@
   "column.yourTeam": "Tu equipo",
   "column.enemies": "Enemigos",
   "column.radiant": "Radiant",
-  "column.badges": "booster / boosteado",
+  "badge.booster": "booster",
+  "badge.carried": "boosteado",
   "column.dire": "Dire",
 
 

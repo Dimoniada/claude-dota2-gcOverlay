@@ -25,7 +25,8 @@
   "column.yourTeam": "Ваша команда",
   "column.enemies": "Суперники",
   "column.radiant": "Сили Світла",
-  "column.badges": "бустер / на бусті",
+  "badge.booster": "бустер",
+  "badge.carried": "на бусті",
   "column.dire": "Сили Темряви",
 
 

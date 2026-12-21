@@ -257,6 +257,7 @@ public class PlayerRowViewModelTests
 
         Assert.Equal("No recent normal games", row.RecordText);
         Assert.Empty(row.Squares);
+        Assert.Equal("No recent normal games", row.RecordTooltip);
     }
 
     [Fact]

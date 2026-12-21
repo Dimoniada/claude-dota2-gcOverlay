@@ -150,7 +150,7 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         RecordText = history is null ? string.Empty
             : games.Count == 0 ? _l.Get(StringKeys.NoGames)
             : $"{wins}-{games.Count - wins}";
-        RecordTooltip = games.Count > 0 ? _l.Get(StringKeys.RecordTooltip, wins, games.Count - wins, games.Count) : null;
+        RecordTooltip = games.Count > 0 ? _l.Get(StringKeys.RecordTooltip, wins, games.Count - wins, games.Count) : RecordText.Length > 0 ? RecordText : null;
         PerformanceHeader = _l.Get(history?.Provider == HistoryProvider.Stratz ? StringKeys.DetailsVsSameHeroAndRank : StringKeys.DetailsVsSameHero);
         Games = games.Select(g => Line(g, site)).ToList();
 

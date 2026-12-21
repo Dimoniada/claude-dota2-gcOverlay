@@ -27,7 +27,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="BadgeTemplate" DataType="{x:Type vm:BadgeViewModel}">
-            <Border CornerRadius="7.5" Padding="6,0" MinWidth="38" Height="15" HorizontalAlignment="Right"
+            <Border CornerRadius="7.5" Padding="6,0" MinWidth="38" Height="15" HorizontalAlignment="Center"
                     Background="{Binding Level, Converter={StaticResource BadgeBrushConverter}}">
                 <Border.Style>
                     <Style TargetType="Border">
@@ -63,7 +63,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.ColumnSpan="3" Text="{Binding HeroText}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-3,0,4">
+                        <TextBlock Grid.ColumnSpan="2" Text="{Binding HeroText}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-3,0,4">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -148,19 +148,15 @@
                                        Visibility="{Binding ErrorText, Converter={StaticResource VisibleWhen}}" />
                         </Grid>
                     </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Background="Transparent" ToolTip="{Binding RankTooltip}"
+                    <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center" Background="Transparent" ToolTip="{Binding RankTooltip}"
                                 Visibility="{Binding ShowRank, Converter={StaticResource BoolToVisibility}}">
                         <local:RankMedal Width="28" Height="28" Margin="0,-2,0,-2" HorizontalAlignment="Center" RankTier="{Binding RankTier}" LeaderboardPlace="{Binding LeaderboardPlace}" />
                         <TextBlock Text="{Binding MmrText}" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,-1,0,-2" />
                     </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0"
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,-3,0,4"
                                 Visibility="{Binding ShowBadges, Converter={StaticResource BoolToVisibility}}">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <ContentPresenter Content="{Binding Booster}" ContentTemplate="{StaticResource BadgeTemplate}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-                            <ContentPresenter Content="{Binding Carried}" ContentTemplate="{StaticResource BadgeTemplate}" />
-                        </StackPanel>
+                        <ContentPresenter Width="56" Content="{Binding Booster}" ContentTemplate="{StaticResource BadgeTemplate}" HorizontalAlignment="Center" />
+                        <ContentPresenter Width="56" Content="{Binding Carried}" ContentTemplate="{StaticResource BadgeTemplate}" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -332,30 +328,26 @@
                     <DockPanel>
                         <Grid DockPanel.Dock="Top" Margin="2,0,8,4">
                             <TextBlock Text="{Binding LeftTitle}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding [column.badges], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Right" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBlock Width="56" Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
+                                <TextBlock Width="56" Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
+                            </StackPanel>
                         </Grid>
                         <ItemsControl x:Name="LeftList" ItemsSource="{Binding LeftRows}" ItemTemplate="{StaticResource RowTemplate}" />
                     </DockPanel>
                     <DockPanel Grid.Column="2">
-                        <Grid DockPanel.Dock="Top">
-                            <Grid.Style>
-                                <Style TargetType="Grid">
-                                    <Setter Property="Margin" Value="2,0,8,4" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding ShowHeader}" Value="False">
-                                            <Setter Property="Margin" Value="2,0,30,4" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Grid.Style>
+                        <Grid DockPanel.Dock="Top" Margin="2,0,8,4">
                             <TextBlock Text="{Binding RightTitle}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding [column.badges], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Right" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBlock Width="56" Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
+                                <TextBlock Width="56" Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center" />
+                            </StackPanel>
                         </Grid>
                         <ItemsControl x:Name="RightList" ItemsSource="{Binding RightRows}" ItemTemplate="{StaticResource RowTemplate}" />
                     </DockPanel>
                 </Grid>
             </DockPanel>
-                <Button Style="{StaticResource BareButton}" Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                <Button Style="{StaticResource BareButton}" Width="18" Height="18" Margin="0,-8,-9,0" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding CloseCommand}"
                         ToolTip="{Binding [overlay.close], Source={StaticResource L}}">
                     <Path Data="M 0,0 L 8,8 M 8,0 L 0,8" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.6" />
                 </Button>
