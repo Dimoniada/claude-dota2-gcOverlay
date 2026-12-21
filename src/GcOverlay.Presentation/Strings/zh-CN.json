@@ -9,6 +9,7 @@
   "row.partyWith": "最近与 {0} 组队",
   "row.limitedData": "数据有限",
   "row.noGames": "最近没有普通比赛",
+  "row.recordTip": "最近 {2} 场比赛 {0}-{1}，最新的在左边",
   "row.mmr": "~{0} mmr",
   "row.mmrImmortal": "{0}+ mmr",
   "row.leaderboardPlace": "№{0}",
@@ -24,10 +25,9 @@
   "column.yourTeam": "我方",
   "column.enemies": "敌方",
   "column.radiant": "天辉",
+  "column.badges": "代练 / 被带飞",
   "column.dire": "夜魇",
 
-  "badge.booster": "代练",
-  "badge.carried": "被带飞",
 
   "details.when": "时间",
   "details.hero": "英雄",

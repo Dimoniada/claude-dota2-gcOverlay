@@ -326,6 +326,7 @@ public class OverlayViewModelTests
     {
         _vm.OnRoster(OwnRoster());
         Assert.True(_vm.HeaderLoading);
+        Assert.True(_vm.ShowHeader);
         Assert.Equal("Loading players 0 of 9", _vm.HeaderText);
 
         _vm.OnStats(Stats(1002u, LoadStage.GamesLoaded, History(1002u, [])));
@@ -338,6 +339,7 @@ public class OverlayViewModelTests
 
         Assert.False(_vm.HeaderLoading);
         Assert.Equal(string.Empty, _vm.HeaderText);
+        Assert.False(_vm.ShowHeader);
     }
 
     [Fact]

@@ -45,7 +45,7 @@
                 <Grid>
                     <local:Spinner
                              Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
-                    <TextBlock Text="{Binding PercentText}" Foreground="White" FontSize="10" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding PercentText}" Foreground="White" FontSize="11" FontWeight="SemiBold" Effect="{StaticResource TextOutline}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>
             </Border>
@@ -105,12 +105,12 @@
                             <Canvas Width="0" Height="16" VerticalAlignment="Center">
                                 <Border Canvas.Left="6" Canvas.Top="1" Background="{StaticResource PartyBrush}" CornerRadius="3" Padding="5,0"
                                         ToolTip="{Binding PartyTooltip}" Visibility="{Binding PartyText, Converter={StaticResource VisibleWhen}}">
-                                    <TextBlock Text="{Binding PartyText}" Foreground="#a9c6f0" FontSize="10" />
+                                    <TextBlock Text="{Binding PartyText}" Foreground="#a9c6f0" FontSize="11" />
                                 </Border>
                             </Canvas>
                         </StackPanel>
                         <Grid Margin="0,5,0,0">
-                            <StackPanel Orientation="Horizontal" Visibility="{Binding RecordText, Converter={StaticResource VisibleWhen}}">
+                            <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip="{Binding RecordTooltip}" Visibility="{Binding RecordText, Converter={StaticResource VisibleWhen}}">
                                 <ItemsControl ItemsSource="{Binding Squares}" VerticalAlignment="Center">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -119,13 +119,25 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Rectangle Width="8" Height="8" Margin="0,0,2,0" RadiusX="1.5" RadiusY="1.5"
-                                                       Fill="{Binding Converter={StaticResource WinBrushConverter}}" />
+                                            <Rectangle Width="8" Height="8" Margin="0,0,2,0" RadiusX="1.5" RadiusY="1.5">
+                                                <Rectangle.Style>
+                                                    <Style TargetType="Rectangle">
+                                                        <Setter Property="Fill" Value="{StaticResource WinBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding}" Value="False">
+                                                                <Setter Property="Fill" Value="Transparent" />
+                                                                <Setter Property="Stroke" Value="{StaticResource LossBrush}" />
+                                                                <Setter Property="StrokeThickness" Value="1.5" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Rectangle.Style>
+                                            </Rectangle>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <TextBlock Text="{Binding RecordText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="3,0,0,0" VerticalAlignment="Center"
-                                           MaxWidth="132" TextTrimming="CharacterEllipsis" ToolTip="{Binding RecordText}" />
+                                           MaxWidth="132" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Visibility="{Binding IsLoadingGames, Converter={StaticResource BoolToVisibility}}">
                                 <local:Spinner VerticalAlignment="Center" />
@@ -139,18 +151,14 @@
                     <StackPanel Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Background="Transparent" ToolTip="{Binding RankTooltip}"
                                 Visibility="{Binding ShowRank, Converter={StaticResource BoolToVisibility}}">
                         <local:RankMedal Width="28" Height="28" Margin="0,-2,0,-2" HorizontalAlignment="Center" RankTier="{Binding RankTier}" LeaderboardPlace="{Binding LeaderboardPlace}" />
-                        <TextBlock Text="{Binding MmrText}" Foreground="{StaticResource MutedBrush}" FontSize="10" HorizontalAlignment="Center" Margin="0,-1,0,-2" />
+                        <TextBlock Text="{Binding MmrText}" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,-1,0,-2" />
                     </StackPanel>
                     <StackPanel Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0"
                                 Visibility="{Binding ShowBadges, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10"
-                                       VerticalAlignment="Center" Margin="0,0,5,0" />
                             <ContentPresenter Content="{Binding Booster}" ContentTemplate="{StaticResource BadgeTemplate}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-                            <TextBlock Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10"
-                                       VerticalAlignment="Center" Margin="0,0,5,0" />
                             <ContentPresenter Content="{Binding Carried}" ContentTemplate="{StaticResource BadgeTemplate}" />
                         </StackPanel>
                     </StackPanel>
@@ -189,7 +197,7 @@
                     <Border HorizontalAlignment="Left" CornerRadius="3"
                             Width="{Binding PerformancePct, Converter={StaticResource PercentToWidth}, ConverterParameter=110}"
                             Background="{Binding PerformanceColor}" />
-                    <TextBlock Text="{Binding Performance}" Foreground="White" FontSize="11" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding Performance}" Foreground="White" FontSize="11" FontWeight="SemiBold" Effect="{StaticResource TextOutline}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>
                 <TextBlock Grid.Column="6" Text="{Binding Party}" Foreground="{StaticResource MutedBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
@@ -215,9 +223,9 @@
                                    Visibility="{Binding LastGamesText, Converter={StaticResource VisibleWhen}}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Background="Transparent"
                                     ToolTip="{Binding [details.levelTip], Source={StaticResource L}}" Visibility="{Binding AccountLevelText, Converter={StaticResource VisibleWhen}}">
-                            <TextBlock Text="{Binding [details.level], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0" />
+                            <TextBlock Text="{Binding [details.level], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="0,0,5,0" />
                             <Border CornerRadius="7.5" Padding="6,0" MinWidth="38" Height="15" Background="{StaticResource GreyBadgeBrush}">
-                                <TextBlock Text="{Binding AccountLevelText}" Foreground="White" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding AccountLevelText}" Foreground="White" FontSize="11" FontWeight="SemiBold" Effect="{StaticResource TextOutline}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </StackPanel>
                     </Grid>
@@ -293,8 +301,10 @@
             <Border.LayoutTransform>
                 <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}" />
             </Border.LayoutTransform>
+            <Grid>
             <DockPanel>
-                <Grid x:Name="Header" DockPanel.Dock="Top" Margin="0,0,0,6" Background="Transparent">
+                <Grid x:Name="Header" DockPanel.Dock="Top" Margin="0,0,0,6" Background="Transparent" MinHeight="20"
+                      Visibility="{Binding ShowHeader, Converter={StaticResource BoolToVisibility}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -311,10 +321,7 @@
                     <TextBlock Grid.Column="1" Text="{Binding [overlay.sampleBanner], Source={StaticResource L}}" Foreground="{StaticResource LossBrush}"
                                FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0"
                                Visibility="{Binding ShowingSample, Converter={StaticResource BoolToVisibility}}" />
-                    <Button Grid.Column="2" Style="{StaticResource BareButton}" Width="20" Height="20" Command="{Binding CloseCommand}"
-                            ToolTip="{Binding [overlay.close], Source={StaticResource L}}">
-                        <Path Data="M 0,0 L 8,8 M 8,0 L 0,8" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.6" />
-                    </Button>
+                    <Border Grid.Column="2" Width="20" />
                 </Grid>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -323,15 +330,36 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="{Binding LeftTitle}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="2,0,0,4" />
+                        <Grid DockPanel.Dock="Top" Margin="2,0,8,4">
+                            <TextBlock Text="{Binding LeftTitle}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                            <TextBlock Text="{Binding [column.badges], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Right" />
+                        </Grid>
                         <ItemsControl x:Name="LeftList" ItemsSource="{Binding LeftRows}" ItemTemplate="{StaticResource RowTemplate}" />
                     </DockPanel>
                     <DockPanel Grid.Column="2">
-                        <TextBlock DockPanel.Dock="Top" Text="{Binding RightTitle}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="2,0,0,4" />
+                        <Grid DockPanel.Dock="Top">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Margin" Value="2,0,8,4" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ShowHeader}" Value="False">
+                                            <Setter Property="Margin" Value="2,0,30,4" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <TextBlock Text="{Binding RightTitle}" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                            <TextBlock Text="{Binding [column.badges], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Right" />
+                        </Grid>
                         <ItemsControl x:Name="RightList" ItemsSource="{Binding RightRows}" ItemTemplate="{StaticResource RowTemplate}" />
                     </DockPanel>
                 </Grid>
             </DockPanel>
+                <Button Style="{StaticResource BareButton}" Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                        ToolTip="{Binding [overlay.close], Source={StaticResource L}}">
+                    <Path Data="M 0,0 L 8,8 M 8,0 L 0,8" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.6" />
+                </Button>
+            </Grid>
         </Border>
 
         <Popup x:Name="DetailsPopup" AllowsTransparency="True" Placement="Bottom" StaysOpen="True" PopupAnimation="None" VerticalOffset="2">

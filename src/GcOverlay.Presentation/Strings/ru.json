@@ -9,6 +9,7 @@
   "row.partyWith": "Недавно играл в пати с {0}",
   "row.limitedData": "мало данных",
   "row.noGames": "Нет недавних обычных игр",
+  "row.recordTip": "{0}-{1} за {2:p:последнюю|последние|последние} {2} {2:p:игру|игры|игр}, самая новая слева",
   "row.mmr": "~{0} mmr",
   "row.mmrImmortal": "{0}+ mmr",
   "row.leaderboardPlace": "№{0}",
@@ -24,10 +25,9 @@
   "column.yourTeam": "Ваша команда",
   "column.enemies": "Противники",
   "column.radiant": "Силы Света",
+  "column.badges": "бустер / на бусте",
   "column.dire": "Силы Тьмы",
 
-  "badge.booster": "бустер",
-  "badge.carried": "на бусте",
 
   "details.when": "Когда",
   "details.hero": "Герой",

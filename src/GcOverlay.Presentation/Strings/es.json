@@ -9,6 +9,7 @@
   "row.partyWith": "Jugó en grupo hace poco con {0}",
   "row.limitedData": "datos limitados",
   "row.noGames": "Sin partidas normales recientes",
+  "row.recordTip": "{0}-{1} en {2:p:la última|las últimas} {2} {2:p:partida|partidas}, la más reciente a la izquierda",
   "row.mmr": "~{0} mmr",
   "row.mmrImmortal": "{0}+ mmr",
   "row.leaderboardPlace": "№{0}",
@@ -24,10 +25,9 @@
   "column.yourTeam": "Tu equipo",
   "column.enemies": "Enemigos",
   "column.radiant": "Radiant",
+  "column.badges": "booster / boosteado",
   "column.dire": "Dire",
 
-  "badge.booster": "booster",
-  "badge.carried": "boosteado",
 
   "details.when": "Cuándo",
   "details.hero": "Héroe",

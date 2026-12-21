@@ -51,6 +51,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     public partial bool Visible { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeader))]
     public partial bool ShowingSample { get; set; }
 
     [ObservableProperty]
@@ -70,13 +71,17 @@ public sealed partial class OverlayViewModel : ObservableObject
     public partial string HeaderText { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeader))]
     public partial bool HeaderLoading { get; set; }
 
     [ObservableProperty]
     public partial PlayerRowViewModel? DetailsRow { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeader))]
     public partial string? Notice { get; set; }
+
+    public bool ShowHeader => HeaderLoading || ShowingSample || Notice is not null;
 
     [ObservableProperty]
     public partial double Scale { get; set; }

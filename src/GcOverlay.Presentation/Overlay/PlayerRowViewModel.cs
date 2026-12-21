@@ -64,6 +64,9 @@ public sealed partial class PlayerRowViewModel : ObservableObject
     [ObservableProperty]
     public partial string RecordText { get; set; }
 
+    [ObservableProperty]
+    public partial string? RecordTooltip { get; set; }
+
     public BadgeViewModel Booster { get; } = new();
 
     public BadgeViewModel Carried { get; } = new();
@@ -147,6 +150,7 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         RecordText = history is null ? string.Empty
             : games.Count == 0 ? _l.Get(StringKeys.NoGames)
             : $"{wins}-{games.Count - wins}";
+        RecordTooltip = games.Count > 0 ? _l.Get(StringKeys.RecordTooltip, wins, games.Count - wins, games.Count) : null;
         PerformanceHeader = _l.Get(history?.Provider == HistoryProvider.Stratz ? StringKeys.DetailsVsSameHeroAndRank : StringKeys.DetailsVsSameHero);
         Games = games.Select(g => Line(g, site)).ToList();
 

@@ -182,6 +182,16 @@ public class PlayerRowViewModelTests
     }
 
     [Fact]
+    public void Record_tooltip_says_how_many_games_and_which_side_is_newest()
+    {
+        var row = Row();
+
+        row.Update(Stats(1002u, history: History(1002u, [Game(100, won: true), Game(101, won: false), Game(102, won: true)])), HistorySite.Dotabuff, Names);
+
+        Assert.Equal("2-1 in the last 3 games, newest on the left", row.RecordTooltip);
+    }
+
+    [Fact]
     public void Rank_medal_waits_for_the_player_stats()
     {
         var row = Row();

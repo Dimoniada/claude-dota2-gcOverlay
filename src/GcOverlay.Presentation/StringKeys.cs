@@ -9,6 +9,7 @@ public static class StringKeys
     public const string Party = "row.party";
     public const string PartyWith = "row.partyWith";
     public const string NoGames = "row.noGames";
+    public const string RecordTooltip = "row.recordTip";
     public const string Mmr = "row.mmr";
     public const string MmrImmortal = "row.mmrImmortal";
     public const string LeaderboardPlace = "row.leaderboardPlace";
