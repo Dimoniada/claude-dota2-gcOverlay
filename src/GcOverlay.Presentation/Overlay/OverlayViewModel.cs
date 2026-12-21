@@ -181,6 +181,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         }
 
         LayoutColumns();
+        RenumberParties();
         UpdateHeader();
         UpdateNotice();
         if (roster.IsSpectating)
@@ -198,6 +199,7 @@ public sealed partial class OverlayViewModel : ObservableObject
 
         _stats[stats.AccountId] = stats;
         row.Update(stats, _settings.Current.HistorySite, Names());
+        RenumberParties();
         UpdateHeader();
         UpdateNotice();
     }
@@ -333,8 +335,26 @@ public sealed partial class OverlayViewModel : ObservableObject
         }
 
         LayoutColumns(SamplePlayers.Roster);
+        RenumberParties();
         UpdateHeader();
         UpdateNotice();
+    }
+
+    private void RenumberParties()
+    {
+        var ordered = LeftRows.Concat(RightRows).Select(r => (r.AccountId, r.Team)).ToList();
+        var numbers = PartyGroups.Number(ordered, _stats.Values.SelectMany(s => s.Party));
+        foreach (var row in LeftRows.Concat(RightRows))
+        {
+            int? number = numbers.TryGetValue(row.AccountId, out var n) ? n : null;
+            var partners = number is null
+                ? []
+                : LeftRows.Concat(RightRows)
+                    .Where(other => other != row && numbers.TryGetValue(other.AccountId, out var m) && m == number)
+                    .Select(other => other.Nickname)
+                    .ToList();
+            row.SetParty(number, partners);
+        }
     }
 
     private void ClearRows()

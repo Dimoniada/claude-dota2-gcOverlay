@@ -76,6 +76,9 @@ public sealed partial class PlayerRowViewModel : ObservableObject
     public partial string? PartyTooltip { get; set; }
 
     [ObservableProperty]
+    public partial int? PartyNumber { get; set; }
+
+    [ObservableProperty]
     public partial bool IsLoadingGames { get; set; } = true;
 
     [ObservableProperty]
@@ -131,6 +134,13 @@ public sealed partial class PlayerRowViewModel : ObservableObject
             : _l.Get(StringKeys.HeroPending);
     }
 
+    public void SetParty(int? number, IReadOnlyList<string> partners)
+    {
+        PartyNumber = number;
+        PartyText = number is { } n ? $"{_l.Get(StringKeys.Party)} {n}" : null;
+        PartyTooltip = number is not null && partners.Count > 0 ? _l.Get(StringKeys.PartyWith, string.Join(", ", partners)) : null;
+    }
+
     public void Update(PlayerStats stats, HistorySite site, IReadOnlyDictionary<uint, string> names)
     {
         _stats = stats;
@@ -152,14 +162,11 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         PerformanceHeader = _l.Get(history?.Provider == HistoryProvider.Stratz ? StringKeys.DetailsVsSameHeroAndRank : StringKeys.DetailsVsSameHero);
         Games = games.Select(g => Line(g, site)).ToList();
 
-        var partners = stats.Party.Select(p => names.GetValueOrDefault(p.Other(AccountId)) ?? string.Empty).Where(n => n.Length > 0).ToList();
-        PartyText = stats.Party.Count > 0 ? _l.Get(StringKeys.Party) : null;
-        PartyTooltip = partners.Count > 0 ? _l.Get(StringKeys.PartyWith, string.Join(", ", partners)) : null;
-
         WhyText = string.Join(" · ", (stats.Booster?.Reasons ?? []).Concat(stats.Carried?.Reasons ?? [])
             .Where(r => r.Key != "reason.record")
             .Select(r => _l.Get(r.Key, [.. r.Args])));
 
+        var partners = stats.Party.Select(p => names.GetValueOrDefault(p.Other(AccountId)) ?? string.Empty).Where(n => n.Length > 0).ToList();
         var hidden = history is { IsMatchDataPublic: false };
         HiddenNote = hidden ? _l.Get(StringKeys.DetailsHiddenData) : null;
         ShowInvestigation = hidden && games.Count < InvestigationBelowGames;

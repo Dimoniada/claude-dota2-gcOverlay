@@ -91,9 +91,9 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                            <Border Margin="6,0,0,0" VerticalAlignment="Center" Background="{StaticResource PartyBrush}" CornerRadius="3" Padding="4,0"
+                            <Border x:Name="PartyTag" Margin="6,0,0,0" VerticalAlignment="Center" Background="{StaticResource Party1Brush}" CornerRadius="3" Padding="4,0"
                                     ToolTip="{Binding PartyTooltip}" Visibility="{Binding PartyText, Converter={StaticResource VisibleWhen}}">
-                                <TextBlock Text="{Binding PartyText}" Foreground="#a9c6f0" FontSize="10" />
+                                <TextBlock x:Name="PartyTagText" Text="{Binding PartyText}" Foreground="{StaticResource Party1TextBrush}" FontSize="10" />
                             </Border>
                         </StackPanel>
                         <StackPanel Grid.Row="1" VerticalAlignment="Center">
@@ -158,6 +158,20 @@
                     </StackPanel>
                 </Grid>
             </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding PartyNumber}" Value="2">
+                <Setter TargetName="PartyTag" Property="Background" Value="{StaticResource Party2Brush}" />
+                <Setter TargetName="PartyTagText" Property="Foreground" Value="{StaticResource Party2TextBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding PartyNumber}" Value="3">
+                <Setter TargetName="PartyTag" Property="Background" Value="{StaticResource Party3Brush}" />
+                <Setter TargetName="PartyTagText" Property="Foreground" Value="{StaticResource Party3TextBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding PartyNumber}" Value="4">
+                <Setter TargetName="PartyTag" Property="Background" Value="{StaticResource Party4Brush}" />
+                <Setter TargetName="PartyTagText" Property="Foreground" Value="{StaticResource Party4TextBrush}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
         </DataTemplate>
 
         <DataTemplate x:Key="GameLineTemplate" DataType="{x:Type vm:GameLineViewModel}">

@@ -17,7 +17,14 @@
     <SolidColorBrush x:Key="GoldBrush" Color="#c9a227" />
     <SolidColorBrush x:Key="OwnFrameBrush" Color="#f2c230" />
     <SolidColorBrush x:Key="LinkBrush" Color="#6cb4ff" />
-    <SolidColorBrush x:Key="PartyBrush" Color="#2b3a52" />
+    <SolidColorBrush x:Key="Party1Brush" Color="#1f3a5c" />
+    <SolidColorBrush x:Key="Party1TextBrush" Color="#8ec5ff" />
+    <SolidColorBrush x:Key="Party2Brush" Color="#3d2a55" />
+    <SolidColorBrush x:Key="Party2TextBrush" Color="#c9a8ff" />
+    <SolidColorBrush x:Key="Party3Brush" Color="#173f37" />
+    <SolidColorBrush x:Key="Party3TextBrush" Color="#7fdcc0" />
+    <SolidColorBrush x:Key="Party4Brush" Color="#4a2238" />
+    <SolidColorBrush x:Key="Party4TextBrush" Color="#f4a6c8" />
     <SolidColorBrush x:Key="TrackBrush" Color="#2a323c" />
     <DropShadowEffect x:Key="TextOutline" ShadowDepth="0" BlurRadius="3" Color="Black" Opacity="0.9" />
 

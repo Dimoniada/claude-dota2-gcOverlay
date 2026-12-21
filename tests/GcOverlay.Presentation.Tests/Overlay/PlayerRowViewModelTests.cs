@@ -249,7 +249,6 @@ public class PlayerRowViewModelTests
                 ("Frequent partner of", "x1"),
             ],
             row.Investigation.Select(r => (r.Label, r.Value)));
-        Assert.Equal("party", row.PartyText);
     }
 
     [Fact]
@@ -346,4 +345,22 @@ public class PlayerRowViewModelTests
     [InlineData(60 * 72, "3 d ago")]
     public void Relative_time(int minutesAgo, string expected) =>
         Assert.Equal(expected, RelativeTime.Format(Now.AddMinutes(-minutesAgo), Now, English));
+
+    [Fact]
+    public void Party_tag_shows_its_number_and_partners()
+    {
+        var row = Row();
+
+        row.SetParty(2, ["Kiki", "Metro"]);
+
+        Assert.Equal(2, row.PartyNumber);
+        Assert.Equal("party 2", row.PartyText);
+        Assert.Equal("Played together recently with Kiki, Metro", row.PartyTooltip);
+
+        row.SetParty(null, []);
+
+        Assert.Null(row.PartyNumber);
+        Assert.Null(row.PartyText);
+        Assert.Null(row.PartyTooltip);
+    }
 }

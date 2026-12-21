@@ -638,4 +638,15 @@ public class OverlayViewModelTests
 
         Assert.Equal("Event and custom games don't share their player list", _vm.Notice);
     }
+
+    [Fact]
+    public void Sample_party_gets_number_one_on_both_partners()
+    {
+        _vm.BeginOptionsPreview();
+
+        var tagged = _vm.LeftRows.Concat(_vm.RightRows).Where(r => r.PartyText is not null).ToList();
+
+        Assert.Equal(2, tagged.Count);
+        Assert.All(tagged, r => Assert.Equal("party 1", r.PartyText));
+    }
 }
