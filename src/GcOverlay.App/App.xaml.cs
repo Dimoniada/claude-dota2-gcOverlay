@@ -22,6 +22,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        CutTextHints.Register();
         var command = AppCommandLine.Parse(e.Args);
         if (command.RemoveFeed)
         {
