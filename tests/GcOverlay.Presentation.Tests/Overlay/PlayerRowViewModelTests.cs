@@ -161,9 +161,9 @@ public class PlayerRowViewModelTests
     }
 
     [Theory]
-    [InlineData(173, "173")]
+    [InlineData(173, "173+")]
     [InlineData(null, null)]
-    public void Details_header_shows_the_dota_account_level_when_known(int? level, string? text)
+    public void Details_header_shows_the_known_trophy_level_as_a_minimum(int? level, string? text)
     {
         var row = Row();
 

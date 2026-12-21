@@ -165,7 +165,7 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         ShowInvestigation = hidden && games.Count < InvestigationBelowGames;
         Investigation = ShowInvestigation ? BuildInvestigation(stats, partners) : [];
         ShowRankOf(history);
-        AccountLevelText = history?.AccountLevel?.ToString(CultureInfo.InvariantCulture);
+        AccountLevelText = history?.AccountLevel is { } level ? level.ToString(CultureInfo.InvariantCulture) + "+" : null;
         LastGamesText = games.Count > 0 ? _l.Get(StringKeys.HeaderLastGames, games.Count) : null;
 
         Tick();
