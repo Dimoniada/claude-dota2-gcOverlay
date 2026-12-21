@@ -27,7 +27,38 @@ with the Certum certificate comes in a 1.x update (see the end of this page).
 
    The workflow builds again and creates a **draft** release with the installer and its SHA-256 in the notes. It stops
    if the tag doesn't match `<AppVersion>`.
-3. On GitHub → **Releases**, open the draft, check it, and click **Publish release**.
+3. On GitHub → **Releases**, open the draft, add the notes in the format below, check it, and click **Publish release**.
+
+## Release notes format (owner, 2026-12-21)
+
+Every release opens with the changes, section by section, in this order, with a line between sections
+(like flameshot's releases). Leave out a section that has nothing in it. Each item is one bullet: a short bold
+summary in plain words, then one sentence on what the user notices. The workflow's download block (installer
+name, SHA-256, SmartScreen note) stays at the end, after the last line.
+
+```markdown
+## What's Changed
+
+### New Features
+- **Short summary.** What the user notices.
+
+---
+
+### Bug Fixes
+- **Short summary.** What was wrong and how it behaves now.
+
+---
+
+### Other Improvements
+- **Short summary.** Layout, wording, speed, translations.
+
+---
+
+**Updating:** with Autoupdate on, earlier versions install this one by themselves when you're not in a match.
+
+<download block written by the workflow>
+```
+
 
 Anyone can check a download with the GitHub CLI:
 
