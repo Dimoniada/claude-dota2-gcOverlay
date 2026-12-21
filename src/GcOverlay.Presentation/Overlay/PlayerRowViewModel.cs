@@ -152,6 +152,7 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         PartyTooltip = partners.Count > 0 ? _l.Get(StringKeys.PartyWith, string.Join(", ", partners)) : null;
 
         WhyText = string.Join(" · ", (stats.Booster?.Reasons ?? []).Concat(stats.Carried?.Reasons ?? [])
+            .Where(r => r.Key != "reason.record")
             .Select(r => _l.Get(r.Key, [.. r.Args])));
 
         var hidden = history is { IsMatchDataPublic: false };
@@ -230,7 +231,6 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         var steam = stats.Steam;
         string Value(int? v) => v is { } n ? n.ToString(CultureInfo.InvariantCulture) : _l.Get(StringKeys.InvestigationHidden);
         var ageDays = steam?.AccountCreated is { } created ? (int?)(_time.GetUtcNow() - created).TotalDays : null;
-        var medal = RankTiers.MedalKey(stats.History?.RankTier);
 
         return
         [
@@ -239,7 +239,6 @@ public sealed partial class PlayerRowViewModel : ObservableObject
             new(_l.Get(StringKeys.InvestigationGames), Value(steam?.GameCount)),
             new(_l.Get(StringKeys.InvestigationDotaHours), Value(steam?.DotaHours)),
             new(_l.Get(StringKeys.InvestigationFriends), Value(steam?.FriendCount)),
-            new(_l.Get(StringKeys.InvestigationMedal), medal is null ? _l.Get(StringKeys.InvestigationHidden) : _l.Get(medal)),
             new(_l.Get(StringKeys.InvestigationPartnerOf), partners.Count > 0 ? string.Join(", ", partners) : _l.Get(StringKeys.InvestigationNone)),
         ];
     }

@@ -219,7 +219,6 @@ public class PlayerRowViewModelTests
                 ("Games on Steam", "hidden"),
                 ("Dota hours", "340"),
                 ("Steam friends", "4"),
-                ("Rank medal", "Divine"),
                 ("Frequent partner of", "x1"),
             ],
             row.Investigation.Select(r => (r.Label, r.Value)));
@@ -296,7 +295,7 @@ public class PlayerRowViewModelTests
 
         row.Update(Stats(1002u, history: History(1002u, []), booster: booster, carried: carried), HistorySite.Dotabuff, Names);
 
-        Assert.Equal("10-0 lately · Only 300 matches at Ancient · Queues with x1 (booster 90%)", row.WhyText);
+        Assert.Equal("Only 300 matches at Ancient · Queues with x1 (booster 90%)", row.WhyText);
         Assert.Equal(BadgeLevel.Red, row.Booster.Level);
         Assert.Equal(BadgeLevel.Amber, row.Carried.Level);
     }

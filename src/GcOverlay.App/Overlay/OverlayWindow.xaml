@@ -205,31 +205,13 @@
             <Border HorizontalAlignment="Left" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,10"
                     Background="{StaticResource PanelBrush}" TextElement.FontSize="12">
                 <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding HeroText}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
-                            <TextBlock Text=" · " Foreground="{StaticResource MutedBrush}" FontSize="14" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding Nickname}" Foreground="{StaticResource TextBrush}" FontSize="14" VerticalAlignment="Center" />
-                            <ItemsControl ItemsSource="{Binding Links}" ItemTemplate="{StaticResource SiteIconTemplate}" Margin="6,0,0,0" VerticalAlignment="Center">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" Background="Transparent"
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Background="Transparent"
                                     ToolTip="{Binding [details.levelTip], Source={StaticResource L}}" Visibility="{Binding AccountLevelText, Converter={StaticResource VisibleWhen}}">
                             <TextBlock Text="{Binding [details.level], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0" />
                             <Border CornerRadius="9" Padding="7,1" MinWidth="44" Height="18" Background="{StaticResource GreyBadgeBrush}">
                                 <TextBlock Text="{Binding AccountLevelText}" Foreground="White" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </StackPanel>
-                    </Grid>
                     <TextBlock Text="{Binding WhyText}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" MaxWidth="616" HorizontalAlignment="Left" Margin="0,6,0,0"
                                Visibility="{Binding WhyText, Converter={StaticResource VisibleWhen}}" />
                     <TextBlock Text="{Binding HiddenNote}" Foreground="{StaticResource WarnBrush}" Margin="0,6,0,0"

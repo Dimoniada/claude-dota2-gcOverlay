@@ -40,7 +40,6 @@ public static class StringKeys
     public const string InvestigationGames = "investigation.games";
     public const string InvestigationDotaHours = "investigation.dotaHours";
     public const string InvestigationFriends = "investigation.friends";
-    public const string InvestigationMedal = "investigation.medal";
     public const string InvestigationPartnerOf = "investigation.partnerOf";
     public const string InvestigationHidden = "investigation.hidden";
     public const string InvestigationNone = "investigation.none";
