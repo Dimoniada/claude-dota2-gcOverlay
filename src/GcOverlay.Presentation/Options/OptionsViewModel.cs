@@ -26,6 +26,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
 
     private readonly ISettingsService _settings;
     private readonly IKeyChecker _keys;
+    private readonly TimeZoneInfo _localZone;
     private readonly IStartupRegistration _startup;
     private readonly IUpdateService _updates;
     private readonly IFeedInstaller _feed;
@@ -86,6 +87,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         _dispatch = dispatch ?? (action => action());
         _snapshot = settings.Current;
         _startupSnapshot = startup.IsEnabled();
+        _localZone = time.LocalTimeZone;
         _debounceTimer = time.CreateTimer(_ => _dispatch(FlushPending), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
 
         var current = settings.Current;
@@ -388,6 +390,8 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
             UpdateStatus.UpToDate => _l.Get(StringKeys.UpdateUpToDate),
             UpdateStatus.Available => _l.Get(StringKeys.UpdateAvailable, _lastCheck.Latest?.ToString() ?? string.Empty),
             UpdateStatus.NoReleases => _l.Get(StringKeys.UpdateNoReleases),
+            UpdateStatus.RateLimited when _lastCheck.RetryAt is { } retryAt =>
+                _l.Get(StringKeys.UpdateRateLimited, TimeZoneInfo.ConvertTime(retryAt, _localZone).ToString("HH:mm", CultureInfo.InvariantCulture)),
             _ => _l.Get(StringKeys.UpdateFailed),
         },
     };

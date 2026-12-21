@@ -10,25 +10,43 @@ public enum UpdateStatus
     Available,
     NoReleases,
     Failed,
+    RateLimited,
 }
 
 public sealed record InstallerAsset(string Name, string Url, string Sha256, long Size);
 
-public sealed record UpdateCheck(UpdateStatus Status, AppVersion? Latest, string? ReleaseUrl, InstallerAsset? Installer = null, bool Immutable = false);
+public sealed record UpdateCheck(
+    UpdateStatus Status,
+    AppVersion? Latest,
+    string? ReleaseUrl,
+    InstallerAsset? Installer = null,
+    bool Immutable = false,
+    DateTimeOffset? RetryAt = null);
 
 public interface IUpdateService
 {
     Task<UpdateCheck> CheckAsync(CancellationToken ct);
 }
 
-public sealed class GitHubUpdateService(HttpClient http, AppVersion current, string latestUrl = GitHubUpdateService.DefaultLatestUrl) : IUpdateService
+public sealed class GitHubUpdateService(
+    HttpClient http,
+    AppVersion current,
+    string latestUrl = GitHubUpdateService.DefaultLatestUrl,
+    string? latestPageUrl = GitHubUpdateService.DefaultLatestPageUrl) : IUpdateService
 {
     public const string DefaultLatestUrl = "https://api.github.com/repos/Dimoniada/claude-dota2-gcOverlay/releases/latest";
+
+    public const string DefaultLatestPageUrl = AppInfo.ProjectUrl + "/releases/latest";
 
     public async Task<UpdateCheck> CheckAsync(CancellationToken ct)
     {
         try
         {
+            if (latestPageUrl is not null && await FromReleasePageAsync(latestPageUrl, ct).ConfigureAwait(false) is { } fromPage)
+            {
+                return fromPage;
+            }
+
             using var request = new HttpRequestMessage(HttpMethod.Get, latestUrl);
             request.Headers.TryAddWithoutValidation("User-Agent", AppInfo.UserAgent);
             request.Headers.TryAddWithoutValidation("Accept", "application/vnd.github+json");
@@ -38,22 +56,17 @@ public sealed class GitHubUpdateService(HttpClient http, AppVersion current, str
                 return new UpdateCheck(UpdateStatus.NoReleases, null, null);
             }
 
+            if (LimitResetOf(response) is { } resetAt)
+            {
+                return new UpdateCheck(UpdateStatus.RateLimited, null, null, RetryAt: resetAt);
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 return Failed;
             }
 
-            using var doc = JsonRead.TryParse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
-            if (!AppVersion.TryParse(JsonRead.String(doc?.RootElement, "tag_name"), out var latest))
-            {
-                return Failed;
-            }
-
-            var root = doc?.RootElement;
-            var url = JsonRead.String(root, "html_url");
-            var installer = Installer(root, latest);
-            return new UpdateCheck(latest > current ? UpdateStatus.Available : UpdateStatus.UpToDate, latest, url,
-                installer, installer is not null && JsonRead.Bool(root, "immutable") == true);
+            return Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
         }
         catch (HttpRequestException)
         {
@@ -62,6 +75,75 @@ public sealed class GitHubUpdateService(HttpClient http, AppVersion current, str
         catch (TaskCanceledException) when (!ct.IsCancellationRequested)
         {
             return Failed;
+        }
+    }
+
+    private UpdateCheck Parse(string body)
+    {
+        using var doc = JsonRead.TryParse(body);
+        if (!AppVersion.TryParse(JsonRead.String(doc?.RootElement, "tag_name"), out var latest))
+        {
+            return Failed;
+        }
+
+        var root = doc?.RootElement;
+        var url = JsonRead.String(root, "html_url");
+        var installer = Installer(root, latest);
+        return new UpdateCheck(latest > current ? UpdateStatus.Available : UpdateStatus.UpToDate, latest, url,
+            installer, installer is not null && JsonRead.Bool(root, "immutable") == true);
+    }
+
+    private static DateTimeOffset? LimitResetOf(HttpResponseMessage response)
+    {
+        if (response.StatusCode is not (HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests))
+        {
+            return null;
+        }
+
+        if (response.Headers.TryGetValues("X-RateLimit-Remaining", out var remaining) && remaining.FirstOrDefault() == "0"
+            && response.Headers.TryGetValues("X-RateLimit-Reset", out var reset)
+            && long.TryParse(reset.FirstOrDefault(), out var unix))
+        {
+            return DateTimeOffset.FromUnixTimeSeconds(unix);
+        }
+
+        return response.Headers.RetryAfter?.Delta is { } wait ? DateTimeOffset.UtcNow + wait : null;
+    }
+
+    private async Task<UpdateCheck?> FromReleasePageAsync(string pageUrl, CancellationToken ct)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Head, pageUrl);
+            request.Headers.TryAddWithoutValidation("User-Agent", AppInfo.UserAgent);
+            using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode || response.RequestMessage?.RequestUri is not { } finalUrl)
+            {
+                return null;
+            }
+
+            const string tagPath = "/releases/tag/v";
+            var path = finalUrl.AbsolutePath;
+            var at = path.IndexOf(tagPath, StringComparison.Ordinal);
+            if (at < 0)
+            {
+                return path.EndsWith("/releases", StringComparison.Ordinal) ? new UpdateCheck(UpdateStatus.NoReleases, null, null) : null;
+            }
+
+            if (!AppVersion.TryParse(path[(at + tagPath.Length)..], out var latest))
+            {
+                return null;
+            }
+
+            return latest > current ? null : new UpdateCheck(UpdateStatus.UpToDate, latest, finalUrl.ToString());
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return null;
         }
     }
 

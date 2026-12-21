@@ -414,6 +414,19 @@ public class OptionsViewModelTests
     }
 
     [Fact]
+    public async Task Github_limit_says_when_to_try_again()
+    {
+        _time.SetLocalTimeZone(TimeZoneInfo.Utc);
+        _updates.Result = new UpdateCheck(UpdateStatus.RateLimited, null, null, RetryAt: new DateTimeOffset(2026, 12, 21, 3, 3, 0, TimeSpan.Zero));
+        using var vm = NewVm();
+
+        await vm.CheckUpdatesCommand.ExecuteAsync(null);
+
+        Assert.Equal("GitHub's limit reached, try again after 03:03", vm.UpdateHint);
+        Assert.False(vm.UpdateAvailable);
+    }
+
+    [Fact]
     public async Task Check_from_the_tray_opens_the_update_section_and_checks_once()
     {
         _updates.Result = new UpdateCheck(UpdateStatus.UpToDate, new AppVersion(1, 1), null);

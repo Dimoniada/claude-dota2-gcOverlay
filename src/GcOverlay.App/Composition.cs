@@ -100,8 +100,11 @@ public static class Composition
         services.AddSingleton(_ => HeroCatalog.LoadBundled());
 
         var updateUrl = DebugSwitches.UpdateUrl;
-        services.AddSingleton<IUpdateService>(sp =>
-            new GitHubUpdateService(sp.GetRequiredService<HttpClient>(), AppVersion.Current, updateUrl ?? GitHubUpdateService.DefaultLatestUrl));
+        services.AddSingleton<IUpdateService>(sp => DebugSwitches.DataFolder is not null && updateUrl is null
+            ? new NoUpdateChecks()
+            : updateUrl is null
+                ? new GitHubUpdateService(sp.GetRequiredService<HttpClient>(), AppVersion.Current)
+                : new GitHubUpdateService(sp.GetRequiredService<HttpClient>(), AppVersion.Current, updateUrl, latestPageUrl: null));
         services.AddSingleton<IUpdateDownloader>(sp => new UpdateDownloader(
             sp.GetRequiredService<HttpClient>(),
             DebugSwitches.DataFolder is { } testUpdates ? Path.Combine(testUpdates, "updates") : AppPaths.UpdatesFolder,
@@ -125,4 +128,9 @@ public static class Composition
             ? new GsiConfig(port, token)
             : GsiConfig.CreateNew(port);
     }
+}
+
+internal sealed class NoUpdateChecks : IUpdateService
+{
+    public Task<UpdateCheck> CheckAsync(CancellationToken ct) => Task.FromResult(new UpdateCheck(UpdateStatus.NoReleases, null, null));
 }

@@ -166,6 +166,7 @@
   "update.available": "La versión {0} está disponible",
   "update.noReleases": "Aún no hay versiones",
   "update.failed": "No se pudieron buscar actualizaciones",
+  "update.rateLimited": "Límite de GitHub alcanzado, inténtalo después de las {0}",
   "update.openRelease": "Abrir página de la versión",
   "update.install": "Instalar {0}",
   "update.downloading": "Descargando {0}%",

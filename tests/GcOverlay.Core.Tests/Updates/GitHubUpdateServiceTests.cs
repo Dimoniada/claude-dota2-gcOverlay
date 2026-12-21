@@ -12,8 +12,10 @@ public class GitHubUpdateServiceTests
     private static string Release() =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "github", "release-latest.json"));
 
+    private const string PageUrl = "https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/latest";
+
     private static GitHubUpdateService NewService(RoutingHttpHandler handler, AppVersion current) =>
-        new(new HttpClient(handler), current);
+        new(new HttpClient(handler), current, LatestUrl, latestPageUrl: null);
 
     [Fact]
     public async Task Update_404_means_no_releases()
@@ -91,4 +93,89 @@ public class GitHubUpdateServiceTests
         Assert.Null(check.Installer);
         Assert.False(check.Immutable);
     }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task Github_limit_reached_says_until_when(HttpStatusCode status)
+    {
+        var handler = new RoutingHttpHandler().On(_ => true, _ =>
+        {
+            var response = RoutingHttpHandler.Response(status, "{\"message\":\"API rate limit exceeded\"}");
+            response.Headers.TryAddWithoutValidation("X-RateLimit-Remaining", "0");
+            response.Headers.TryAddWithoutValidation("X-RateLimit-Reset", "1797818581");
+            return response;
+        });
+
+        var check = await NewService(handler, new AppVersion(1, 0)).CheckAsync(Ct);
+
+        Assert.Equal(UpdateStatus.RateLimited, check.Status);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1797818581), check.RetryAt);
+    }
+
+    [Fact]
+    public async Task Forbidden_without_the_limit_is_a_plain_failure()
+    {
+        var handler = new RoutingHttpHandler().On("releases/latest", HttpStatusCode.Forbidden, "{}");
+
+        Assert.Equal(UpdateStatus.Failed, (await NewService(handler, new AppVersion(1, 0)).CheckAsync(Ct)).Status);
+    }
+
+
+    [Fact]
+    public async Task Release_page_shows_no_newer_version_so_the_limited_api_is_not_asked()
+    {
+        var handler = PageRedirectingTo("https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/tag/v1.3");
+
+        var check = await new GitHubUpdateService(new HttpClient(handler), new AppVersion(1, 3)).CheckAsync(Ct);
+
+        Assert.Equal(UpdateStatus.UpToDate, check.Status);
+        Assert.Equal(new AppVersion(1, 3), check.Latest);
+        Assert.Equal("https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/tag/v1.3", check.ReleaseUrl);
+        Assert.Equal([PageUrl], handler.Urls);
+        Assert.Equal(HttpMethod.Head, handler.Requests.Single().Method);
+    }
+
+    [Fact]
+    public async Task Newer_version_on_the_page_asks_the_api_for_the_installer()
+    {
+        var handler = PageRedirectingTo("https://github.com/Dimoniada/claude-dota2-gcOverlay/releases/tag/v1.10");
+
+        var check = await new GitHubUpdateService(new HttpClient(handler), new AppVersion(1, 3)).CheckAsync(Ct);
+
+        Assert.Equal(UpdateStatus.Available, check.Status);
+        Assert.Equal(new AppVersion(1, 10), check.Latest);
+        Assert.Equal([PageUrl, LatestUrl], handler.Urls);
+    }
+
+    [Fact]
+    public async Task Page_without_a_release_means_no_releases()
+    {
+        var handler = PageRedirectingTo("https://github.com/Dimoniada/claude-dota2-gcOverlay/releases");
+
+        var check = await new GitHubUpdateService(new HttpClient(handler), new AppVersion(1, 0)).CheckAsync(Ct);
+
+        Assert.Equal(UpdateStatus.NoReleases, check.Status);
+        Assert.Equal([PageUrl], handler.Urls);
+    }
+
+    [Fact]
+    public async Task Page_failure_falls_back_to_the_api()
+    {
+        var handler = new RoutingHttpHandler()
+            .On(u => u.Host == "github.com", _ => RoutingHttpHandler.Response(HttpStatusCode.InternalServerError, ""))
+            .On(u => u.Host == "api.github.com", _ => RoutingHttpHandler.Response(HttpStatusCode.OK, Release()));
+
+        var check = await new GitHubUpdateService(new HttpClient(handler), new AppVersion(1, 3)).CheckAsync(Ct);
+
+        Assert.Equal(UpdateStatus.Available, check.Status);
+        Assert.Equal([PageUrl, LatestUrl], handler.Urls);
+    }
+
+    private static RoutingHttpHandler PageRedirectingTo(string finalUrl) => new RoutingHttpHandler()
+        .On(u => u.Host == "github.com", request => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            RequestMessage = new HttpRequestMessage(request.Method, finalUrl),
+        })
+        .On(u => u.Host == "api.github.com", _ => RoutingHttpHandler.Response(HttpStatusCode.OK, Release()));
 }

@@ -166,6 +166,7 @@
   "update.available": "Доступна версія {0}",
   "update.noReleases": "Релізів поки немає",
   "update.failed": "Не вдалося перевірити оновлення",
+  "update.rateLimited": "Ліміт GitHub вичерпано, спробуйте після {0}",
   "update.openRelease": "Відкрити сторінку релізу",
   "update.install": "Встановити {0}",
   "update.downloading": "Завантаження {0}%",

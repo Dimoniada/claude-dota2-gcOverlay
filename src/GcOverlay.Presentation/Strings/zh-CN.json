@@ -166,6 +166,7 @@
   "update.available": "版本 {0} 可用",
   "update.noReleases": "暂无发布版本",
   "update.failed": "无法检查更新",
+  "update.rateLimited": "已达到 GitHub 限制，请在 {0} 后重试",
   "update.openRelease": "打开发布页面",
   "update.install": "安装 {0}",
   "update.downloading": "正在下载 {0}%",

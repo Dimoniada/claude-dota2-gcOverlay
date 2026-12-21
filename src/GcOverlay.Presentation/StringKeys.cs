@@ -95,6 +95,7 @@ public static class StringKeys
     public const string UpdateAvailable = "update.available";
     public const string UpdateNoReleases = "update.noReleases";
     public const string UpdateFailed = "update.failed";
+    public const string UpdateRateLimited = "update.rateLimited";
     public const string UpdateInstall = "update.install";
     public const string UpdateDownloading = "update.downloading";
     public const string UpdateInstalling = "update.installing";
