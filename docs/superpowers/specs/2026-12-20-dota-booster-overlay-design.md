@@ -297,7 +297,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 
 ### 6.4 Overlay window and controls
 
-- **Window style:** borderless, transparent, always on top, no taskbar button, never takes focus.
+- **Window style:** borderless, transparent, always on top, no taskbar button, never takes focus. It can be placed anywhere inside the Windows work area plus Dota's own window, so with Dota full screen it reaches the bottom edge over the hidden taskbar (owner, 2026-12-21).
 - **Reading keys without taking them:** the app checks key states about 30 times per second with `GetAsyncKeyState`. This is a normal Windows call, not a hook into Dota.
   - It never uses `RegisterHotKey`. That call would take Shift+Tab away from Steam, and the Steam overlay would stop opening.
 - **Show hotkey (default Shift+Tab, owner):**

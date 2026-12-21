@@ -23,6 +23,27 @@ public static class OverlayPlacement
         return new ScreenRect(workArea.X + ((workArea.Width - width) / 2), workArea.Y + (workArea.Height * TopShare), width, 0);
     }
 
+    public static ScreenRect UsableArea(ScreenRect workArea, ScreenRect monitor, ScreenRect? dota)
+    {
+        if (dota is not { } d)
+        {
+            return workArea;
+        }
+
+        var left = Math.Max(d.X, monitor.X);
+        var top = Math.Max(d.Y, monitor.Y);
+        var right = Math.Min(d.Right, monitor.Right);
+        var bottom = Math.Min(d.Bottom, monitor.Bottom);
+        if (right <= left || bottom <= top)
+        {
+            return workArea;
+        }
+
+        var x = Math.Min(workArea.X, left);
+        var y = Math.Min(workArea.Y, top);
+        return new ScreenRect(x, y, Math.Max(workArea.Right, right) - x, Math.Max(workArea.Bottom, bottom) - y);
+    }
+
     public static ScreenPoint KeepOnScreen(ScreenRect workArea, ScreenPoint corner, ScreenSize size) => new(
         Math.Clamp(corner.X, workArea.X, Math.Max(workArea.X, workArea.Right - size.Width)),
         Math.Clamp(corner.Y, workArea.Y, Math.Max(workArea.Y, workArea.Bottom - size.Height)));

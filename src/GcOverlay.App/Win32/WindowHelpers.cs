@@ -89,7 +89,14 @@ internal static class DotaWindow
         var info = new NativeMethods.MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.MonitorInfo>() };
         NativeMethods.GetMonitorInfo(monitor, ref info);
         var scale = NativeMethods.GetDpiForMonitor(monitor, 0, out var dpiX, out _) == 0 ? dpiX / 96.0 : 1.0;
-        var w = info.Work;
-        return (new ScreenRect(w.Left, w.Top, w.Right - w.Left, w.Bottom - w.Top), scale);
+        ScreenRect? dotaRect = null;
+        if (hwnd != IntPtr.Zero && NativeMethods.GetWindowRect(hwnd, out var d))
+        {
+            dotaRect = ToRect(d);
+        }
+
+        return (OverlayPlacement.UsableArea(ToRect(info.Work), ToRect(info.Monitor), dotaRect), scale);
     }
+
+    private static ScreenRect ToRect(NativeMethods.Rect r) => new(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
 }
