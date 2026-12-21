@@ -9,6 +9,13 @@
   "row.partyWith": "Недавно играл в пати с {0}",
   "row.limitedData": "мало данных",
   "row.noGames": "Нет недавних обычных игр",
+  "row.mmr": "~{0} mmr",
+  "row.mmrImmortal": "{0}+ mmr",
+  "row.leaderboardPlace": "№{0}",
+  "row.rankUnknown": "неизвестно",
+  "row.rankTooltip": "{0} {1} · примерно {2}–{3} MMR",
+  "row.rankTooltipImmortal": "{0} · {1}+ MMR",
+  "row.rankTooltipPlace": "{0} · №{1} в таблице лидеров",
   "row.you": "вы",
 
   "header.lastGames": "{0:p:Последняя|Последние|Последние} {0} {0:p:игра|игры|игр}",

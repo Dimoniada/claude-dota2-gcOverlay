@@ -98,6 +98,21 @@ public sealed partial class PlayerRowViewModel : ObservableObject
     [ObservableProperty]
     public partial string? HiddenNote { get; set; }
 
+    [ObservableProperty]
+    public partial bool ShowRank { get; set; }
+
+    [ObservableProperty]
+    public partial int? RankTier { get; set; }
+
+    [ObservableProperty]
+    public partial int? LeaderboardPlace { get; set; }
+
+    [ObservableProperty]
+    public partial string? MmrText { get; set; }
+
+    [ObservableProperty]
+    public partial string? RankTooltip { get; set; }
+
     public void UpdatePlayer(RosterPlayer player)
     {
         Nickname = player.Name;
@@ -140,8 +155,25 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         HiddenNote = hidden ? _l.Get(StringKeys.DetailsHiddenData) : null;
         ShowInvestigation = hidden && games.Count < InvestigationBelowGames;
         Investigation = ShowInvestigation ? BuildInvestigation(stats, partners) : [];
+        ShowRankOf(history);
 
         Tick();
+    }
+
+    private void ShowRankOf(PlayerHistory? history)
+    {
+        ShowRank = history is not null;
+        RankTier = history?.RankTier;
+        LeaderboardPlace = history?.RankTier == 80 ? history.LeaderboardRank : null;
+        var estimate = RankTiers.Estimate(history?.RankTier);
+        var medal = RankTiers.MedalKey(history?.RankTier) is { } key ? _l.Get(key) : null;
+        (MmrText, RankTooltip) = (estimate, LeaderboardPlace) switch
+        {
+            (null, _) => (_l.Get(StringKeys.RankUnknown), null),
+            (_, { } place) => (_l.Get(StringKeys.LeaderboardPlace, place), _l.Get(StringKeys.RankTooltipPlace, medal!, place)),
+            ({ High: null } top, _) => (_l.Get(StringKeys.MmrImmortal, top.Low), _l.Get(StringKeys.RankTooltipImmortal, medal!, top.Low)),
+            ({ High: { } high } range, _) => (_l.Get(StringKeys.Mmr, range.Middle), _l.Get(StringKeys.RankTooltip, medal!, history!.RankTier!.Value % 10, range.Low, high)),
+        };
     }
 
     public void Tick() => ErrorText = _stats is { Stage: LoadStage.Failed } failed ? ErrorTextOf(failed) : null;

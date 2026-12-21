@@ -108,6 +108,7 @@ public class OpenDotaClientTests
         Assert.Equal(1002u, history.AccountId);
         Assert.Equal("Pro Player", history.Name);
         Assert.Equal(80, history.RankTier);
+        Assert.Equal(1240, history.LeaderboardRank);
         Assert.Equal(3145, history.TotalMatches);
         Assert.True(history.IsMatchDataPublic);
         Assert.Equal(HistoryProvider.OpenDota, history.Provider);

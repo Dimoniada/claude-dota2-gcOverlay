@@ -27,6 +27,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
    - Recent results, over the number of games set in options (default **10**, range **1–50**, owner):
      - win/loss squares for up to the 10 most recent games (Claude's call: more would not fit in a row),
      - the record over all analyzed games (e.g. 31-19).
+   - **Rank medal (owner, 2026-12-21):** between the links and the badges, the player's official Dota rank medal with its stars, and under it the MMR estimated from the rank as "~3620 mmr" (middle of the rank's range: 154 MMR per star up to Ancient, 200 per star in Divine; Valve publishes no MMR, so it is approximate). Hovering shows the rank and range ("Legend 4 · about 3542–3695 MMR"). Immortals show their leaderboard place as "№1240" when OpenDota has it, with the top-100 and top-10 medals, otherwise "5620+ mmr". No rank known: the uncalibrated medal and "unknown". The medal images are Valve's artwork, so they are not in the repository or installer: the app downloads them once from OpenDota (`opendota.com/assets/images/dota2/rank_icons/`), only names matching the medal pattern, only real PNG files up to 512 KB, into `%LocalAppData%\gcOverlay\ranks`, removed on uninstall. Without them the row still shows the mmr text. The medal column has one width in every row, so medals and mmr lines line up; the overlay keeps its width.
    - A **booster %** badge and a **carried %** badge.
    - A "party" tag when the player has recently queued with another player in this match.
    - The owner's own row shows no badges.

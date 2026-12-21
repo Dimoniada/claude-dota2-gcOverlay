@@ -68,7 +68,7 @@ public sealed partial class OpenDotaClient(HttpClient http, Func<string?> apiKey
         var matchesTask = GetStringAsync($"players/{id}/matches?limit={Id(limit)}&{Projection}", ct);
         await Task.WhenAll(profileTask, winLossTask, matchesTask).ConfigureAwait(false);
 
-        var (name, rankTier, isPublic) = OpenDotaParser.ParseProfile(await profileTask.ConfigureAwait(false));
+        var (name, rankTier, leaderboardRank, isPublic) = OpenDotaParser.ParseProfile(await profileTask.ConfigureAwait(false));
         var rows = OpenDotaParser.ParseMatches(await matchesTask.ConfigureAwait(false))
             .Where(r => NormalMatchFilter.IsNormal(r.LobbyType, r.GameMode))
             .Take(games)
@@ -83,7 +83,10 @@ public sealed partial class OpenDotaClient(HttpClient http, Func<string?> apiKey
             isPublic,
             OpenDotaParser.ParseWinLoss(await winLossTask.ConfigureAwait(false)),
             gameRecords,
-            HistoryProvider.OpenDota);
+            HistoryProvider.OpenDota)
+        {
+            LeaderboardRank = leaderboardRank,
+        };
     }
 
     private static int? Performance(OpenDotaMatchRow row, HeroBenchmarks? table)

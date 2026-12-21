@@ -347,11 +347,11 @@ public class MatchStatsLoaderTests
         var load = Load(ct: cts.Token);
         await WaitUntil(() => _progress.Last(1005u)?.Stage == LoadStage.Failed);
         cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => load);
         var countAtCancel = _progress.Reports.Count;
+
         _factory.OpenDota.Answers[1005u] = () => new HistoryResult(1005u, History(1005u, Record(3, 3)), null);
         _time.Advance(TimeSpan.FromMinutes(5));
-
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => load);
         await Task.Delay(50, TestContext.Current.CancellationToken);
         Assert.Equal(countAtCancel, _progress.Reports.Count);
     }

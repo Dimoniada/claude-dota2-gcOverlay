@@ -28,4 +28,39 @@ public static class RankTiers
 
     public static string? MedalKey(int? rankTier) =>
         rankTier is { } t && t / 10 is >= 1 and <= 8 ? Keys[(t / 10) - 1] : null;
+
+    public static MmrEstimate? Estimate(int? rankTier)
+    {
+        if (rankTier == 80)
+        {
+            return new MmrEstimate(5620, null);
+        }
+
+        if (rankTier is not { } t || t / 10 is < 1 or > 7 || t % 10 is < 1 or > 5)
+        {
+            return null;
+        }
+
+        var (medal, star) = (t / 10, t % 10);
+        var step = medal == 7 ? 200 : 154;
+        var low = (medal == 7 ? 4620 : (medal - 1) * 770) + ((star - 1) * step);
+        return new MmrEstimate(low, low + step - 1);
+    }
+
+    public static string IconName(int? rankTier, int? leaderboardPlace) => rankTier switch
+    {
+        80 when leaderboardPlace is >= 1 and <= 10 => "rank_icon_8c.png",
+        80 when leaderboardPlace is >= 11 and <= 100 => "rank_icon_8b.png",
+        80 => "rank_icon_8.png",
+        _ when Estimate(rankTier) is not null => $"rank_icon_{rankTier / 10}.png",
+        _ => "rank_icon_0.png",
+    };
+
+    public static string? StarName(int? rankTier) =>
+        rankTier is { } t && t != 80 && Estimate(t) is not null ? $"rank_star_{t % 10}.png" : null;
+}
+
+public sealed record MmrEstimate(int Low, int? High)
+{
+    public int Middle => High is { } high ? (int)Math.Round((Low + high) / 20.0, MidpointRounding.AwayFromZero) * 10 : Low;
 }

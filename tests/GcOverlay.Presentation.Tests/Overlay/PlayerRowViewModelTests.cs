@@ -137,6 +137,36 @@ public class PlayerRowViewModelTests
         Assert.Equal("solo", line.Party);
     }
 
+    [Theory]
+    [InlineData(54, null, "~3620 mmr", "Legend 4 · about 3542–3695 MMR")]
+    [InlineData(75, null, "~5520 mmr", "Divine 5 · about 5420–5619 MMR")]
+    [InlineData(80, null, "5620+ mmr", "Immortal · 5620+ MMR")]
+    [InlineData(80, 1240, "№1240", "Immortal · №1240 on the leaderboard")]
+    [InlineData(null, null, "unknown", null)]
+    public void Rank_medal_shows_estimated_mmr_or_leaderboard_place(int? tier, int? place, string text, string? tooltip)
+    {
+        var row = Row();
+
+        row.Update(Stats(1002u, history: History(1002u, [], rankTier: tier) with { LeaderboardRank = place }), HistorySite.Dotabuff, Names);
+
+        Assert.True(row.ShowRank);
+        Assert.Equal(tier, row.RankTier);
+        Assert.Equal(place, row.LeaderboardPlace);
+        Assert.Equal(text, row.MmrText);
+        Assert.Equal(tooltip, row.RankTooltip);
+    }
+
+    [Fact]
+    public void Rank_medal_waits_for_the_player_stats()
+    {
+        var row = Row();
+        Assert.False(row.ShowRank);
+
+        row.Update(Stats(1002u, LoadStage.Known), HistorySite.Dotabuff, Names);
+
+        Assert.False(row.ShowRank);
+    }
+
     [Fact]
     public void Each_bar_takes_the_color_of_its_value()
     {

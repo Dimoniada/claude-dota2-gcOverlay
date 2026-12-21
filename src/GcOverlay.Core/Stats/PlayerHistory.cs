@@ -25,6 +25,8 @@ public sealed record PlayerHistory(
     HistoryProvider Provider)
 {
     public bool FallbackAfterLimit { get; init; }
+
+    public int? LeaderboardRank { get; init; }
 }
 
 public sealed record Peer(uint AccountId, int WithGames, int WithWins);

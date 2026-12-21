@@ -1,4 +1,5 @@
 using System.Windows;
+using GcOverlay.Core.Ranks;
 using GcOverlay.App.Overlay;
 using GcOverlay.Presentation;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,7 @@ public partial class App : Application
         }
 
         _services = Composition.Build();
+        RankMedal.Icons = _services.GetRequiredService<IRankIcons>();
         var crashLog = _services.GetRequiredService<ILogger<App>>();
         DispatcherUnhandledException += (_, args) =>
         {

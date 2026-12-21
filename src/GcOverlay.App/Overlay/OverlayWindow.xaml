@@ -56,10 +56,14 @@
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="RankColumn" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="{Binding HeroText}" TextWrapping="Wrap">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.ColumnSpan="2" Text="{Binding HeroText}" TextWrapping="Wrap">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -76,6 +80,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
+                        <StackPanel Grid.Row="1">
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                             <TextBlock Text="{Binding Nickname}" Foreground="{StaticResource TextBrush}" FontSize="12" MaxWidth="170"
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Nickname}" />
@@ -117,7 +122,12 @@
                                        Visibility="{Binding ErrorText, Converter={StaticResource VisibleWhen}}" />
                         </Grid>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0"
+                    <StackPanel Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Background="Transparent" ToolTip="{Binding RankTooltip}"
+                                Visibility="{Binding ShowRank, Converter={StaticResource BoolToVisibility}}">
+                        <local:RankMedal Width="28" Height="28" Margin="0,-2,0,-2" HorizontalAlignment="Center" RankTier="{Binding RankTier}" LeaderboardPlace="{Binding LeaderboardPlace}" />
+                        <TextBlock Text="{Binding MmrText}" Foreground="{StaticResource MutedBrush}" FontSize="10" HorizontalAlignment="Center" Margin="0,-1,0,-2" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Grid.RowSpan="2" VerticalAlignment="Center" Margin="8,0,0,0"
                                 Visibility="{Binding ShowBadges, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBlock Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10"
@@ -300,7 +310,7 @@
                         <Path Data="M 0,0 L 8,8 M 8,0 L 0,8" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.6" />
                     </Button>
                 </Grid>
-                <Grid>
+                <Grid Grid.IsSharedSizeScope="True">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="10" />

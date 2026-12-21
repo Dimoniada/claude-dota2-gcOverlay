@@ -9,6 +9,13 @@
   "row.partyWith": "Нещодавно грав у паті з {0}",
   "row.limitedData": "мало даних",
   "row.noGames": "Немає недавніх звичайних ігор",
+  "row.mmr": "~{0} mmr",
+  "row.mmrImmortal": "{0}+ mmr",
+  "row.leaderboardPlace": "№{0}",
+  "row.rankUnknown": "невідомо",
+  "row.rankTooltip": "{0} {1} · приблизно {2}–{3} MMR",
+  "row.rankTooltipImmortal": "{0} · {1}+ MMR",
+  "row.rankTooltipPlace": "{0} · №{1} у таблиці лідерів",
   "row.you": "ви",
 
   "header.lastGames": "{0:p:Остання|Останні|Останні} {0} {0:p:гра|гри|ігор}",

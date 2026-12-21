@@ -10,6 +10,7 @@ public static class SamplePlayers
 
     private static readonly int[] Heroes = [8, 90, 44, 53, 74, 1, 2, 5, 14, 129];
     private static readonly int[] Boosters = [8, 12, 91, 34, 5, 22, 64, 15, 41, 9];
+    private static readonly int?[] Ranks = [54, 72, 31, 80, 45, 65, null, 22, 75, 80];
 
     public static MatchRoster Roster { get; } = new(MatchId, true, null,
         Enumerable.Range(0, 10)
@@ -28,7 +29,10 @@ public static class SamplePlayers
                     (ulong)(7000000000L + (i * 100) + g), now.AddHours(-(g * 5) - 1), p.HeroId ?? 1, p.Team == 2,
                     (g + i) % 3 != 0, g % 2 == 0, 4 + ((g * 7) % 11), 2 + (g % 6), 6 + ((g * 3) % 10), 420 + (g * 37 % 300),
                     35 + ((g * 17 + i * 9) % 60), 1, null)).ToList();
-            var history = new PlayerHistory(p.AccountId, p.Name, 60 + i, !hidden, 1500 + (i * 300), games, HistoryProvider.OpenDota);
+            var history = new PlayerHistory(p.AccountId, p.Name, Ranks[i], !hidden, 1500 + (i * 300), games, HistoryProvider.OpenDota)
+            {
+                LeaderboardRank = i == 3 ? 1240 : null,
+            };
             var links = p.AccountId is 900003u or 900004u ? new[] { party } : [];
             Reason reason = hidden
                 ? new Reason("reason.steamAge", [400 + (i * 90)], 0.2)

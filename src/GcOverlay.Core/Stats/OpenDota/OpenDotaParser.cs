@@ -27,13 +27,13 @@ internal sealed record OpenDotaMatchRow(
 
 internal static class OpenDotaParser
 {
-    public static (string? Name, int? RankTier, bool IsMatchDataPublic) ParseProfile(string json)
+    public static (string? Name, int? RankTier, int? LeaderboardRank, bool IsMatchDataPublic) ParseProfile(string json)
     {
         using var doc = JsonRead.TryParse(json);
         var root = doc?.RootElement;
         var profile = JsonRead.Object(root, "profile");
         var hidden = JsonRead.Child(profile, "fh_unavailable")?.ValueKind == JsonValueKind.True;
-        return (JsonRead.String(profile, "personaname"), JsonRead.Int(root, "rank_tier"), !hidden);
+        return (JsonRead.String(profile, "personaname"), JsonRead.Int(root, "rank_tier"), JsonRead.Int(root, "leaderboard_rank"), !hidden);
     }
 
     public static int? ParseWinLoss(string json)

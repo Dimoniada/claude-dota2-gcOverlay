@@ -210,5 +210,6 @@ begin
       delTree(expandConstant('{#SETTINGS_DIR}'), true, true, true);
       delTree(expandConstant('{#LOGS_DIR}'), true, true, true);
     end;
+    delTree(expandConstant('{#LOGS_DIR}\ranks'), true, true, true);
   end;
 end;

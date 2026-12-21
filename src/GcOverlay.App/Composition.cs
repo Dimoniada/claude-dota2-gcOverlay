@@ -1,3 +1,4 @@
+using GcOverlay.Core.Ranks;
 using GcOverlay.App.Overlay;
 using System.IO;
 using System.Net.Http;
@@ -106,6 +107,9 @@ public static class Composition
             DebugSwitches.DataFolder is { } testUpdates ? Path.Combine(testUpdates, "updates") : AppPaths.UpdatesFolder,
             updateUrl is null ? AppInfo.ProjectUrl + "/releases/download/" : new Uri(updateUrl).GetLeftPart(UriPartial.Authority) + "/"));
         services.AddSingleton<IKeyChecker>(sp => new KeyChecker(sp.GetRequiredService<HttpClient>()));
+        services.AddSingleton<IRankIcons>(sp => new RankIconCache(
+            sp.GetRequiredService<HttpClient>(),
+            DebugSwitches.DataFolder is { } testRanks ? Path.Combine(testRanks, "ranks") : AppPaths.RankIconsFolder));
         services.AddSingleton(sp => new SupportLinksProvider(sp.GetRequiredService<HttpClient>(), Path.Combine(AppPaths.AppFolder, "support")));
 
         services.AddSingleton<OverlayViewModel>();

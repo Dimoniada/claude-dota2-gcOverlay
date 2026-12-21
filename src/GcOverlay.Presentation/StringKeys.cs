@@ -9,6 +9,13 @@ public static class StringKeys
     public const string Party = "row.party";
     public const string PartyWith = "row.partyWith";
     public const string NoGames = "row.noGames";
+    public const string Mmr = "row.mmr";
+    public const string MmrImmortal = "row.mmrImmortal";
+    public const string LeaderboardPlace = "row.leaderboardPlace";
+    public const string RankUnknown = "row.rankUnknown";
+    public const string RankTooltip = "row.rankTooltip";
+    public const string RankTooltipImmortal = "row.rankTooltipImmortal";
+    public const string RankTooltipPlace = "row.rankTooltipPlace";
 
     public const string HeaderLastGames = "header.lastGames";
     public const string HeaderLoadingPlayers = "header.loadingPlayers";

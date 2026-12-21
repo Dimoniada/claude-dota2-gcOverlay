@@ -9,6 +9,13 @@
   "row.partyWith": "Played together recently with {0}",
   "row.limitedData": "limited data",
   "row.noGames": "No recent normal games",
+  "row.mmr": "~{0} mmr",
+  "row.mmrImmortal": "{0}+ mmr",
+  "row.leaderboardPlace": "№{0}",
+  "row.rankUnknown": "unknown",
+  "row.rankTooltip": "{0} {1} · about {2}–{3} MMR",
+  "row.rankTooltipImmortal": "{0} · {1}+ MMR",
+  "row.rankTooltipPlace": "{0} · №{1} on the leaderboard",
   "row.you": "you",
 
   "header.lastGames": "Last {0} {0:p:game|games}",

@@ -9,6 +9,13 @@
   "row.partyWith": "最近与 {0} 组队",
   "row.limitedData": "数据有限",
   "row.noGames": "最近没有普通比赛",
+  "row.mmr": "~{0} mmr",
+  "row.mmrImmortal": "{0}+ mmr",
+  "row.leaderboardPlace": "№{0}",
+  "row.rankUnknown": "未知",
+  "row.rankTooltip": "{0} {1} · 约 {2}–{3} MMR",
+  "row.rankTooltipImmortal": "{0} · {1}+ MMR",
+  "row.rankTooltipPlace": "{0} · 排行榜第 {1} 名",
   "row.you": "你",
 
   "header.lastGames": "最近 {0} 场比赛",
