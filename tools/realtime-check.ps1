@@ -36,8 +36,13 @@ try {
     $r = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 20
 }
 catch {
-    $status = $_.Exception.Response.StatusCode.value__
+    $response = $_.Exception.Response
+    $status = $response.StatusCode.value__
     Write-Host "Steam answered with an error: HTTP $status" -ForegroundColor Red
+    if ($response) {
+        $text = (New-Object IO.StreamReader($response.GetResponseStream())).ReadToEnd()
+        if ($text) { Write-Host ('Steam says: ' + $text.Substring(0, [Math]::Min(300, $text.Length))) }
+    }
     return
 }
 finally {
