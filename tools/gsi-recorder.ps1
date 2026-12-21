@@ -115,12 +115,12 @@ try {
             $count++
 
             $summary = @(
-                ([regex]::Match($body, '"name":"([^"]*)"')).Groups[1].Value
-                ([regex]::Match($body, '"customgamename":"([^"]*)"')).Groups[1].Value
-                ([regex]::Match($body, '"game_state":"([^"]*)"')).Groups[1].Value
-                ([regex]::Match($body, '"matchid":"([^"]*)"')).Groups[1].Value
+                ([regex]::Match($body, '"map":\s*\{\s*"name":\s*"([^"]*)"')).Groups[1].Value
+                ([regex]::Match($body, '"customgamename":\s*"([^"]*)"')).Groups[1].Value
+                ([regex]::Match($body, '"game_state":\s*"([^"]*)"')).Groups[1].Value
+                ([regex]::Match($body, '"matchid":\s*"([^"]*)"')).Groups[1].Value
             ) -join ' | '
-            $sections = ([regex]::Matches($body, '"(provider|map|player|hero|draft|events|buildings|allplayers|team\d)":') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique) -join ','
+            $sections = ([regex]::Matches($body, '"(provider|map|player|hero|draft|events|buildings|allplayers|team\d)":\s*') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique) -join ','
             $now = "$summary || $sections"
             if ($now -ne $last) {
                 Write-Host ('{0:HH:mm:ss}  #{1}  map | custom game | state | match: {2}' -f (Get-Date), $count, $now)
