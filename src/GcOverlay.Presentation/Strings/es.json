@@ -13,7 +13,7 @@
   "row.mmr": "~{0} mmr",
   "row.mmrImmortal": "{0}+ mmr",
   "row.leaderboardPlace": "№{0}",
-  "row.rankUnknown": "desconocido",
+  "row.rankUnknown": "sin rango",
   "row.rankTooltip": "{0} {1} · unos {2}–{3} MMR",
   "row.rankTooltipImmortal": "{0} · {1}+ MMR",
   "row.rankTooltipPlace": "{0} · №{1} en la clasificación",
@@ -26,7 +26,7 @@
   "column.enemies": "Enemigos",
   "column.radiant": "Radiant",
   "badge.booster": "booster",
-  "badge.carried": "boosteado",
+  "badge.carried": "carreado",
   "column.dire": "Dire",
 
 

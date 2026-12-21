@@ -13,7 +13,7 @@
   "row.mmr": "~{0} mmr",
   "row.mmrImmortal": "{0}+ mmr",
   "row.leaderboardPlace": "№{0}",
-  "row.rankUnknown": "невідомо",
+  "row.rankUnknown": "без рангу",
   "row.rankTooltip": "{0} {1} · приблизно {2}–{3} MMR",
   "row.rankTooltipImmortal": "{0} · {1}+ MMR",
   "row.rankTooltipPlace": "{0} · №{1} у таблиці лідерів",
