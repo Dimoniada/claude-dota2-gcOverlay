@@ -95,19 +95,24 @@ try {
         $client = $listener.AcceptTcpClient()
         try {
             $stream = $client.GetStream()
-            $reader = New-Object IO.StreamReader($stream, [Text.Encoding]::UTF8)
-            $length = 0
-            while (($line = $reader.ReadLine()) -ne $null -and $line -ne '') {
-                if ($line -match '^Content-Length:\s*(\d+)') { $length = [int]$Matches[1] }
+            $header = New-Object IO.MemoryStream
+            $tail = 0
+            while ($tail -ne 0x0D0A0D0A) {
+                $b = $stream.ReadByte()
+                if ($b -lt 0) { throw 'connection closed inside the headers' }
+                $header.WriteByte([byte]$b)
+                $tail = ($tail -shl 8) -bor $b
             }
-            $buffer = New-Object char[] $length
+            $length = 0
+            if ([Text.Encoding]::ASCII.GetString($header.ToArray()) -match '(?im)^Content-Length:\s*(\d+)') { $length = [int]$Matches[1] }
+            $bytes = New-Object byte[] $length
             $read = 0
             while ($read -lt $length) {
-                $n = $reader.Read($buffer, $read, $length - $read)
+                $n = $stream.Read($bytes, $read, $length - $read)
                 if ($n -le 0) { break }
                 $read += $n
             }
-            $body = (New-Object string($buffer, 0, $read)) -replace '[\r\n]+', ' '
+            $body = [Text.Encoding]::UTF8.GetString($bytes, 0, $read) -replace '[\r\n]+', ' '
             $response = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Length: 0`r`nConnection: close`r`n`r`n")
             $stream.Write($response, 0, $response.Length)
 
