@@ -295,12 +295,13 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
+                                Visibility="{Binding HeaderText, Converter={StaticResource VisibleWhen}}">
                         <local:Spinner Margin="0,0,6,0" VerticalAlignment="Center"
                                  Visibility="{Binding HeaderLoading, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Text="{Binding HeaderText}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" FontSize="13" />
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding Notice}" Foreground="{StaticResource WarnBrush}" FontSize="11" Margin="12,0,8,0"
+                    <TextBlock Grid.Column="1" Text="{Binding Notice}" Foreground="{StaticResource WarnBrush}" FontSize="11" Margin="2,0,8,0"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Notice}"
                                Visibility="{Binding Notice, Converter={StaticResource VisibleWhen}}" />
                     <TextBlock Grid.Column="1" Text="{Binding [overlay.sampleBanner], Source={StaticResource L}}" Foreground="{StaticResource LossBrush}"
