@@ -216,8 +216,8 @@
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Background="Transparent"
                                     ToolTip="{Binding [details.levelTip], Source={StaticResource L}}" Visibility="{Binding AccountLevelText, Converter={StaticResource VisibleWhen}}">
                             <TextBlock Text="{Binding [details.level], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0" />
-                            <Border CornerRadius="9" Padding="7,1" MinWidth="44" Height="18" Background="{StaticResource GreyBadgeBrush}">
-                                <TextBlock Text="{Binding AccountLevelText}" Foreground="White" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border CornerRadius="7.5" Padding="6,0" MinWidth="38" Height="15" Background="{StaticResource GreyBadgeBrush}">
+                                <TextBlock Text="{Binding AccountLevelText}" Foreground="White" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </StackPanel>
                     </Grid>
