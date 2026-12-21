@@ -62,4 +62,21 @@ public class GsiParserTests
     {
         Assert.False(GsiParser.TryParse("{ not json", out _));
     }
+
+    [Fact]
+    public void Reads_the_custom_game_name_only_when_set()
+    {
+        Assert.True(GsiParser.TryParse(Fixture("own-player-strategy.json"), out var normal));
+        Assert.Null(normal.CustomGame);
+
+        const string watchFriendLive = """
+            {"map":{"name":"camp","matchid":"9160270236","game_state":"DOTA_GAMERULES_STATE_GAME_IN_PROGRESS",
+              "customgamename":"D:\\dota 2 beta\\game\\dota_addons\\dark_carnival"},
+             "player":{"steamid":"76561197985091208","name":"me","team_name":"spectator"},"hero":{"id":0}}
+            """;
+        Assert.True(GsiParser.TryParse(watchFriendLive, out var custom));
+        Assert.Equal(@"D:\dota 2 beta\game\dota_addons\dark_carnival", custom.CustomGame);
+        Assert.False(custom.IsSpectating);
+        Assert.Empty(custom.Players);
+    }
 }

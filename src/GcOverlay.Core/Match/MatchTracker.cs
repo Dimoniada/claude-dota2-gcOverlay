@@ -14,6 +14,7 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
     private MatchPhase _phase;
     private int? _clock;
     private bool _spectating;
+    private bool _customGame;
     private ulong? _ownSteamId;
     private int? _ownHeroId;
     private ulong? _serverId;
@@ -76,6 +77,13 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
             return;
         }
 
+        _customGame = snapshot.CustomGame is not null;
+        if (_customGame)
+        {
+            SetStatus(TrackerStatus.CustomGameNoPlayers);
+            return;
+        }
+
         _ownSteamId = snapshot.OwnSteamId64 ?? _ownSteamId;
         if (snapshot.OwnHeroId != _ownHeroId)
         {
@@ -110,7 +118,7 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
 
     public async Task TickAsync(CancellationToken ct)
     {
-        if (_matchId is null || _spectating || _pollingDone)
+        if (_matchId is null || _spectating || _customGame || _pollingDone)
         {
             return;
         }
@@ -238,6 +246,7 @@ public sealed class MatchTracker(ISteamWebApi steam, TimeProvider time, ILogger<
         _phase = MatchPhase.None;
         _clock = null;
         _spectating = false;
+        _customGame = false;
         _ownHeroId = null;
         _roster = null;
         _live = null;

@@ -417,6 +417,7 @@ public sealed partial class OverlayViewModel : ObservableObject
             _ when stratzExpected && fellBack.Any(h => h.FallbackAfterLimit) => _l.Get(StringKeys.NoticeStratzLimited),
             _ when stratzExpected && stratzDown => _l.Get(StringKeys.NoticeStratzFallback),
             TrackerStatus.WaitingForPlayers when _rows.Count == 0 => _l.Get(StringKeys.NoticeWaitingForPlayers),
+            TrackerStatus.CustomGameNoPlayers when _rows.Count == 0 => _l.Get(StringKeys.NoticeCustomGameNoPlayers),
             _ => null,
         };
     }

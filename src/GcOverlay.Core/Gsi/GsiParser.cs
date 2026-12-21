@@ -41,7 +41,8 @@ public static class GsiParser
                 OwnSteamId64: ULong(player, "steamid"),
                 OwnHeroId: players.Count == 0 && Int(hero, "id") is > 0 and var heroId ? heroId : null,
                 IsSpectating: players.Count > 0,
-                Players: players);
+                Players: players,
+                CustomGame: String(map, "customgamename") is { Length: > 0 } custom ? custom : null);
             return true;
         }
     }

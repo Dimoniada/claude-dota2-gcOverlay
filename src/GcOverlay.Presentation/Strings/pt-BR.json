@@ -105,6 +105,7 @@
   "notice.dailyLimit": "Limite diário do {0} atingido: adicione uma chave do {0} nas Opções ou tente amanhã",
   "notice.feedPortTaken": "A porta {0} está bloqueada por outro programa ou pelo Windows: feche esse programa e reinicie o gcOverlay, ou reinicie o Windows",
   "notice.waitingForPlayers": "Os jogadores aparecem logo após os picks",
+  "notice.customGameNoPlayers": "Eventos e jogos personalizados não compartilham a lista de jogadores",
 
   "overlay.close": "Fechar",
   "overlay.sampleBanner": "APENAS UM EXEMPLO: não é uma partida real",

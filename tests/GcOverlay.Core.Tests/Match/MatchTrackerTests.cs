@@ -354,4 +354,41 @@ public class MatchTrackerTests
 
         Assert.Equal([(MatchPhase.StrategyTime, -30), (MatchPhase.PreGame, -5)], _phases);
     }
+
+    [Fact]
+    public async Task Custom_game_without_a_player_list_says_so_and_never_asks_steam()
+    {
+        var tracker = NewTracker();
+
+        tracker.OnGsi(Own(state: "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", clock: 300) with { CustomGame = "dark_carnival" });
+        tracker.OnServerId(Server);
+        await TickSeconds(tracker, 10);
+
+        Assert.Equal(TrackerStatus.CustomGameNoPlayers, tracker.Status);
+        Assert.Empty(_steam.RealtimeCalls);
+        Assert.Empty(_rosters);
+    }
+
+    [Fact]
+    public async Task Custom_game_needs_no_steam_key_to_say_so()
+    {
+        _steam.HasKey = false;
+        var tracker = NewTracker();
+
+        tracker.OnGsi(Own(state: "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", clock: 300) with { CustomGame = "dark_carnival" });
+        await TickSeconds(tracker, 5);
+
+        Assert.Equal(TrackerStatus.CustomGameNoPlayers, tracker.Status);
+    }
+
+    [Fact]
+    public void Spectated_custom_game_with_players_still_shows_them()
+    {
+        var tracker = NewTracker();
+
+        tracker.OnGsi(Spectator() with { CustomGame = "dark_carnival" });
+
+        Assert.Equal(TrackerStatus.Ready, tracker.Status);
+        Assert.Equal(10, _rosters[^1].Players.Count);
+    }
 }

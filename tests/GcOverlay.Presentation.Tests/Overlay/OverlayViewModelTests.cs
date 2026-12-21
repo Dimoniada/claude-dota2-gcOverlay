@@ -630,4 +630,12 @@ public class OverlayViewModelTests
         Assert.Equal("Последние 2 игры", vm.RightRows.Single().LastGamesText);
         Assert.Equal("Герой появится около 0:30", vm.RightRows.Single().HeroText);
     }
+
+    [Fact]
+    public void Custom_game_without_players_gets_its_own_notice()
+    {
+        _vm.OnTrackerStatus(TrackerStatus.CustomGameNoPlayers);
+
+        Assert.Equal("Event and custom games don't share their player list", _vm.Notice);
+    }
 }

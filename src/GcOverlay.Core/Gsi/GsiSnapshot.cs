@@ -7,7 +7,8 @@ public sealed record GsiSnapshot(
     ulong? OwnSteamId64,
     int? OwnHeroId,
     bool IsSpectating,
-    IReadOnlyList<GsiPlayer> Players)
+    IReadOnlyList<GsiPlayer> Players,
+    string? CustomGame = null)
 {
     public static readonly GsiSnapshot Empty = new(null, null, null, null, null, false, []);
 }

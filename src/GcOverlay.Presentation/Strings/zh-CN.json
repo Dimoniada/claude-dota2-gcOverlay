@@ -105,6 +105,7 @@
   "notice.dailyLimit": "{0} 今日额度已用完：在选项中添加 {0} 密钥，或明天再试",
   "notice.feedPortTaken": "端口 {0} 被其他程序或 Windows 占用：关闭该程序并重启 gcOverlay，或重启 Windows",
   "notice.waitingForPlayers": "选完英雄后立即显示玩家",
+  "notice.customGameNoPlayers": "活动和自定义游戏不提供玩家列表",
 
   "overlay.close": "关闭",
   "overlay.sampleBanner": "仅为示例：不是真实比赛",

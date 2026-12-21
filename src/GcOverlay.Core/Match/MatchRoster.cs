@@ -22,4 +22,6 @@ public enum TrackerStatus
     SteamKeyRejected,
 
     SteamLimited,
+
+    CustomGameNoPlayers,
 }
