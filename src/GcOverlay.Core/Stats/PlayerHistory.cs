@@ -27,6 +27,10 @@ public sealed record PlayerHistory(
     public bool FallbackAfterLimit { get; init; }
 
     public int? LeaderboardRank { get; init; }
+
+    public int? AccountLevel { get; init; }
+
+    public int? SmurfFlag { get; init; }
 }
 
 public sealed record Peer(uint AccountId, int WithGames, int WithWins);

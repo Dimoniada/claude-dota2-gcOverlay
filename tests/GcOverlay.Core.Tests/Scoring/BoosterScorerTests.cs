@@ -34,6 +34,22 @@ public class BoosterScorerTests
     }
 
     [Fact]
+    public void Stratz_smurf_flag_adds_a_strong_reason()
+    {
+        var plain = ScoreOf(History(1u, Record(5, 5)));
+        var flagged = ScoreOf(History(1u, Record(5, 5)) with { SmurfFlag = 2 });
+
+        Assert.Equal("reason.smurfFlag", flagged.Reasons[0].Key);
+        Assert.True(flagged.Percent >= plain.Percent + 35, $"plain {plain.Percent}, flagged {flagged.Percent}");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(null)]
+    public void No_smurf_flag_adds_nothing(int? flag) =>
+        Assert.DoesNotContain(ScoreOf(History(1u, Record(5, 5)) with { SmurfFlag = flag }).Reasons, r => r.Key == "reason.smurfFlag");
+
+    [Fact]
     public void Average_player_scores_low()
     {
         var score = ScoreOf(History(1u, Record(5, 5)));

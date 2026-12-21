@@ -14,7 +14,8 @@
     "fewGames": { "weight": 0.10, "from": 5, "span": 4 },
     "fewFriends": { "weight": 0.10, "from": 10, "span": 10 },
     "lowDotaHours": { "weight": 0.25, "from": 1500, "span": 1200, "minRankTier": 60 },
-    "partnerOfPublic": { "weight": 0.20 }
+    "partnerOfPublic": { "weight": 0.20 },
+    "smurfFlag": { "weight": 0.40 }
   },
   "carried": {
     "queuesWithBooster": { "weight": 0.60, "fullAtGames": 3 },

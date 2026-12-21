@@ -46,7 +46,12 @@ internal static class StratzParser
             JsonRead.Child(account, "isAnonymous")?.ValueKind != JsonValueKind.True,
             JsonRead.Int(player, "matchCount"),
             games.OrderByDescending(g => g.StartTime).ToList(),
-            HistoryProvider.Stratz);
+            HistoryProvider.Stratz)
+        {
+            LeaderboardRank = JsonRead.Int(account, "seasonLeaderboardRank"),
+            AccountLevel = JsonRead.Int(account, "dotaAccountLevel"),
+            SmurfFlag = JsonRead.Int(account, "smurfFlag"),
+        };
     }
 
     private static GameRecord? ParseGame(JsonElement m, double impScale)

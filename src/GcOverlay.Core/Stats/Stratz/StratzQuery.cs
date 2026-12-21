@@ -15,7 +15,7 @@ public static class StratzQuery
             query.Append(CultureInfo.InvariantCulture, $$"""
                   p{{i}}: player(steamAccountId: {{id}}) {
                     steamAccountId matchCount
-                    steamAccount { name isAnonymous seasonRank }
+                    steamAccount { name isAnonymous seasonRank seasonLeaderboardRank dotaAccountLevel smurfFlag }
                     matches(request: { take: {{take}}, lobbyTypeIds: [0, 7], gameModeIds: [1, 2, 3, 4, 5, 16, 22] }) {
                       id didRadiantWin startDateTime durationSeconds lobbyType
                       players(steamAccountId: {{id}}) { heroId isRadiant isVictory kills deaths assists goldPerMinute imp partyId }

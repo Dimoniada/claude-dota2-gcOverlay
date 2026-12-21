@@ -119,12 +119,12 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Rectangle Width="9" Height="9" Margin="0,0,2,0" RadiusX="1.5" RadiusY="1.5"
+                                            <Rectangle Width="8" Height="8" Margin="0,0,2,0" RadiusX="1.5" RadiusY="1.5"
                                                        Fill="{Binding Converter={StaticResource WinBrushConverter}}" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <TextBlock Text="{Binding RecordText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center"
+                                <TextBlock Text="{Binding RecordText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="3,0,0,0" VerticalAlignment="Center"
                                            MaxWidth="132" TextTrimming="CharacterEllipsis" ToolTip="{Binding RecordText}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Visibility="{Binding IsLoadingGames, Converter={StaticResource BoolToVisibility}}">
@@ -222,11 +222,12 @@
                                 </ItemsControl.ItemsPanel>
                             </ItemsControl>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding ShowBadges, Converter={StaticResource BoolToVisibility}}" Margin="20,0,0,0">
-                            <TextBlock Text="{Binding [badge.booster], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0" />
-                            <ContentPresenter Content="{Binding Booster}" ContentTemplate="{StaticResource BadgeTemplate}" />
-                            <TextBlock Text="{Binding [badge.carried], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="10,0,5,0" />
-                            <ContentPresenter Content="{Binding Carried}" ContentTemplate="{StaticResource BadgeTemplate}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" Background="Transparent"
+                                    ToolTip="{Binding [details.levelTip], Source={StaticResource L}}" Visibility="{Binding AccountLevelText, Converter={StaticResource VisibleWhen}}">
+                            <TextBlock Text="{Binding [details.level], Source={StaticResource L}}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0" />
+                            <Border CornerRadius="9" Padding="7,1" MinWidth="44" Height="18" Background="{StaticResource GreyBadgeBrush}">
+                                <TextBlock Text="{Binding AccountLevelText}" Foreground="White" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
                         </StackPanel>
                     </Grid>
                     <TextBlock Text="{Binding WhyText}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" MaxWidth="616" HorizontalAlignment="Left" Margin="0,6,0,0"

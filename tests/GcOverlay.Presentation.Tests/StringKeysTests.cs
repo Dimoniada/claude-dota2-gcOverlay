@@ -41,6 +41,7 @@ public class StringKeysTests
     [InlineData("reason.steamFriends")]
     [InlineData("reason.dotaHours")]
     [InlineData("reason.partnerOf")]
+    [InlineData("reason.smurfFlag")]
     [InlineData("reason.queuesWith")]
     [InlineData("reason.winsWith")]
     [InlineData("reason.performanceLow")]

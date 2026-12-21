@@ -34,7 +34,8 @@ public sealed record BoosterSignals(
     Signal FewGames,
     Signal FewFriends,
     Signal LowDotaHours,
-    Signal PartnerOfPublic);
+    Signal PartnerOfPublic,
+    Signal SmurfFlag);
 
 public sealed record CarriedSignals(Signal QueuesWithBooster, Signal WinsWithPartner, Signal PerformanceLow);
 
@@ -60,7 +61,8 @@ public sealed record ScoreWeights(int MinGames, double StratzImpScale, BoosterSi
             FewGames: new Signal(0.10, From: 5, Span: 4),
             FewFriends: new Signal(0.10, From: 10, Span: 10),
             LowDotaHours: new Signal(0.25, From: 1500, Span: 1200, MinRankTier: 60),
-            PartnerOfPublic: new Signal(0.20)),
+            PartnerOfPublic: new Signal(0.20),
+            SmurfFlag: new Signal(0.40)),
         Carried: new CarriedSignals(
             QueuesWithBooster: new Signal(0.60, FullAtGames: 3),
             WinsWithPartner: new Signal(0.30, From: 0.1, Span: 0.3, MinGames: 3),
@@ -101,7 +103,8 @@ public sealed record ScoreWeights(int MinGames, double StratzImpScale, BoosterSi
                 b.FewGames ?? d.Booster.FewGames,
                 b.FewFriends ?? d.Booster.FewFriends,
                 b.LowDotaHours ?? d.Booster.LowDotaHours,
-                b.PartnerOfPublic ?? d.Booster.PartnerOfPublic),
+                b.PartnerOfPublic ?? d.Booster.PartnerOfPublic,
+                b.SmurfFlag ?? d.Booster.SmurfFlag),
             Carried: new CarriedSignals(
                 c.QueuesWithBooster ?? d.Carried.QueuesWithBooster,
                 c.WinsWithPartner ?? d.Carried.WinsWithPartner,

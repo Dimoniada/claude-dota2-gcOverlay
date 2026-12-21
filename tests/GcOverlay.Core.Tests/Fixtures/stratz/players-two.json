@@ -4,7 +4,7 @@
     "p0": {
       "steamAccountId": 1002,
       "matchCount": 812,
-      "steamAccount": { "name": "Player 2", "isAnonymous": false, "seasonRank": 75 },
+      "steamAccount": { "name": "Player 2", "isAnonymous": false, "seasonRank": 75, "seasonLeaderboardRank": 1240, "dotaAccountLevel": 173, "smurfFlag": 2 },
       "matches": [
         {
           "id": 8000000201, "didRadiantWin": true, "startDateTime": 1797700000, "durationSeconds": 2400, "lobbyType": "RANKED",
@@ -23,7 +23,7 @@
     "p1": {
       "steamAccountId": 1003,
       "matchCount": 0,
-      "steamAccount": { "name": "Player 3", "isAnonymous": true, "seasonRank": null },
+      "steamAccount": { "name": "Player 3", "isAnonymous": true, "seasonRank": null, "seasonLeaderboardRank": null, "dotaAccountLevel": null, "smurfFlag": null },
       "matches": []
     }
   }

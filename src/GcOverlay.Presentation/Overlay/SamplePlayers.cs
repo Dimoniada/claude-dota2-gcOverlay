@@ -11,6 +11,7 @@ public static class SamplePlayers
     private static readonly int[] Heroes = [8, 90, 44, 53, 74, 1, 2, 5, 14, 129];
     private static readonly int[] Boosters = [8, 12, 91, 34, 5, 22, 64, 15, 41, 9];
     private static readonly int?[] Ranks = [54, 72, 31, 80, 45, 65, null, 22, 75, 80];
+    private static readonly int[] Levels = [212, 96, 18, 340, 157, 128, 9, 61, 275, 402];
 
     public static MatchRoster Roster { get; } = new(MatchId, true, null,
         Enumerable.Range(0, 10)
@@ -32,6 +33,7 @@ public static class SamplePlayers
             var history = new PlayerHistory(p.AccountId, p.Name, Ranks[i], !hidden, 1500 + (i * 300), games, HistoryProvider.OpenDota)
             {
                 LeaderboardRank = i == 3 ? 1240 : null,
+                AccountLevel = Levels[i],
             };
             var links = p.AccountId is 900003u or 900004u ? new[] { party } : [];
             Reason reason = hidden

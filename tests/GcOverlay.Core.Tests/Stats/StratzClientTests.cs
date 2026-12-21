@@ -39,6 +39,7 @@ public class StratzClientTests
         Assert.Contains("lobbyTypeIds: [0, 7]", query);
         Assert.Contains("gameModeIds: [1, 2, 3, 4, 5, 16, 22]", query);
         Assert.Contains("imp partyId", query);
+        Assert.Contains("steamAccount { name isAnonymous seasonRank seasonLeaderboardRank dotaAccountLevel smurfFlag }", query);
     }
 
     [Fact]
@@ -73,6 +74,9 @@ public class StratzClientTests
         Assert.Equal(HistoryProvider.Stratz, history.Provider);
         Assert.Equal("Player 2", history.Name);
         Assert.Equal(75, history.RankTier);
+        Assert.Equal(1240, history.LeaderboardRank);
+        Assert.Equal(173, history.AccountLevel);
+        Assert.Equal(2, history.SmurfFlag);
         Assert.Equal(812, history.TotalMatches);
         Assert.True(history.IsMatchDataPublic);
         Assert.Equal(3, history.Games.Count);
@@ -107,6 +111,9 @@ public class StratzClientTests
 
         Assert.False(history.IsMatchDataPublic);
         Assert.Empty(history.Games);
+        Assert.Null(history.LeaderboardRank);
+        Assert.Null(history.AccountLevel);
+        Assert.Null(history.SmurfFlag);
     }
 
     [Fact]

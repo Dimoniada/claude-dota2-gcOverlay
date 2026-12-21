@@ -113,6 +113,9 @@ public sealed partial class PlayerRowViewModel : ObservableObject
     [ObservableProperty]
     public partial string? RankTooltip { get; set; }
 
+    [ObservableProperty]
+    public partial string? AccountLevelText { get; set; }
+
     public void UpdatePlayer(RosterPlayer player)
     {
         Nickname = player.Name;
@@ -156,6 +159,7 @@ public sealed partial class PlayerRowViewModel : ObservableObject
         ShowInvestigation = hidden && games.Count < InvestigationBelowGames;
         Investigation = ShowInvestigation ? BuildInvestigation(stats, partners) : [];
         ShowRankOf(history);
+        AccountLevelText = history?.AccountLevel?.ToString(CultureInfo.InvariantCulture);
 
         Tick();
     }

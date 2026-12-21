@@ -81,6 +81,11 @@ public sealed class BoosterScorer(ScoreWeights weights, TimeProvider time)
             Add(w.LowDotaHours, w.LowDotaHours.Down(hours), "reason.dotaHours", hours, new TextKey(medal));
         }
 
+        if (history?.SmurfFlag > 0)
+        {
+            Add(w.SmurfFlag, 1, "reason.smurfFlag");
+        }
+
         var hidden = history is null || !history.IsMatchDataPublic;
         if (hidden && linksToPublicPlayers.FirstOrDefault(l => l.Involves(accountId)) is { } link)
         {

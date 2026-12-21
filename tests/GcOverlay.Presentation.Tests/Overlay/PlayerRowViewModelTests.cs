@@ -156,6 +156,18 @@ public class PlayerRowViewModelTests
         Assert.Equal(tooltip, row.RankTooltip);
     }
 
+    [Theory]
+    [InlineData(173, "173")]
+    [InlineData(null, null)]
+    public void Details_header_shows_the_dota_account_level_when_known(int? level, string? text)
+    {
+        var row = Row();
+
+        row.Update(Stats(1002u, history: History(1002u, []) with { AccountLevel = level }), HistorySite.Dotabuff, Names);
+
+        Assert.Equal(text, row.AccountLevelText);
+    }
+
     [Fact]
     public void Rank_medal_waits_for_the_player_stats()
     {
