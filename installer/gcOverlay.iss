@@ -82,13 +82,19 @@ Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "zhCN"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [Messages]
-; The language window: the choice is also the app's first language
-en.SelectLanguageLabel=Select the language for the installation and for the first start of {#APP_NAME}. You can change it later in Options.
-es.SelectLanguageLabel=Selecciona el idioma para la instalación y el primer inicio de {#APP_NAME}. Puedes cambiarlo más tarde en Opciones.
-ptBR.SelectLanguageLabel=Selecione o idioma da instalação e do primeiro início do {#APP_NAME}. Você pode mudá-lo depois nas Opções.
-ru.SelectLanguageLabel=Выберите язык для установки и первого запуска {#APP_NAME}. Позже его можно изменить в настройках.
-uk.SelectLanguageLabel=Виберіть мову для встановлення та першого запуску {#APP_NAME}. Пізніше її можна змінити в налаштуваннях.
-zhCN.SelectLanguageLabel=选择安装和首次启动 {#APP_NAME} 时使用的语言。之后可以在选项中更改。
+; The language window; the choice is also the app's first language
+en.SelectLanguageTitle=Language
+en.SelectLanguageLabel=Select:
+es.SelectLanguageTitle=Idioma
+es.SelectLanguageLabel=Selecciona:
+ptBR.SelectLanguageTitle=Idioma
+ptBR.SelectLanguageLabel=Selecione:
+ru.SelectLanguageTitle=Язык
+ru.SelectLanguageLabel=Выберите:
+uk.SelectLanguageTitle=Мова
+uk.SelectLanguageLabel=Виберіть:
+zhCN.SelectLanguageTitle=语言
+zhCN.SelectLanguageLabel=请选择：
 
 [CustomMessages]
 ; The app's own code of each language, saved for its first start (UiLanguage.InstallerChoiceFile)
