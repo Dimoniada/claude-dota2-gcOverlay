@@ -31,7 +31,7 @@ public class FirstRunViewModelTests
     {
         var vm = new FirstRunViewModel(new FakeFeed(FeedStatus.NotInstalled), English);
 
-        Assert.Equal("Set Dota 2 to Borderless Window: Settings → Video → Display mode", vm.BorderlessText);
+        Assert.Equal("Set Dota2 to Borderless Window: Settings → Video → Display mode", vm.BorderlessText);
         Assert.Contains("Steam Web API key", vm.KeysText);
     }
 
@@ -55,7 +55,7 @@ public class FirstRunViewModelTests
         var vm = new FirstRunViewModel(new FakeFeed(FeedStatus.DotaNotFound), English);
 
         Assert.True(vm.DotaNotFound);
-        Assert.Equal("Dota 2 not found", vm.FeedStatusText);
+        Assert.Equal("Dota2 not found", vm.FeedStatusText);
         Assert.Equal(FeedStatus.DotaNotFound, vm.FeedState);
     }
 
@@ -103,7 +103,7 @@ public class FirstRunViewModelTests
 
         l.Use("ru");
 
-        Assert.Equal("Включите в Dota 2 оконный режим без рамки", vm.BorderlessText);
+        Assert.Equal("Включите в Dota2 оконный режим без рамки", vm.BorderlessText);
         Assert.Contains(nameof(vm.BorderlessText), changed);
         Assert.Contains(nameof(vm.KeysText), changed);
     }

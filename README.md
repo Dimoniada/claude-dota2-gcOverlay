@@ -1,6 +1,6 @@
 # gcOverlay
 
-A small Windows overlay for Dota 2 that shows, for every player in your match, how their recent games went, and how likely they are to be a **booster** or **carried by a booster**.
+A small Windows overlay for Dota2 that shows, for every player in your match, how their recent games went, and how likely they are to be a **booster** or **carried by a booster**.
 
 Author: **Vladyslav Dubov**
 
@@ -30,7 +30,7 @@ The scores are hints, not proof. Each one lists its reasons.
 ## What you need
 
 - Windows 10 or 11, 64-bit.
-- Dota 2 in **Borderless Window** mode: Settings → Video → Display mode.
+- Dota2 in **Borderless Window** mode: Settings → Video → Display mode.
 - A free **Steam Web API key**, for your own matches. Your Steam account must have spent at least $5 in the store.
 - Optional: a free **STRATZ token**. With it, players are compared with others on the same hero **at the same rank** (without it, only on the same hero), and you also get the Trophy level, the leaderboard place and STRATZ's smurf flag.
 - Optional: an **OpenDota key**, only if you hit OpenDota's free limit (3,000 calls a day).
@@ -42,7 +42,7 @@ No Dota Plus or any other subscription is needed.
 1. Download `gcOverlay-Setup-<version>.exe` from the [Releases](https://github.com/Dimoniada/claude-dota2-gcOverlay/releases) page. It is the only official download.
 2. Run it. It first asks for the language; the installer and gcOverlay both use it, and you can change it later in Options. It installs for your Windows user only, no admin rights needed.
    From version 1.5 the installer and the app are code-signed: Windows shows **Open Source Developer Vladyslav Dubov** as the publisher. The certificate is new and has no reputation with Windows yet, so SmartScreen may still warn at first: choose **More info → Run anyway**.
-3. In the welcome window, click **Install game data feed** if it says "Not installed", then **restart Dota 2**. If you skip it, the overlay reminds you when you open it.
+3. In the welcome window, click **Install game data feed** if it says "Not installed", then **restart Dota2**. If you skip it, the overlay reminds you when you open it.
 
 ![Welcome window](docs/images/first-run.png)
 
@@ -56,7 +56,7 @@ Open Options from the tray icon: double-click it, or right-click it and choose *
 
 | Key | Get it at | What it's for |
 |---|---|---|
-| Steam Web API key | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name, e.g. `gcOverlay`) | Finding the players in your own matches; Steam profile facts; players' current Steam names (without it, some names may differ from Dota 2's scoreboard) |
+| Steam Web API key | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name, e.g. `gcOverlay`) | Finding the players in your own matches; Steam profile facts; players' current Steam names (without it, some names may differ from Dota2's scoreboard) |
 | STRATZ token (optional) | [stratz.com/api](https://stratz.com/api) | Comparing players at the same rank; Trophy level, leaderboard place, smurf flag |
 | OpenDota key (optional) | [opendota.com/api-keys](https://www.opendota.com/api-keys) | More OpenDota calls than the free limit |
 
@@ -82,11 +82,11 @@ Changes apply at once. **Save** keeps them, together with where you put the wind
 - In your match, after picks: press **Shift+Tab**.
 - While spectating: press Shift+Tab any time.
 - Drag the overlay to move it. Esc or × closes it.
-- If it says "Game data feed isn't installed", install it in Options → Data sources and restart Dota 2.
+- If it says "Game data feed isn't installed", install it in Options → Data sources and restart Dota2.
 
 ## Uninstall
 
-Settings → Apps → **Dota2 gcOverlay** → Uninstall. It also removes the game data feed file from Dota 2's folder, and asks whether to delete your settings.
+Settings → Apps → **Dota2 gcOverlay** → Uninstall. It also removes the game data feed file from Dota2's folder, and asks whether to delete your settings.
 
 ## Build from source
 
@@ -101,7 +101,7 @@ The installer is written to `artifacts\installer`. GitHub Actions builds the sam
 
 ## How it was made
 
-gcOverlay was built mainly by AI ([Claude Code](https://claude.com/claude-code)) in one evening, with a human deciding what to build, reviewing every screen and testing it in real Dota 2 matches.
+gcOverlay was built mainly by AI ([Claude Code](https://claude.com/claude-code)) in one evening, with a human deciding what to build, reviewing every screen and testing it in real Dota2 matches.
 
 ## Support the project
 

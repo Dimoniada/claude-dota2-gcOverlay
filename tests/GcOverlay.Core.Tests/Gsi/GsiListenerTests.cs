@@ -72,7 +72,7 @@ public class GsiListenerTests
 
         await Post(port, "{\"auth\":{\"token\":\"old\"}}");
         var warning = Assert.Single(logger.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Warning);
-        Assert.Contains("Restart Dota 2", warning.Message);
+        Assert.Contains("Restart Dota2", warning.Message);
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public class GsiListenerTests
         await Post(port, "{\"auth\":{\"token\":\"old\"}}");
 
         var warning = Assert.Single(logger.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Warning);
-        Assert.Contains("Restart Dota 2", warning.Message);
+        Assert.Contains("Restart Dota2", warning.Message);
     }
 
     [Fact]

@@ -163,7 +163,7 @@ Type: files; Name: "{#LANGUAGE_FILE}"
 Type: dirifempty; Name: "{app}"
 
 [UninstallRun]
-; Remove the game data feed (GSI config) from Dota 2's folder
+; Remove the game data feed (GSI config) from Dota2's folder
 Filename: "{app}\{#APP_EXE}"; Parameters: "--remove-feed"; RunOnceId: "RemoveFeed"; Flags: runhidden waituntilterminated
 
 [Code]

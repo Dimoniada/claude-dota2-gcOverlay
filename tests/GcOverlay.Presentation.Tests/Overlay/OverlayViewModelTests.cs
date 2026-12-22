@@ -660,7 +660,7 @@ public class OverlayViewModelTests
     {
         _vm.OnRoster(SpectatorRoster());
 
-        Assert.Equal("Without a Steam key, some names may differ from Dota 2's scoreboard", _vm.Notice);
+        Assert.Equal("Without a Steam key, some names may differ from Dota2's scoreboard", _vm.Notice);
     }
 
     [Fact]
@@ -690,7 +690,7 @@ public class OverlayViewModelTests
         var vm = new OverlayViewModel(_settings, Heroes, English, new FakeTimeProvider(Now), () => feed);
 
         vm.OnShowHotkey();
-        Assert.Equal("Game data feed isn't installed: install it in Options → Data sources, then restart Dota 2", vm.Notice);
+        Assert.Equal("Game data feed isn't installed: install it in Options → Data sources, then restart Dota2", vm.Notice);
 
         feed = FeedStatus.Installed;
         vm.BeginOptionsPreview();

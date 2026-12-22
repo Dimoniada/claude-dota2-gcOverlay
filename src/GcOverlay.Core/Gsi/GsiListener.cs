@@ -104,7 +104,7 @@ public sealed class GsiListener(GsiConfig config, ILogger<GsiListener> logger) :
                 return true;
             case not null:
                 WarnOnce(ref _warnedWrongToken,
-                    "GSI payloads are being ignored because their token doesn't match. Restart Dota 2 so it reads the current config.");
+                    "GSI payloads are being ignored because their token doesn't match. Restart Dota2 so it reads the current config.");
                 return false;
             default:
                 logger.LogDebug("Ignored a request that isn't a GSI payload");

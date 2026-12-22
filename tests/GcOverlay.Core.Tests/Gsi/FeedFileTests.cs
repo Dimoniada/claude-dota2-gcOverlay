@@ -27,6 +27,6 @@ public class FeedFileTests : IDisposable
         Assert.False(FeedFile.TryInstall(_dota, new GsiConfig(52790, "t"), out var path, out var error));
 
         Assert.Null(path);
-        Assert.StartsWith("Can't write the game data feed file into Dota 2's folder:", error);
+        Assert.StartsWith("Can't write the game data feed file into Dota2's folder:", error);
     }
 }

@@ -244,7 +244,7 @@ public class PlayerRowViewModelTests
                 ("Steam account age", "120 days"),
                 ("Steam level", "2"),
                 ("Games on Steam", "hidden"),
-                ("Dota 2 hours", "340"),
+                ("Dota2 hours", "340"),
                 ("Steam friends", "4"),
                 ("Frequent partner of", "x1"),
             ],

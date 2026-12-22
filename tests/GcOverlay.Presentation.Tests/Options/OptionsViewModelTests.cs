@@ -481,7 +481,7 @@ public class OptionsViewModelTests
     [Fact]
     public void Condebug_text_shown()
     {
-        Assert.Equal("Dota 2 launch option -condebug: not needed", NewVm().CondebugText);
+        Assert.Equal("Dota2 launch option -condebug: not needed", NewVm().CondebugText);
     }
 
     [Fact]

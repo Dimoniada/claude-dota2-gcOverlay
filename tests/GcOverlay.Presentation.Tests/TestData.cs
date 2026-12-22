@@ -24,7 +24,7 @@ internal static class TestData
           "options.feedNotInstalled": "Не установлен",
           "check.works": "✓ Работает",
           "update.upToDate": "У вас последняя версия",
-          "firstrun.borderless": "Включите в Dota 2 оконный режим без рамки"
+          "firstrun.borderless": "Включите в Dota2 оконный режим без рамки"
         }
         """;
 
