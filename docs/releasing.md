@@ -32,6 +32,7 @@ with the Certum certificate comes in a 1.x update (see the end of this page).
 ## Release notes format (owner, 2026-12-21)
 
 Every release opens with the changes, section by section, in this order, with a line between sections
+(each section heading starts with its icon: ✨ New Features, 🐛 Bug Fixes, 🔧 Other Improvements; owner, 2026-12-22)
 (like flameshot's releases). Leave out a section that has nothing in it. Each item is one bullet: a short bold
 summary in plain words, then one sentence on what the user notices. The workflow's download block (installer
 name, SHA-256, SmartScreen note) stays at the end, after the last line.
@@ -39,17 +40,17 @@ name, SHA-256, SmartScreen note) stays at the end, after the last line.
 ```markdown
 ## What's Changed
 
-### New Features
+### ✨ New Features
 - **Short summary.** What the user notices.
 
 ---
 
-### Bug Fixes
+### 🐛 Bug Fixes
 - **Short summary.** What was wrong and how it behaves now.
 
 ---
 
-### Other Improvements
+### 🔧 Other Improvements
 - **Short summary.** Layout, wording, speed, translations.
 
 ---
