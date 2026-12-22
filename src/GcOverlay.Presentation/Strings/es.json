@@ -156,6 +156,7 @@
   "options.reinstall": "Reinstalar",
   "options.condebugActive": "Opción de inicio de Dota2 -condebug: activa",
   "options.condebugNotNeeded": "Opción de inicio de Dota2 -condebug: no necesaria",
+  "options.exclusiveFullscreen": "Dota2 está en pantalla completa exclusiva: el overlay no puede verse",
   "options.version": "Versión actual",
   "options.autoupdate": "Actualización automática",
   "options.updates": "Actualizaciones",
@@ -185,7 +186,6 @@
   "tray.quit": "Salir",
   "tray.updating": "Actualizando a {0}...",
   "tray.updated": "Actualizado a {0}",
-  "tray.exclusiveFullscreen": "Dota2 está en pantalla completa exclusiva y el overlay no puede verse. Cambia a ventana sin bordes: Ajustes → Vídeo → Modo de pantalla",
   "tray.updateAvailable": "Dota2 gcOverlay {0} está disponible",
 
   "firstrun.title": "Bienvenido a Dota2 gcOverlay",

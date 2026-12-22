@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GcOverlay.Core.Dota;
 using GcOverlay.Core.Gsi;
 using GcOverlay.Core.Keys;
 using GcOverlay.Core.Localization;
@@ -32,6 +33,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     private readonly IFeedInstaller _feed;
     private readonly ILocalizer _l;
     private readonly Action<Action> _dispatch;
+    private readonly Func<DisplayMode>? _displayMode;
     private readonly AppSettings _snapshot;
     private (int X, int Y)? _windowSpot;
     private readonly bool _startupSnapshot;
@@ -72,7 +74,8 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         SupportLinks support,
         ILocalizer l,
         TimeProvider time,
-        Action<Action>? dispatch = null)
+        Action<Action>? dispatch = null,
+        Func<DisplayMode>? displayMode = null)
     {
         _settings = settings;
         _startup = startup;
@@ -85,6 +88,8 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         OpenDotaCheck = new KeyCheckViewModel("OpenDota", isToken: false, l);
         _l = l;
         _dispatch = dispatch ?? (action => action());
+        _displayMode = displayMode;
+        ExclusiveFullscreen = IsExclusiveFullscreen();
         _snapshot = settings.Current;
         _startupSnapshot = startup.IsEnabled();
         _localZone = time.LocalTimeZone;
@@ -218,6 +223,21 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
     public partial FeedStatus FeedState { get; set; }
 
     public string CondebugText => _l.Get(_condebugActive ? StringKeys.OptionsCondebugActive : StringKeys.OptionsCondebugNotNeeded);
+
+    [ObservableProperty]
+    public partial bool ExclusiveFullscreen { get; set; }
+
+    public string ExclusiveFullscreenText => _l.Get(StringKeys.OptionsExclusiveFullscreen);
+
+    partial void OnSectionChanged(OptionsSection value)
+    {
+        if (value == OptionsSection.Overlay)
+        {
+            ExclusiveFullscreen = IsExclusiveFullscreen();
+        }
+    }
+
+    private bool IsExclusiveFullscreen() => _displayMode?.Invoke() == DisplayMode.ExclusiveFullscreen;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FeedProblemText))]
@@ -402,6 +422,7 @@ public sealed partial class OptionsViewModel : ObservableObject, IDisposable
         UpdateHint = UpdateHintText();
         OnPropertyChanged(nameof(InstallUpdateText));
         OnPropertyChanged(nameof(CondebugText));
+        OnPropertyChanged(nameof(ExclusiveFullscreenText));
         OnPropertyChanged(nameof(FeedProblemText));
         OnPropertyChanged(nameof(ShowHotkeyText));
         OnPropertyChanged(nameof(DetailsKeyText));

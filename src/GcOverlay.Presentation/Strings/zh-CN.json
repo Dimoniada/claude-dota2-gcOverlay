@@ -156,6 +156,7 @@
   "options.reinstall": "重新安装",
   "options.condebugActive": "Dota2 启动选项 -condebug：已启用",
   "options.condebugNotNeeded": "Dota2 启动选项 -condebug：不需要",
+  "options.exclusiveFullscreen": "Dota2 处于独占全屏模式：覆盖层无法显示",
   "options.version": "当前版本",
   "options.autoupdate": "自动更新",
   "options.updates": "更新",
@@ -185,7 +186,6 @@
   "tray.quit": "退出",
   "tray.updating": "正在更新到 {0}...",
   "tray.updated": "已更新到 {0}",
-  "tray.exclusiveFullscreen": "Dota2 处于独占全屏模式，覆盖层无法显示。请切换到无边框窗口：设置 → 视频 → 显示模式",
   "tray.updateAvailable": "Dota2 gcOverlay {0} 可用",
 
   "firstrun.title": "欢迎使用 Dota2 gcOverlay",

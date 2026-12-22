@@ -89,6 +89,7 @@ public static class StringKeys
     public const string OptionsReinstall = "options.reinstall";
     public const string OptionsCondebugActive = "options.condebugActive";
     public const string OptionsCondebugNotNeeded = "options.condebugNotNeeded";
+    public const string OptionsExclusiveFullscreen = "options.exclusiveFullscreen";
     public const string OptionsCheckUpdates = "options.checkUpdates";
     public const string OptionsSave = "options.save";
     public const string OptionsCancel = "options.cancel";
@@ -110,7 +111,6 @@ public static class StringKeys
     public const string TrayUpdateAvailable = "tray.updateAvailable";
     public const string TrayUpdating = "tray.updating";
     public const string TrayUpdated = "tray.updated";
-    public const string TrayExclusiveFullscreen = "tray.exclusiveFullscreen";
 
     public const string FirstRunTitle = "firstrun.title";
     public const string FirstRunBorderless = "firstrun.borderless";

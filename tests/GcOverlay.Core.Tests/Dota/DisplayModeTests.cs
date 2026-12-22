@@ -39,22 +39,4 @@ public class DisplayModeTests
         File.WriteAllText(Path.Combine(folder, "video.txt"), "\"video.cfg\"\n{\n\t\"setting.fullscreen\"");
         Assert.Equal(DisplayMode.Unknown, DotaDisplayMode.Read(temp.Path, 1001u));
     }
-
-    [Fact]
-    public void Exclusive_notice_comes_once_per_dota2_start()
-    {
-        var notice = new ExclusiveFullscreenNotice();
-        var started = new DateTime(2026, 12, 22, 19, 0, 0);
-
-        Assert.True(notice.ShouldShow(DisplayMode.ExclusiveFullscreen, started));
-        Assert.False(notice.ShouldShow(DisplayMode.ExclusiveFullscreen, started));
-        Assert.True(notice.ShouldShow(DisplayMode.ExclusiveFullscreen, started.AddHours(1)));
-    }
-
-    [Theory]
-    [InlineData(DisplayMode.Borderless)]
-    [InlineData(DisplayMode.Windowed)]
-    [InlineData(DisplayMode.Unknown)]
-    public void Other_modes_get_no_notice(DisplayMode mode) =>
-        Assert.False(new ExclusiveFullscreenNotice().ShouldShow(mode, new DateTime(2026, 12, 22)));
 }

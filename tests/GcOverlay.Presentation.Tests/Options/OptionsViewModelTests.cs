@@ -1,3 +1,4 @@
+using GcOverlay.Core.Dota;
 using GcOverlay.Core.Gsi;
 using GcOverlay.Core.Keys;
 using GcOverlay.Core.Settings;
@@ -609,5 +610,34 @@ public class OptionsViewModelTests
 
         Assert.False(vm.CanInstallUpdate);
         Assert.True(vm.UpdateAvailable);
+    }
+
+    [Fact]
+    public void Overlay_section_warns_while_dota2_is_in_exclusive_fullscreen()
+    {
+        var mode = DisplayMode.ExclusiveFullscreen;
+        using var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, _downloader,
+            new SupportLinks(null, null, null), English, _time, displayMode: () => mode);
+
+        Assert.True(vm.ExclusiveFullscreen);
+        Assert.Equal("Dota2 is in Exclusive Fullscreen: the overlay can't show", vm.ExclusiveFullscreenText);
+
+        mode = DisplayMode.Borderless;
+        vm.Section = OptionsSection.General;
+        vm.Section = OptionsSection.Overlay;
+
+        Assert.False(vm.ExclusiveFullscreen);
+    }
+
+    [Theory]
+    [InlineData(DisplayMode.Borderless)]
+    [InlineData(DisplayMode.Windowed)]
+    [InlineData(DisplayMode.Unknown)]
+    public void Overlay_section_has_no_warning_in_other_modes(DisplayMode mode)
+    {
+        using var vm = new OptionsViewModel(_settings, _startup, _updates, _feed, _keys, _downloader,
+            new SupportLinks(null, null, null), English, _time, displayMode: () => mode);
+
+        Assert.False(vm.ExclusiveFullscreen);
     }
 }

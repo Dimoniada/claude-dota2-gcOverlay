@@ -156,6 +156,7 @@
   "options.reinstall": "Встановити",
   "options.condebugActive": "Параметр запуску Dota2 -condebug: увімкнено",
   "options.condebugNotNeeded": "Параметр запуску Dota2 -condebug: не потрібен",
+  "options.exclusiveFullscreen": "Dota2 в ексклюзивному повноекранному режимі: оверлей не видно",
   "options.version": "Поточна версія",
   "options.autoupdate": "Автооновлення",
   "options.updates": "Оновлення",
@@ -185,7 +186,6 @@
   "tray.quit": "Вийти",
   "tray.updating": "Оновлення до {0}...",
   "tray.updated": "Оновлено до {0}",
-  "tray.exclusiveFullscreen": "Dota2 в ексклюзивному повноекранному режимі, тому оверлей не видно. Увімкніть «Вікно без рамки»: Налаштування → Відео → Режим відображення",
   "tray.updateAvailable": "Доступна Dota2 gcOverlay {0}",
 
   "firstrun.title": "Ласкаво просимо до Dota2 gcOverlay",

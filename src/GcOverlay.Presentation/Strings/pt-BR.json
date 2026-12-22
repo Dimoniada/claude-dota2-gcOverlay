@@ -156,6 +156,7 @@
   "options.reinstall": "Reinstalar",
   "options.condebugActive": "Opção de inicialização do Dota2 -condebug: ativa",
   "options.condebugNotNeeded": "Opção de inicialização do Dota2 -condebug: não necessária",
+  "options.exclusiveFullscreen": "O Dota2 está em tela cheia exclusiva: o overlay não aparece",
   "options.version": "Versão atual",
   "options.autoupdate": "Atualização automática",
   "options.updates": "Atualizações",
@@ -185,7 +186,6 @@
   "tray.quit": "Sair",
   "tray.updating": "Atualizando para {0}...",
   "tray.updated": "Atualizado para {0}",
-  "tray.exclusiveFullscreen": "O Dota2 está em tela cheia exclusiva, então o overlay não aparece. Mude para janela sem bordas: Configurações → Vídeo → Modo de exibição",
   "tray.updateAvailable": "Dota2 gcOverlay {0} está disponível",
 
   "firstrun.title": "Bem-vindo ao Dota2 gcOverlay",

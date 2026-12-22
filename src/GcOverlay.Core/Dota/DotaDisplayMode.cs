@@ -48,19 +48,3 @@ public static class DotaDisplayMode
         }
     }
 }
-
-public sealed class ExclusiveFullscreenNotice
-{
-    private DateTime? _shownFor;
-
-    public bool ShouldShow(DisplayMode mode, DateTime dotaStarted)
-    {
-        if (mode != DisplayMode.ExclusiveFullscreen || _shownFor == dotaStarted)
-        {
-            return false;
-        }
-
-        _shownFor = dotaStarted;
-        return true;
-    }
-}

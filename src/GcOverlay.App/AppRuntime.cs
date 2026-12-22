@@ -65,8 +65,6 @@ public sealed class AppRuntime(
     private int? _feedPortTaken;
     private LanguageSync? _languageSync;
     private AutoUpdater? _updater;
-    private string? _displayCheckedFor;
-    private readonly ExclusiveFullscreenNotice _exclusiveNotice = new();
 
     public void Start(bool showOptions, bool updated = false)
     {
@@ -155,7 +153,7 @@ public sealed class AppRuntime(
             return;
         }
 
-        var vm = new OptionsViewModel(settings, startup, updates, feed, keyChecker, downloader, _support, l, time, action => _ui.Invoke(action));
+        var vm = new OptionsViewModel(settings, startup, updates, feed, keyChecker, downloader, _support, l, time, action => _ui.Invoke(action), ReadDisplayMode);
         vm.OpenUrl += Browser.Open;
         vm.InstallRequested += StartInstaller;
         vm.FeedPortTaken = _feedPortTaken;
@@ -315,12 +313,6 @@ public sealed class AppRuntime(
             session.OwnAccountId = SteamIds.ToAccountId(own);
         }
 
-        if (snapshot.MatchId is { } matchId && matchId != _displayCheckedFor)
-        {
-            _displayCheckedFor = matchId;
-            WarnIfExclusiveFullscreen();
-        }
-
         tracker.OnGsi(snapshot);
     }
 
@@ -356,24 +348,6 @@ public sealed class AppRuntime(
             ? DotaDisplayMode.Read(Path.GetFullPath(steam), account)
             : DisplayMode.Unknown;
 
-    private void WarnIfExclusiveFullscreen()
-    {
-        using var dota = Process.GetProcessesByName("dota2").FirstOrDefault();
-        DateTime started;
-        try
-        {
-            started = dota?.StartTime ?? DateTime.MinValue;
-        }
-        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
-        {
-            started = DateTime.MinValue;
-        }
-
-        if (_exclusiveNotice.ShouldShow(ReadDisplayMode(), started))
-        {
-            _tray?.ShowBalloon(l.Get(StringKeys.TrayExclusiveFullscreen));
-        }
-    }
 
     private ServerIdWatcher? Watcher()
     {

@@ -30,7 +30,7 @@ The scores are hints, not proof. Each one lists its reasons.
 ## What you need
 
 - Windows 10 or 11, 64-bit.
-- Dota2 in **Borderless Window** mode: Settings → Video → Display mode. In Exclusive Fullscreen, Windows can't show the overlay over the game; gcOverlay tells you so when a match starts.
+- Dota2 in **Borderless Window** mode: Settings → Video → Display mode. In Exclusive Fullscreen, Windows can't show the overlay over the game; Options → Overlay says so while Dota2 is set that way.
 - A free **Steam Web API key**, for your own matches. Your Steam account must have spent at least $5 in the store.
 - Optional: a free **STRATZ token**. With it, players are compared with others on the same hero **at the same rank** (without it, only on the same hero), and you also get the Trophy level, the leaderboard place and STRATZ's smurf flag.
 - Optional: an **OpenDota key**, only if you hit OpenDota's free limit (3,000 calls a day).

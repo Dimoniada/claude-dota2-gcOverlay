@@ -76,6 +76,8 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource RowLabel}" Text="{Binding [options.showHotkey], Source={StaticResource L}}" />
                             <TextBlock Style="{StaticResource RowHint}" Text="{Binding [options.showHotkeyHint], Source={StaticResource L}}" />
+                            <TextBlock Style="{StaticResource RowHint}" Foreground="{StaticResource WarnBrush}" Text="{Binding ExclusiveFullscreenText}"
+                                       Visibility="{Binding ExclusiveFullscreen, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding ShowHotkeyText}" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0" />
