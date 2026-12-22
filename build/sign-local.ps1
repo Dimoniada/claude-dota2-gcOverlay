@@ -47,6 +47,6 @@ foreach ($file in $files) {
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint -or -not $signature.TimeStamperCertificate) {
         throw "$file is not correctly signed: $($signature.Status) $($signature.StatusMessage)"
     }
-    Write-Host ("OK  {0}  signed {1:yyyy-MM-dd HH:mm}  SHA-256 {2}" -f (Split-Path $file -Leaf), $signature.TimeStamperCertificate.NotBefore, (Get-FileHash $file -Algorithm SHA256).Hash)
+    Write-Host ("OK  {0}  timestamped by {1}  SHA-256 {2}" -f (Split-Path $file -Leaf), $signature.TimeStamperCertificate.GetNameInfo('SimpleName', $false), (Get-FileHash $file -Algorithm SHA256).Hash)
 }
 Write-Host "Signed installer: $($files[0])"
