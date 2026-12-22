@@ -1,5 +1,7 @@
 # Signed releases (option A) Implementation Plan
 
+
+> **Superseded on 2026-12-22 (owner chose design A):** GitHub builds and tests the app folder; `build\sign-remote.ps1 -Tag v<version>` downloads it, signs it, builds and signs the installer on the owner's PC and uploads it to the draft. `build\sign-local.ps1` signs a local build. See docs/releasing.md. The tasks below are kept for history.
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Every release installer, app and uninstaller is signed with the owner's Certum certificate on the owner's PC, while GitHub keeps building, testing and drafting every release.

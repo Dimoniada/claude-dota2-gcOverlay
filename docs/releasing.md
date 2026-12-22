@@ -1,8 +1,8 @@
 # Releasing a new version
 
 The only official download is **GitHub Releases of https://github.com/Dimoniada/claude-dota2-gcOverlay**. GitHub
-Actions builds every installer from the public code (`.github/workflows/build.yml`). v1.0 is unsigned; code signing
-with the Certum certificate comes in a 1.x update (see the end of this page).
+Actions builds and tests every version from the public code (`.github/workflows/build.yml`). From 1.5 the installer,
+the app and the uninstaller are signed with the owner's Certum certificate, on the owner's PC (see the end of this page).
 
 ## Once
 
@@ -12,9 +12,9 @@ with the Certum certificate comes in a 1.x update (see the end of this page).
 
 ## Each release
 
-1. Set the version (two numbers) in `Directory.Build.props`, `<AppVersion>`, e.g. `1.1`. Commit and push to `main`.
-   The **Build installer** workflow runs all tests and builds `gcOverlay-Setup-<version>.exe`; it is under the run's
-   **Artifacts**, and the run's summary shows its SHA-256.
+1. Set the version (two numbers) in `Directory.Build.props`, `<AppVersion>`, e.g. `1.6`. Commit and push to `main`.
+   The **Build installer** workflow runs all tests and keeps the app folder (`gcOverlay-app-<version>`) and an
+   UNSIGNED test installer under the run's **Artifacts**.
 2. Tag that commit and push the tag:
 
    ```powershell
@@ -25,9 +25,19 @@ with the Certum certificate comes in a 1.x update (see the end of this page).
    git push origin v1.1
    ```
 
-   The workflow builds again and creates a **draft** release with the installer and its SHA-256 in the notes. It stops
-   if the tag doesn't match `<AppVersion>`.
-3. On GitHub → **Releases**, open the draft, add the notes in the format below, check it, and click **Publish release**.
+   The workflow builds again and creates a **draft** release **without an installer**. It stops if the tag doesn't
+   match `<AppVersion>`.
+3. On this PC, log in to SimplySign Desktop, wait for that workflow run to finish, then sign and upload:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File build\sign-remote.ps1 -Tag v1.6
+   ```
+
+   It downloads GitHub's tested app folder for that tag, signs `gcOverlay.exe`, builds the installer from it here
+   (Inno Setup signs the installer and the uninstaller), uploads it to the draft, checks that GitHub's SHA-256 matches
+   and writes it into the notes.
+4. On GitHub → **Releases**, open the draft, add the notes in the format below, check it, and click **Publish release**
+   (or run the script again with `-Publish`, which asks before publishing). A published release is locked.
 
 ## Release notes format (owner, 2026-12-21)
 
@@ -75,19 +85,17 @@ powershell -ExecutionPolicy Bypass -File build\build-release.ps1
 
 It runs the tests and writes `artifacts\installer\gcOverlay-Setup-<version>.exe`, the same as the workflow.
 
-## Code signing (planned for 1.x)
+## Code signing
 
-One Certum certificate signs every file: `gcOverlay.exe`, the installer and the uninstaller. `build-release.ps1`
-already signs when given the certificate: connect SimplySign Desktop (code from the phone app), find the thumbprint
-and pass it.
+One Certum certificate ("Open Source Developer Vladyslav Dubov", valid until 2027-12-22) signs every file:
+`gcOverlay.exe`, the installer and the uninstaller. The key stays in Certum's cloud; it is reachable only while
+SimplySign Desktop is logged in (code from the phone app). Signing happens on this PC, never on GitHub
+(decided 2026-12-21). The scripts find the certificate by its name and check every signature and timestamp:
 
-```powershell
-Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Format-List Subject, Thumbprint
-```
+- `build\sign-remote.ps1 -Tag v<version>`: signs GitHub's build of a tag and uploads it to the draft (step 3 above).
+  `-AppFolder <folder> -NoUpload` signs and packs a local app folder and uploads nothing, to check the script.
+- `build\sign-local.ps1`: builds, tests and signs everything from this PC's code, for testing a signed build.
+  `-DryRun` only checks that the certificate and tools are ready.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File build\build-release.ps1 -CertThumbprint <thumbprint>
-```
-
-Decided (2026-12-21): signing happens on this PC, never on GitHub (option A). The steps come with the first signed release; see `docs/superpowers/plans/2026-12-21-plan-4-signed-releases.md`.
 A signed file shows "Open Source Developer Vladyslav Dubov" under right-click → Properties → Digital Signatures.
+Renew the certificate at Certum before it expires; the scripts warn 30 days ahead.

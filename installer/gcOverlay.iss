@@ -17,7 +17,10 @@
 #define URL "https://github.com/Dimoniada/claude-dota2-gcOverlay"
 #define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 #define HKCU_UNINSTALLER ("Software\Microsoft\Windows\CurrentVersion\Uninstall\" + APP_ID + "_is1")
-#define SOURCE_DIR "..\artifacts\app"
+; The app folder to pack; sign-remote.ps1 passes /DSOURCE_DIR= for an app folder built by GitHub
+#ifndef SOURCE_DIR
+  #define SOURCE_DIR "..\artifacts\app"
+#endif
 #define SETTINGS_DIR "{userappdata}\gcOverlay"
 #define LOGS_DIR "{localappdata}\gcOverlay"
 #define LANGUAGE_FILE "{app}\install_language.txt"

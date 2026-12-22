@@ -1,7 +1,9 @@
-# Builds the installer gcOverlay-Setup-<version>.exe on every push to main, on pull requests and by hand.
-# A pushed tag v<version> (e.g. v1.0) also creates a DRAFT release with the installer: check it, then publish it.
+# Builds and tests gcOverlay on every push to main, on pull requests and by hand. It keeps two artifacts: the app
+# folder (gcOverlay-app-<version>) and an UNSIGNED installer for testing.
+# A pushed tag v<version> (e.g. v1.5) also creates a DRAFT release WITHOUT an installer. On the owner's PC,
+# build\sign-remote.ps1 -Tag v<version> then downloads that app folder, signs it, builds and signs the installer and
+# uploads it to the draft (the signing key never leaves Certum's cloud). Check the draft, then publish it.
 # The version comes from <AppVersion> in Directory.Build.props; the tag must match it.
-# Builds are unsigned for now: code signing (Certum) comes in a 1.x update.
 name: Build installer
 
 on:
@@ -81,6 +83,13 @@ jobs:
           "Installer: $file" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
           "SHA-256: $hash" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
 
+      # The tested app folder, for build\sign-remote.ps1 to sign and pack on the owner's PC.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gcOverlay-app-${{ steps.version.outputs.version }}
+          path: artifacts/app
+          if-no-files-found: error
+
       # Uploaded unzipped: the artifact is the .exe itself, named after the file.
       - uses: actions/upload-artifact@v7
         with:
@@ -95,23 +104,20 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: gcOverlay-Setup-${{ needs.build.outputs.version }}.exe
-
+      # No installer here: the signed one is uploaded from the owner's PC by build\sign-remote.ps1, which also fills in
+      # its SHA-256. So an unsigned installer can never be published by mistake.
       - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}
           FILE: gcOverlay-Setup-${{ needs.build.outputs.version }}.exe
         run: |
-          sum=$(sha256sum "$FILE" | cut -d' ' -f1)
           cat > notes.md <<EOF
           Download **$FILE** below and run it. Windows 10/11, 64-bit. See the README for setup.
 
-          SHA-256: \`$sum\`
+          SHA-256: (filled in when the signed installer is uploaded)
 
-          This installer is not code-signed yet, so Windows SmartScreen may warn: choose **More info → Run anyway**.
+          The installer and the app are code-signed by **Open Source Developer Vladyslav Dubov**. The certificate is new, so Windows SmartScreen may still warn at first: choose **More info → Run anyway**.
           Paste your keys only into gcOverlay downloaded from this page.
           EOF
-          gh release create "$GITHUB_REF_NAME" "$FILE" --repo "$GITHUB_REPOSITORY" --draft \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "gcOverlay $GITHUB_REF_NAME" --notes-file notes.md

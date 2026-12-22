@@ -13,22 +13,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $product = 'Dota2 gcOverlay'
 
-function Find-SignTool {
-    $kits = 'C:\Program Files (x86)\Windows Kits\10\bin'
-    $found = Get-ChildItem $kits -Filter signtool.exe -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { $_.Directory.Name -eq 'x64' } | Sort-Object FullName | Select-Object -Last 1
-    if (-not $found) { throw "signtool.exe not found under $kits. Install the Windows SDK signing tools." }
-    $found.FullName
-}
-
-# Fails unless the file carries a signature made with the given certificate; warns if Windows does not trust it.
-function Assert-SignedBy([string]$file, [string]$thumbprint) {
-    $signature = Get-AuthenticodeSignature $file
-    if ($signature.SignerCertificate.Thumbprint -ne $thumbprint) { throw "$file is not signed with certificate $thumbprint." }
-    if (-not $signature.TimeStamperCertificate) { throw "$file has no timestamp." }
-    if ($signature.Status -ne 'Valid') { Write-Warning "$file is signed, but Windows reports '$($signature.Status)' (expected only with a test certificate)." }
-    Write-Host "  signed: $(Split-Path $file -Leaf) by $($signature.SignerCertificate.Subject)"
-}
+. (Join-Path $PSScriptRoot 'signing.ps1')
 
 Push-Location $root
 try {
@@ -64,9 +49,7 @@ try {
     $exe = Join-Path $app 'gcOverlay.exe'
     if ($sign) {
         Write-Host '3/5 Signing the app...'
-        & $signTool sign /sha1 $CertThumbprint /fd sha256 /tr $TimestampUrl /td sha256 /d $product $exe
-        if ($LASTEXITCODE -ne 0) { throw 'Signing gcOverlay.exe failed.' }
-        Assert-SignedBy $exe $CertThumbprint
+        Invoke-Sign $signTool $CertThumbprint $exe $product $TimestampUrl
     }
     else {
         Write-Host '3/5 Signing skipped (unsigned test build).'
@@ -82,7 +65,7 @@ try {
     if ($sign) {
         # Inno Setup signs the installer and the uninstaller with this command; $q is a quote, $f the file.
         $isccArgs += '/DSIGN'
-        $isccArgs += "/Scertum=`$q$signTool`$q sign /sha1 $CertThumbprint /fd sha256 /tr $TimestampUrl /td sha256 /d `$q$product`$q `$f"
+        $isccArgs += Get-InnoSignTool $signTool $CertThumbprint $product $TimestampUrl
     }
     & $Iscc @isccArgs (Join-Path $root 'installer\gcOverlay.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed.' }
