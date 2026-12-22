@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GcOverlay.Core.Dota;
 using GcOverlay.Core.Gsi;
 using GcOverlay.Core.Localization;
 
@@ -9,11 +10,13 @@ public sealed partial class FirstRunViewModel : ObservableObject, IDisposable
 {
     private readonly IFeedInstaller _feed;
     private readonly ILocalizer _l;
+    private readonly DisplayMode _displayMode;
 
-    public FirstRunViewModel(IFeedInstaller feed, ILocalizer l)
+    public FirstRunViewModel(IFeedInstaller feed, ILocalizer l, Func<DisplayMode>? displayMode = null)
     {
         _feed = feed;
         _l = l;
+        _displayMode = displayMode?.Invoke() ?? DisplayMode.Unknown;
         FeedStatusText = string.Empty;
         Show(feed.Status(), justInstalled: false);
         _l.LanguageChanged += OnLanguageChanged;
@@ -32,7 +35,11 @@ public sealed partial class FirstRunViewModel : ObservableObject, IDisposable
 
     public event Action? RequestClose;
 
-    public string BorderlessText => _l.Get(StringKeys.FirstRunBorderless);
+    public bool BorderlessDone => _displayMode == DisplayMode.Borderless;
+
+    public bool BorderlessNeeded => _displayMode == DisplayMode.ExclusiveFullscreen;
+
+    public string BorderlessText => _l.Get(BorderlessDone ? StringKeys.FirstRunBorderlessDone : StringKeys.FirstRunBorderless);
 
     public string KeysText => _l.Get(StringKeys.FirstRunKeys);
 

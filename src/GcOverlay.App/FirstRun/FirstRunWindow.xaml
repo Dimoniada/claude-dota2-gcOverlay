@@ -14,7 +14,21 @@
             </StackPanel>
         </Grid>
         <StackPanel Margin="16,4,16,16">
-            <TextBlock Text="{Binding BorderlessText}" Foreground="{StaticResource TextBrush}" FontSize="12.5" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding BorderlessText}" FontSize="12.5" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BorderlessDone}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource WinBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding BorderlessNeeded}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
             <TextBlock Text="{Binding KeysText}" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0" />
             <TextBlock FontSize="12" Margin="0,6,0,0">
                 <Hyperlink Style="{StaticResource LinkText}" Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static core:AppInfo.SteamKeyPage}">

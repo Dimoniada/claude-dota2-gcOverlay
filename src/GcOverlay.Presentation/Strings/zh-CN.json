@@ -185,10 +185,12 @@
   "tray.quit": "退出",
   "tray.updating": "正在更新到 {0}...",
   "tray.updated": "已更新到 {0}",
+  "tray.exclusiveFullscreen": "Dota2 处于独占全屏模式，覆盖层无法显示。请切换到无边框窗口：设置 → 视频 → 显示模式",
   "tray.updateAvailable": "Dota2 gcOverlay {0} 可用",
 
   "firstrun.title": "欢迎使用 Dota2 gcOverlay",
   "firstrun.borderless": "将 Dota2 设为无边框窗口：设置 → 视频 → 显示模式",
+  "firstrun.borderlessDone": "✓ Dota2 已是无边框窗口模式",
   "firstrun.keys": "Steam Web API 密钥让覆盖层能找到你比赛中的玩家、显示他们当前的 Steam 名称并检查隐藏的资料。STRATZ 令牌（可选）会将玩家与同英雄同段位的其他玩家比较。两者都可以稍后在选项中添加。",
   "firstrun.steamKeyLink": "获取 Steam Web API 密钥",
   "firstrun.stratzLink": "获取 STRATZ 令牌",

@@ -1,3 +1,4 @@
+using GcOverlay.Core.Dota;
 using GcOverlay.Core;
 using GcOverlay.Core.Gsi;
 using GcOverlay.Presentation.FirstRun;
@@ -106,5 +107,19 @@ public class FirstRunViewModelTests
         Assert.Equal("Включите в Dota2 оконный режим без рамки", vm.BorderlessText);
         Assert.Contains(nameof(vm.BorderlessText), changed);
         Assert.Contains(nameof(vm.KeysText), changed);
+    }
+
+    [Theory]
+    [InlineData(DisplayMode.Borderless, "✓ Dota2 is in Borderless Window", true)]
+    [InlineData(DisplayMode.ExclusiveFullscreen, "Set Dota2 to Borderless Window: Settings → Video → Display mode", false)]
+    [InlineData(DisplayMode.Windowed, "Set Dota2 to Borderless Window: Settings → Video → Display mode", false)]
+    [InlineData(DisplayMode.Unknown, "Set Dota2 to Borderless Window: Settings → Video → Display mode", false)]
+    public void Borderless_line_follows_dota2s_display_mode(DisplayMode mode, string text, bool done)
+    {
+        var vm = new FirstRunViewModel(new FakeFeed(FeedStatus.Installed), English, () => mode);
+
+        Assert.Equal(text, vm.BorderlessText);
+        Assert.Equal(done, vm.BorderlessDone);
+        Assert.Equal(mode == DisplayMode.ExclusiveFullscreen, vm.BorderlessNeeded);
     }
 }

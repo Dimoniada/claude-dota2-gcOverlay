@@ -185,10 +185,12 @@
   "tray.quit": "Выход",
   "tray.updating": "Обновление до {0}...",
   "tray.updated": "Обновлено до {0}",
+  "tray.exclusiveFullscreen": "Dota2 в эксклюзивном полноэкранном режиме, поэтому оверлей не виден. Включите «Окно без рамки»: Настройки → Видео → Режим отображения",
   "tray.updateAvailable": "Доступна Dota2 gcOverlay {0}",
 
   "firstrun.title": "Добро пожаловать в Dota2 gcOverlay",
   "firstrun.borderless": "Включите в Dota2 режим «Окно без рамки»: Настройки → Видео → Режим отображения",
+  "firstrun.borderlessDone": "✓ Dota2 работает в режиме «Окно без рамки»",
   "firstrun.keys": "Ключ Steam Web API нужен, чтобы оверлей находил игроков в ваших матчах, показывал их текущие имена в Steam и проверял скрытые профили. Токен STRATZ (необязательно) сравнивает игроков с другими на том же герое и ранге. Оба можно добавить позже в настройках.",
   "firstrun.steamKeyLink": "Получить ключ Steam Web API",
   "firstrun.stratzLink": "Получить токен STRATZ",

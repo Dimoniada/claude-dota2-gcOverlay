@@ -185,10 +185,12 @@
   "tray.quit": "Quit",
   "tray.updating": "Updating to {0}...",
   "tray.updated": "Updated to {0}",
+  "tray.exclusiveFullscreen": "Dota2 is in Exclusive Fullscreen, so the overlay can't show. Switch to Borderless Window: Settings → Video → Display mode",
   "tray.updateAvailable": "Dota2 gcOverlay {0} is available",
 
   "firstrun.title": "Welcome to Dota2 gcOverlay",
   "firstrun.borderless": "Set Dota2 to Borderless Window: Settings → Video → Display mode",
+  "firstrun.borderlessDone": "✓ Dota2 is in Borderless Window",
   "firstrun.keys": "A Steam Web API key lets the overlay find the players in your own matches, show their current Steam names and check hidden profiles. A STRATZ token (optional) compares players with others on the same hero at the same rank. You can add both later in Options.",
   "firstrun.steamKeyLink": "Get a Steam Web API key",
   "firstrun.stratzLink": "Get a STRATZ token",

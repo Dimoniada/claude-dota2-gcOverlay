@@ -110,9 +110,11 @@ public static class StringKeys
     public const string TrayUpdateAvailable = "tray.updateAvailable";
     public const string TrayUpdating = "tray.updating";
     public const string TrayUpdated = "tray.updated";
+    public const string TrayExclusiveFullscreen = "tray.exclusiveFullscreen";
 
     public const string FirstRunTitle = "firstrun.title";
     public const string FirstRunBorderless = "firstrun.borderless";
+    public const string FirstRunBorderlessDone = "firstrun.borderlessDone";
     public const string FirstRunKeys = "firstrun.keys";
     public const string FirstRunInstall = "firstrun.install";
     public const string FirstRunChooseFolder = "firstrun.chooseFolder";

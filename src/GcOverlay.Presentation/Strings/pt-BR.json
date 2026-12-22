@@ -185,10 +185,12 @@
   "tray.quit": "Sair",
   "tray.updating": "Atualizando para {0}...",
   "tray.updated": "Atualizado para {0}",
+  "tray.exclusiveFullscreen": "O Dota2 está em tela cheia exclusiva, então o overlay não aparece. Mude para janela sem bordas: Configurações → Vídeo → Modo de exibição",
   "tray.updateAvailable": "Dota2 gcOverlay {0} está disponível",
 
   "firstrun.title": "Bem-vindo ao Dota2 gcOverlay",
   "firstrun.borderless": "Coloque o Dota2 em Janela sem bordas: Configurações → Vídeo → Modo de exibição",
+  "firstrun.borderlessDone": "✓ O Dota2 está em janela sem bordas",
   "firstrun.keys": "Uma chave da Steam Web API permite que o overlay encontre os jogadores das suas partidas, mostre os nomes atuais da Steam e verifique perfis ocultos. Um token do STRATZ (opcional) compara os jogadores com outros do mesmo herói e rank. Você pode adicionar os dois depois nas Opções.",
   "firstrun.steamKeyLink": "Obter uma chave da Steam Web API",
   "firstrun.stratzLink": "Obter um token do STRATZ",
