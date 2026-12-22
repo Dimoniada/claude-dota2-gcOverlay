@@ -82,19 +82,20 @@ Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "zhCN"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [Messages]
-; The language window; the choice is also the app's first language
+; The language window; the choice is also the app's first language. The window keeps room for two lines of text, so the
+; one word goes on the second line (%n), right above the list
 en.SelectLanguageTitle=Language
-en.SelectLanguageLabel=Select:
+en.SelectLanguageLabel=%nSelect:
 es.SelectLanguageTitle=Idioma
-es.SelectLanguageLabel=Selecciona:
+es.SelectLanguageLabel=%nSelecciona:
 ptBR.SelectLanguageTitle=Idioma
-ptBR.SelectLanguageLabel=Selecione:
+ptBR.SelectLanguageLabel=%nSelecione:
 ru.SelectLanguageTitle=Язык
-ru.SelectLanguageLabel=Выберите:
+ru.SelectLanguageLabel=%nВыберите:
 uk.SelectLanguageTitle=Мова
-uk.SelectLanguageLabel=Виберіть:
+uk.SelectLanguageLabel=%nВиберіть:
 zhCN.SelectLanguageTitle=语言
-zhCN.SelectLanguageLabel=请选择：
+zhCN.SelectLanguageLabel=%n请选择：
 
 [CustomMessages]
 ; The app's own code of each language, saved for its first start (UiLanguage.InstallerChoiceFile)
