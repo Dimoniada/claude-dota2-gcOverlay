@@ -47,7 +47,7 @@
 **Interface:** `release-signed.ps1 -Tag v<version> [-CertThumbprint <sha1>] [-DryRun] [-Publish]`
 
 - [ ] Refuse unless: `git status --porcelain` is empty; `HEAD` equals the commit of `refs/tags/<Tag>`; the tag exists on `origin`; `<Tag>` is `v` + `<AppVersion>`.
-- [ ] Find the certificate: `-CertThumbprint`, or the only code-signing certificate in `Cert:\CurrentUser\My` whose subject contains `Open Source Developer, Vladyslav Dubov`. More than one or none: stop and say "log in to SimplySign Desktop" or "pass -CertThumbprint".
+- [ ] Find the certificate: `-CertThumbprint`, or the only code-signing certificate in `Cert:\CurrentUser\My` whose subject contains `Open Source Developer Vladyslav Dubov`. More than one or none: stop and say "log in to SimplySign Desktop" or "pass -CertThumbprint".
 - [ ] Run `build-release.ps1 -CertThumbprint <sha1>` (all tests, sign the app, build and sign installer and uninstaller).
 - [ ] Verify with `Get-AuthenticodeSignature`, for both the installer and `artifacts\app\gcOverlay.exe` (the exact file packed into it): `Status = Valid`, signer thumbprint = the certificate, timestamp present.
 - [ ] `-DryRun`: stop here, print the SHA-256.
@@ -64,7 +64,7 @@
 - Modify: `src/GcOverlay.Presentation/AutoUpdater.cs`, `src/GcOverlay.Presentation/Options/OptionsViewModel.cs` (Install button path), `src/GcOverlay.App/Composition.cs`
 - Test: `tests/GcOverlay.Presentation.Tests/AutoUpdaterTests.cs`
 
-- [ ] Tests first: (a) own app signed by "Open Source Developer, Vladyslav Dubov", downloaded installer signed by the same subject and valid: installs; (b) same but installer unsigned: refused, file deleted, logged; (c) installer signed by another subject: refused; (d) own app unsigned (development or 1.0–1.4 behaviour): hash and immutability rules only, as today.
+- [ ] Tests first: (a) own app signed by "Open Source Developer Vladyslav Dubov", downloaded installer signed by the same subject and valid: installs; (b) same but installer unsigned: refused, file deleted, logged; (c) installer signed by another subject: refused; (d) own app unsigned (development or 1.0–1.4 behaviour): hash and immutability rules only, as today.
 - [ ] Implement: the rule runs after the SHA-256 check, before the installer starts.
 - [ ] Commit: `feat(update): a signed app installs only updates signed by the same publisher`
 
@@ -85,4 +85,4 @@
 
 - [ ] Owner: install SimplySign Desktop and the SimplySign phone app, activate, log in; confirm the certificate is listed: `Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert`.
 - [ ] Bump `<AppVersion>`, push, wait for the green build, push the tag, run `release-signed.ps1 -Tag vX.Y -Publish`.
-- [ ] Check: Properties → Digital Signatures on the downloaded installer shows "Open Source Developer, Vladyslav Dubov" with a timestamp; SmartScreen shows the publisher; an installed older version updates itself.
+- [ ] Check: Properties → Digital Signatures on the downloaded installer shows "Open Source Developer Vladyslav Dubov" with a timestamp; SmartScreen shows the publisher; an installed older version updates itself.

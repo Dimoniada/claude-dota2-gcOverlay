@@ -89,4 +89,4 @@ powershell -ExecutionPolicy Bypass -File build\build-release.ps1 -CertThumbprint
 ```
 
 Decided (2026-12-21): signing happens on this PC, never on GitHub (option A). The steps come with the first signed release; see `docs/superpowers/plans/2026-12-21-plan-4-signed-releases.md`.
-A signed file shows "Open Source Developer, …" under right-click → Properties → Digital Signatures.
+A signed file shows "Open Source Developer Vladyslav Dubov" under right-click → Properties → Digital Signatures.
