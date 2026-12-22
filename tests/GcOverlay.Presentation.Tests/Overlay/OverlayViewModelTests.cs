@@ -432,13 +432,17 @@ public class OverlayViewModelTests
     }
 
     [Fact]
-    public void Options_preview_shows_samples_and_restores()
+    public void Options_opens_with_the_example_ready_but_hidden_until_the_hotkey()
     {
         Assert.False(_vm.Visible);
 
         _vm.BeginOptionsPreview();
-        Assert.True(_vm.Visible);
+        Assert.False(_vm.Visible);
         Assert.Equal(10, _vm.LeftRows.Count + _vm.RightRows.Count);
+
+        _vm.OnShowHotkey();
+        Assert.True(_vm.Visible);
+        Assert.True(_vm.ShowingSample);
 
         _vm.EndOptionsPreview();
         Assert.False(_vm.Visible);
@@ -507,11 +511,11 @@ public class OverlayViewModelTests
         _vm.BeginOptionsPreview();
 
         _vm.OnShowHotkey();
-        Assert.False(_vm.Visible);
-
-        _vm.OnShowHotkey();
         Assert.True(_vm.Visible);
         Assert.True(_vm.Clickable);
+
+        _vm.OnShowHotkey();
+        Assert.False(_vm.Visible);
     }
 
     [Fact]

@@ -214,29 +214,52 @@ public sealed class AppRuntime(
             overlayWindow.RecordingKey = () => vm.CapturingShowHotkey || vm.CapturingDetailsKey;
         }
 
-        if (vm.WantsPreview)
+        overlay.BeginOptionsPreview();
+        if (DebugSwitches.RenderOverlayTo is not null)
         {
-            overlay.BeginOptionsPreview();
+            overlay.OnShowHotkey();
         }
 
-        vm.PropertyChanged += (_, e) =>
+        var optionsWindow = _optionsWindow;
+        optionsWindow.Show();
+        ArrangeWithOptions(optionsWindow);
+        var placedAt = SpotOf(optionsWindow);
+        var arranged = overlay.Visible;
+        void OnOverlayChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(OptionsViewModel.WantsPreview) && vm.WantsPreview)
+            if (arranged || e.PropertyName != nameof(OverlayViewModel.Visible) || !overlay.Visible)
             {
-                overlay.BeginOptionsPreview();
+                return;
             }
-        };
-        _optionsWindow.Show();
+
+            arranged = true;
+            if (SpotOf(optionsWindow) == placedAt)
+            {
+                _ui.BeginInvoke(DispatcherPriority.ApplicationIdle, () => ArrangeWithOptions(optionsWindow));
+            }
+        }
+
+        overlay.PropertyChanged += OnOverlayChanged;
+        optionsWindow.Closed += (_, _) => overlay.PropertyChanged -= OnOverlayChanged;
+        optionsWindow.Activate();
+    }
+
+    private void ArrangeWithOptions(Window optionsWindow)
+    {
         if (settings.Current is { OptionsX: { } x, OptionsY: { } y })
         {
-            MoveToSavedSpot(_optionsWindow, x, y);
+            MoveToSavedSpot(optionsWindow, x, y);
         }
-        else if (settings.Current.OverlayLeft is not null || _overlayWindow?.PlaceAsGroupWith(_optionsWindow) != true)
+        else if (settings.Current.OverlayLeft is not null || _overlayWindow?.PlaceAsGroupWith(optionsWindow) != true)
         {
-            _overlayWindow?.PlaceBeside(_optionsWindow);
+            _overlayWindow?.PlaceBeside(optionsWindow);
         }
+    }
 
-        _optionsWindow.Activate();
+    private static (int Left, int Top) SpotOf(Window window)
+    {
+        NativeMethods.GetWindowRect(new WindowInteropHelper(window).Handle, out var rect);
+        return (rect.Left, rect.Top);
     }
 
     private static void MoveToSavedSpot(Window window, int x, int y)

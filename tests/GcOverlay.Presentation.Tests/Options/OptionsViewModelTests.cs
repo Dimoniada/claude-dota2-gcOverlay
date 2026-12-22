@@ -440,22 +440,6 @@ public class OptionsViewModelTests
         Assert.Equal("You have the latest version", vm.UpdateHint);
     }
 
-    [Fact]
-    public void Update_section_alone_wants_no_overlay_preview()
-    {
-        using var vm = NewVm();
-        Assert.True(vm.WantsPreview);
-
-        vm.Section = OptionsSection.Update;
-        Assert.False(vm.WantsPreview);
-
-        var told = 0;
-        vm.PropertyChanged += (_, e) => told += e.PropertyName == nameof(OptionsViewModel.WantsPreview) ? 1 : 0;
-        vm.Section = OptionsSection.Overlay;
-        Assert.True(vm.WantsPreview);
-        Assert.Equal(1, told);
-    }
-
     [Theory]
     [InlineData(UpdateStatus.UpToDate, "You have the latest version", false)]
     [InlineData(UpdateStatus.Available, "Version 1.1 is available", true)]

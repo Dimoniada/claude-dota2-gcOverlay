@@ -260,7 +260,6 @@ public sealed partial class OverlayViewModel : ObservableObject
             ShowSamples();
         }
 
-        Visible = true;
         UpdateClickable();
     }
 
