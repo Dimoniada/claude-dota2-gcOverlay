@@ -348,6 +348,7 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
   - Explains where to get each key.
   - Has a button that installs the GSI config file. It finds Dota through Steam's registry entry and `libraryfolders.vdf`. If Dota is missing it shows an error, and the user can choose the folder by hand.
 - **GSI:** the app receives GSI messages on `127.0.0.1` with a fixed port (configurable). It checks the auth token from its config file. Receiving must not need admin rights. If the port can't be used, because another program has it or Windows reserved it (Hyper-V, WSL2 and Docker reserve blocks of ports above 49152), the overlay's first notice and a red line under "Dota 2 game data feed" in Options say "Port 52790 is blocked by another program or by Windows: close that program and restart gcOverlay, or restart Windows".
+- **Window icons (owner, 2026-12-22):** Options and the welcome window show the app icon (the tray icon) before their title; the overlay, its Ctrl list and hover hints have no icon, to stay small over the game.
 
 ### 6.6 Language system (prepared in v1.0, more languages in v1.1)
 

@@ -12,8 +12,7 @@
     <DockPanel>
         <Grid x:Name="Header" DockPanel.Dock="Top" Height="38" Background="Transparent">
             <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-                <Path Data="{StaticResource IconGear}" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.3" Width="13" Height="13" Stretch="Uniform"
-                      VerticalAlignment="Center" Margin="0,0,7,0" />
+                <Image Source="/Assets/app.ico" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,7,0" />
                 <TextBlock Text="{Binding [options.title], Source={StaticResource L}}" Foreground="#c9d1d9" FontSize="12.5" VerticalAlignment="Center" />
             </StackPanel>
             <Button Style="{StaticResource BareButton}" Width="20" Height="20" HorizontalAlignment="Right" Margin="{StaticResource RightEdge}" HorizontalContentAlignment="Right"
