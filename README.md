@@ -46,7 +46,7 @@ No Dota Plus or any other subscription is needed.
 
 Open Options from the tray icon: double-click it, or right-click it and choose **Options**. The tray menu also has **Show or hide overlay** and **Check for updates...**.
 
-**General:** gcOverlay speaks English, Español (Latinoamérica), Português (Brasil), Русский, Українська and 简体中文. It starts in your Windows language when it has it; you can change it under **Language**, and it switches at once.
+**General:** gcOverlay speaks English, Español (Latinoamérica), Português (Brasil), Русский, Українська and 简体中文. The installer asks which one to use; you can change it later under **Language**, and it switches at once.
 
 **Data sources:** paste your keys and press **Check** next to each one. "✓ Works" in green means it's fine.
 

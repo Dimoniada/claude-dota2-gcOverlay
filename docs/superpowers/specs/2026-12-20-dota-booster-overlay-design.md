@@ -372,11 +372,11 @@ The owner wants to know, in each Dota 2 match, whether **boosters** are playing 
 - The picker shows native names, sorted alphabetically: English, Español (Latinoamérica), Português (Brasil), Русский, Українська, 简体中文 (owner).
 - The language box's text is left-aligned with a 10 px inset, and its open list is exactly as wide as the box, items starting at the same inset (owner, 2026-12-20). Other drop-downs keep centered text; every list is as wide as its box.
 - The language switches live, like every option; Cancel brings the old one back everywhere (overlay, Options, tray).
-- On first run the language follows Windows' display language when it's one of these, else English.
+- On first run the app uses the language chosen in the installer (`install_language.txt` next to the program, written by the installer, removed by the uninstaller). Without a usable choice it follows Windows' display language when it's one of these, else English. Later starts, updates and reinstalls over existing settings keep the language set in Options (owner, 2026-12-22).
 - Plural forms come from the text files (`{N:p:one|few|many}`), so "1 game / 2 games" and Russian "1 игра / 2 игры / 5 игр" are right.
 - Badges: Russian «бустер» / «на бусте», Ukrainian «бустер» / «на бусті» (owner). «тащат» was rejected: in Russian Dota it reads as "plays carry".
 - Longer translations must fit: all buttons of a window share one width, set by the widest label (at least 84 px), and every window is checked in every language.
-- The installer wizard follows the Windows language too (Inno Setup's own translations).
+- The installer asks for the language first (owner, 2026-12-22): same list and order as Options, preselecting Windows' display language or the previous install's choice. The whole installer then uses it. Silent installs and automatic updates never ask.
 
 **Automatic updates (from 1.1 on; 1.0 can only notify)**
 - With "Autoupdate" on: checks at start and every 6 hours while the app runs. Each check first asks the ordinary release page (`github.com/…/releases/latest`, which redirects to the latest tag and is outside the API's 60-requests-per-hour limit for unsigned requests); only when that version is newer does it ask the API for the installer's SHA-256 and the immutable flag (owner, 2026-12-21: the limit was hit, and unsigned 304 answers still count, so remembering ETags would not help). When GitHub's limit is reached, Options says "GitHub's limit reached, try again after 03:03" with the reset time GitHub sends. Debug test copies (GCO_DATA_DIR) never contact GitHub. Off: no background checks; "Check for updates..." offers **Install now** for a newer version.

@@ -20,6 +20,7 @@
 #define SOURCE_DIR "..\artifacts\app"
 #define SETTINGS_DIR "{userappdata}\gcOverlay"
 #define LOGS_DIR "{localappdata}\gcOverlay"
+#define LANGUAGE_FILE "{app}\install_language.txt"
 
 ;------------------------------------------------------------------------------
 ;   Setup parameters
@@ -64,22 +65,39 @@ UninstallDisplayName={#APP_INFO} {#AppVersion}
 ; A running copy is closed through Restart Manager before its files are replaced
 CloseApplications=yes
 RestartApplications=no
-ShowLanguageDialog=no
+; Asks for the language first, with Windows' display language (or the previous install's) preselected; silent installs don't ask
+ShowLanguageDialog=yes
 SetupLogging=yes
 UninstallLogging=yes
 Compression=lzma2/max
 SolidCompression=yes
 
 [Languages]
-; The wizard follows Windows' display language (design 6.8); an update keeps the language of the first install
+; Same order as the Language list in Options; the first one is used when Windows' language isn't here
 Name: "en"; MessagesFile: "compiler:Default.isl"
-Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
-Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "ptBR"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "zhCN"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
+[Messages]
+; The language window: the choice is also the app's first language
+en.SelectLanguageLabel=Select the language for the installation and for the first start of {#APP_NAME}. You can change it later in Options.
+es.SelectLanguageLabel=Selecciona el idioma para la instalación y el primer inicio de {#APP_NAME}. Puedes cambiarlo más tarde en Opciones.
+ptBR.SelectLanguageLabel=Selecione o idioma da instalação e do primeiro início do {#APP_NAME}. Você pode mudá-lo depois nas Opções.
+ru.SelectLanguageLabel=Выберите язык для установки и первого запуска {#APP_NAME}. Позже его можно изменить в настройках.
+uk.SelectLanguageLabel=Виберіть мову для встановлення та першого запуску {#APP_NAME}. Пізніше її можна змінити в налаштуваннях.
+zhCN.SelectLanguageLabel=选择安装和首次启动 {#APP_NAME} 时使用的语言。之后可以在选项中更改。
+
 [CustomMessages]
+; The app's own code of each language, saved for its first start (UiLanguage.InstallerChoiceFile)
+en.AppLanguage=en
+es.AppLanguage=es
+ptBR.AppLanguage=pt-BR
+ru.AppLanguage=ru
+uk.AppLanguage=uk
+zhCN.AppLanguage=zh-CN
 en.TaskStartup=Start {#APP_INFO} with Windows
 en.TaskDesktopIcon=Create a desktop shortcut
 en.LaunchAfterInstall=Start {#APP_INFO} now
@@ -134,6 +152,7 @@ Filename: "{app}\{#APP_EXE}"; Parameters: "--updated"; Flags: nowait; Check: IsU
 [UninstallDelete]
 ; The install log is copied in after setup, so the uninstaller does not know it
 Type: files; Name: "{app}\install_log.txt"
+Type: files; Name: "{#LANGUAGE_FILE}"
 Type: dirifempty; Name: "{app}"
 
 [UninstallRun]
@@ -173,6 +192,9 @@ begin
     // The uninstaller was renamed in [Run]; point Windows' "Installed apps" entry at it
     regWriteStringValue(HKEY_CURRENT_USER, expandConstant('{#HKCU_UNINSTALLER}'), 'UninstallString', '"' + expandConstant('{app}\{#APP_UNINSTALLER_NAME}.exe') + '"');
     regWriteStringValue(HKEY_CURRENT_USER, expandConstant('{#HKCU_UNINSTALLER}'), 'QuietUninstallString', '"' + expandConstant('{app}\{#APP_UNINSTALLER_NAME}.exe') + '" /SILENT');
+    // The app starts in this language the first time; later the language set in Options counts
+    if not isUpdate() then
+      saveStringToFile(expandConstant('{#LANGUAGE_FILE}'), expandConstant('{cm:AppLanguage}'), false);
   end;
 end;
 

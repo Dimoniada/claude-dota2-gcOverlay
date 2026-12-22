@@ -70,7 +70,8 @@ public sealed class AppRuntime(
     {
         if (settings.IsFirstRun)
         {
-            settings.Apply(settings.Current with { Language = UiLanguage.Pick(CultureInfo.CurrentUICulture, l.Languages) });
+            var installerChoice = Path.Combine(AppContext.BaseDirectory, UiLanguage.InstallerChoiceFile);
+            settings.Apply(settings.Current with { Language = UiLanguage.PickAtFirstStart(installerChoice, CultureInfo.CurrentUICulture, l.Languages) });
         }
 
         if (DebugSwitches.Language is { } debugLanguage)
