@@ -52,7 +52,7 @@ Open Options from the tray icon: double-click it, or right-click it and choose *
 
 | Key | Get it at | What it's for |
 |---|---|---|
-| Steam Web API key | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name, e.g. `gcOverlay`) | Finding the players in your own matches; Steam profile facts; players' current Steam names (without it, some names may differ from Dota's scoreboard) |
+| Steam Web API key | [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name, e.g. `gcOverlay`) | Finding the players in your own matches; Steam profile facts; players' current Steam names (without it, some names may differ from Dota 2's scoreboard) |
 | STRATZ token (optional) | [stratz.com/api](https://stratz.com/api) | Comparing players at the same rank; Trophy level, leaderboard place, smurf flag |
 | OpenDota key (optional) | [opendota.com/api-keys](https://www.opendota.com/api-keys) | More OpenDota calls than the free limit |
 
@@ -81,7 +81,7 @@ Changes apply at once. **Save** keeps them, together with where you put the wind
 
 ## Uninstall
 
-Settings → Apps → **Dota2 gcOverlay** → Uninstall. It also removes the game data feed file from Dota's folder, and asks whether to delete your settings.
+Settings → Apps → **Dota2 gcOverlay** → Uninstall. It also removes the game data feed file from Dota 2's folder, and asks whether to delete your settings.
 
 ## Build from source
 

@@ -16,12 +16,14 @@ public static class FeedRemoval
 #if DEBUG
             dota = Environment.GetEnvironmentVariable("GCO_DOTA_FOLDER");
 #endif
-            if (dota is null && File.Exists(AppPaths.SettingsFile))
+            if (dota is null)
             {
-                dota = new SettingsStore(AppPaths.SettingsFile, new DpapiSecretProtector(), NullLogger<SettingsStore>.Instance).Load().DotaFolder;
+                var chosen = File.Exists(AppPaths.SettingsFile)
+                    ? new SettingsStore(AppPaths.SettingsFile, new DpapiSecretProtector(), NullLogger<SettingsStore>.Instance).Load().DotaFolder
+                    : null;
+                dota = new DotaInstallLocator(new WindowsRegistryReader()).Resolve(chosen);
             }
 
-            dota ??= new DotaInstallLocator(new WindowsRegistryReader()).FindDotaFolder();
             if (dota is not null)
             {
                 GsiConfigWriter.Remove(dota);

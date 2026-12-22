@@ -4,6 +4,10 @@ public sealed class DotaInstallLocator(IRegistryReader registry)
 {
     public const string DotaAppId = "570";
 
+    public static bool LooksLikeDota(string folder) => Directory.Exists(Path.Combine(folder, "game", "dota"));
+
+    public string? Resolve(string? chosen) => chosen is not null && LooksLikeDota(chosen) ? chosen : FindDotaFolder();
+
     public string? FindDotaFolder()
     {
         var steamPath = registry.ReadSteamPath();

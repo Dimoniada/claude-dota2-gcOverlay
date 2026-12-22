@@ -1,3 +1,4 @@
+using GcOverlay.Core.Gsi;
 using GcOverlay.Core.Match;
 using GcOverlay.Core.Stats;
 using GcOverlay.Core.Steam;
@@ -655,7 +656,7 @@ public class OverlayViewModelTests
     {
         _vm.OnRoster(SpectatorRoster());
 
-        Assert.Equal("Without a Steam key, some names may differ from Dota's scoreboard", _vm.Notice);
+        Assert.Equal("Without a Steam key, some names may differ from Dota 2's scoreboard", _vm.Notice);
     }
 
     [Fact]
@@ -676,5 +677,47 @@ public class OverlayViewModelTests
         _settings.Apply(_settings.Current with { SteamApiKey = "K" });
 
         Assert.Null(_vm.Notice);
+    }
+
+    [Fact]
+    public void Opening_without_the_game_data_feed_says_how_to_install_it()
+    {
+        var feed = FeedStatus.NotInstalled;
+        var vm = new OverlayViewModel(_settings, Heroes, English, new FakeTimeProvider(Now), () => feed);
+
+        vm.OnShowHotkey();
+        Assert.Equal("Game data feed isn't installed: install it in Options → Data sources, then restart Dota 2", vm.Notice);
+
+        feed = FeedStatus.Installed;
+        vm.BeginOptionsPreview();
+        Assert.Null(vm.Notice);
+        vm.EndOptionsPreview();
+        Assert.True(vm.Visible);
+        Assert.Null(vm.Notice);
+    }
+
+    [Fact]
+    public void Missing_dota_folder_gets_the_same_feed_notice()
+    {
+        var vm = new OverlayViewModel(_settings, Heroes, English, new FakeTimeProvider(Now), () => FeedStatus.DotaNotFound);
+
+        vm.OnShowHotkey();
+
+        Assert.StartsWith("Game data feed isn't installed", vm.Notice);
+    }
+
+    [Fact]
+    public void Installed_feed_and_known_players_get_no_feed_notice()
+    {
+        _vm.OnShowHotkey();
+        Assert.Null(_vm.Notice);
+
+        _settings.Apply(_settings.Current with { SteamApiKey = "K" });
+        var vm = new OverlayViewModel(_settings, Heroes, English, new FakeTimeProvider(Now), () => FeedStatus.NotInstalled);
+        vm.OnTrackerStatus(TrackerStatus.Ready);
+        vm.OnRoster(SpectatorRoster());
+        vm.OnShowHotkey();
+
+        Assert.Null(vm.Notice);
     }
 }

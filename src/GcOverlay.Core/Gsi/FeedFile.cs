@@ -19,7 +19,7 @@ public static class FeedFile
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             path = null;
-            error = $"Can't write the game data feed file into Dota's folder: {e.Message}";
+            error = $"Can't write the game data feed file into Dota 2's folder: {e.Message}";
             return false;
         }
     }

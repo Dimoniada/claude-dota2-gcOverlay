@@ -115,7 +115,12 @@ public static class Composition
             DebugSwitches.DataFolder is { } testRanks ? Path.Combine(testRanks, "ranks") : AppPaths.RankIconsFolder));
         services.AddSingleton(sp => new SupportLinksProvider(sp.GetRequiredService<HttpClient>(), Path.Combine(AppPaths.AppFolder, "support")));
 
-        services.AddSingleton<OverlayViewModel>();
+        services.AddSingleton(sp => new OverlayViewModel(
+            sp.GetRequiredService<ISettingsService>(),
+            sp.GetRequiredService<HeroCatalog>(),
+            sp.GetRequiredService<ILocalizer>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<IFeedInstaller>().Status));
         services.AddSingleton<AppRuntime>();
         return services.BuildServiceProvider();
     }
@@ -123,7 +128,7 @@ public static class Composition
     private static GsiConfig CreateGsiConfig(ISettingsService settings, DotaInstallLocator locator)
     {
         var port = settings.Current.GsiPort;
-        var dota = settings.Current.DotaFolder ?? locator.FindDotaFolder();
+        var dota = locator.Resolve(settings.Current.DotaFolder);
         return dota is not null && GsiConfigWriter.TryReadToken(dota) is { } token
             ? new GsiConfig(port, token)
             : GsiConfig.CreateNew(port);

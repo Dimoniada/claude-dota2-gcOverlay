@@ -81,4 +81,29 @@ public class DotaInstallLocatorTests
 
         Assert.Null(locator.FindDotaFolder());
     }
+
+    [Fact]
+    public void Folder_chosen_by_hand_wins_while_dota_is_there()
+    {
+        using var temp = new TempDirectory();
+        var chosen = temp.Combine("My Dota");
+        Directory.CreateDirectory(Path.Combine(chosen, "game", "dota"));
+
+        Assert.Equal(chosen, new DotaInstallLocator(new FakeRegistry(null)).Resolve(chosen));
+    }
+
+    [Fact]
+    public void Folder_chosen_by_hand_is_ignored_once_dota_moved_away()
+    {
+        using var temp = new TempDirectory();
+        var steamDir = temp.Combine("Steam");
+        var library = temp.Combine("New Library");
+        var moved = Path.Combine(library, "steamapps", "common", "dota 2 beta");
+        Directory.CreateDirectory(moved);
+        WriteLibraryFolders(steamDir, steamDir, library);
+        var locator = new DotaInstallLocator(new FakeRegistry(steamDir));
+
+        Assert.Equal(Path.GetFullPath(moved), locator.Resolve(temp.Combine("Old place")));
+        Assert.Equal(Path.GetFullPath(moved), locator.Resolve(null));
+    }
 }

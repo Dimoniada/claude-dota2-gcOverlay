@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GcOverlay.Core.Gsi;
 using GcOverlay.Core.Localization;
 using GcOverlay.Core.Match;
 using GcOverlay.Core.Settings;
@@ -15,11 +16,13 @@ public sealed partial class OverlayViewModel : ObservableObject
     private readonly HeroCatalog _heroes;
     private readonly ILocalizer _l;
     private readonly TimeProvider _time;
+    private readonly Func<FeedStatus>? _feedStatus;
     private readonly Dictionary<uint, PlayerRowViewModel> _rows = [];
     private readonly Dictionary<uint, PlayerStats> _stats = [];
     private MatchRoster? _roster;
     private TrackerStatus _status = TrackerStatus.Idle;
     private int? _feedPortTaken;
+    private bool _feedMissing;
     private bool _openedByHotkey;
     private bool _autoShown;
     private bool _autoShowDone;
@@ -32,12 +35,13 @@ public sealed partial class OverlayViewModel : ObservableObject
     private bool _openedByHotkeyBeforePreview;
     private bool _autoShownBeforePreview;
 
-    public OverlayViewModel(ISettingsService settings, HeroCatalog heroes, ILocalizer l, TimeProvider time)
+    public OverlayViewModel(ISettingsService settings, HeroCatalog heroes, ILocalizer l, TimeProvider time, Func<FeedStatus>? feedStatus = null)
     {
         _settings = settings;
         _heroes = heroes;
         _l = l;
         _time = time;
+        _feedStatus = feedStatus;
         LeftTitle = l.Get(StringKeys.ColumnYourTeam);
         RightTitle = l.Get(StringKeys.ColumnEnemies);
         HeaderText = string.Empty;
@@ -100,6 +104,7 @@ public sealed partial class OverlayViewModel : ObservableObject
             Visible = true;
             _openedByHotkey = true;
             UpdateClickable();
+            CheckFeed();
         }
     }
 
@@ -278,6 +283,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         _openedByHotkey = _openedByHotkeyBeforePreview;
         _autoShown = _autoShownBeforePreview;
         UpdateClickable();
+        CheckFeed();
     }
 
     public void Tick()
@@ -410,6 +416,12 @@ public sealed partial class OverlayViewModel : ObservableObject
             : string.Empty;
     }
 
+    private void CheckFeed()
+    {
+        _feedMissing = _feedStatus is not null && _feedStatus() != FeedStatus.Installed;
+        UpdateNotice();
+    }
+
     private void UpdateNotice()
     {
         if (ShowingSample)
@@ -428,6 +440,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         Notice = _status switch
         {
             _ when _feedPortTaken is { } port => _l.Get(StringKeys.NoticeFeedPortTaken, port),
+            TrackerStatus.Idle when _feedMissing && _rows.Count == 0 => _l.Get(StringKeys.NoticeFeedNotInstalled),
             TrackerStatus.NeedsSteamKey => _l.Get(StringKeys.NoticeNeedsSteamKey),
             TrackerStatus.SteamKeyRejected => _l.Get(StringKeys.NoticeSteamKeyRejected),
             _ when steamIssue == SteamIssue.KeyRejected => _l.Get(StringKeys.NoticeSteamKeyRejected),

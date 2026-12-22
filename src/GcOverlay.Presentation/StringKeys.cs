@@ -59,6 +59,7 @@ public static class StringKeys
     public const string NoticeSteamLimited = "notice.steamLimited";
     public const string NoticeDailyLimit = "notice.dailyLimit";
     public const string NoticeFeedPortTaken = "notice.feedPortTaken";
+    public const string NoticeFeedNotInstalled = "notice.feedNotInstalled";
     public const string NoticeWaitingForPlayers = "notice.waitingForPlayers";
     public const string NoticeCustomGameNoPlayers = "notice.customGameNoPlayers";
     public const string NoticeSpectatingNoSteamKey = "notice.spectatingNoSteamKey";

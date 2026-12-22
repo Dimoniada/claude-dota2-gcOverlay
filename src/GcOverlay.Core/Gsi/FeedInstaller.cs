@@ -33,8 +33,7 @@ public sealed class FeedInstaller(
 {
     private readonly ILogger _logger = logger ?? NullLogger<FeedInstaller>.Instance;
 
-    public string? DotaFolder() =>
-        settings.Current.DotaFolder is { } chosen && LooksLikeDota(chosen) ? chosen : locator.FindDotaFolder();
+    public string? DotaFolder() => locator.Resolve(settings.Current.DotaFolder);
 
     public FeedStatus Status() => DotaFolder() is { } folder
         ? GsiConfigWriter.TryReadToken(folder) == config.Token ? FeedStatus.Installed : FeedStatus.NotInstalled
@@ -44,7 +43,7 @@ public sealed class FeedInstaller(
 
     public FeedStatus InstallTo(string dotaFolder)
     {
-        if (!LooksLikeDota(dotaFolder))
+        if (!DotaInstallLocator.LooksLikeDota(dotaFolder))
         {
             return FeedStatus.DotaNotFound;
         }
@@ -72,6 +71,4 @@ public sealed class FeedInstaller(
         _logger.LogWarning("{Error}", error);
         return FeedStatus.NotInstalled;
     }
-
-    private static bool LooksLikeDota(string folder) => Directory.Exists(Path.Combine(folder, "game", "dota"));
 }
